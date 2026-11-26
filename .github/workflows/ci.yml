@@ -1,0 +1,129 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [eos, fx]
+    defaults:
+      run:
+        working-directory: ${{ matrix.app }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: subosito/flutter-action@v2
+        with: { channel: stable, flutter-version: '3.47.9', cache: true }
+      - name: Analyze and test
+        run: |
+          mkdir -p out
+          flutter pub get
+          set +e
+          flutter analyze --no-fatal-infos > out/analyze.txt 2>&1; A=$?
+          flutter test --reporter expanded > out/test.txt 2>&1; T=$?
+          tail -40 out/analyze.txt; tail -30 out/test.txt
+          echo "analyze=$A test=$T" > out/status.txt
+          [ $A -eq 0 ] && [ $T -eq 0 ]
+      - name: Build AAB and APK
+        run: |
+          flutter build appbundle --release > out/build.txt 2>&1 || (tail -80 out/build.txt; exit 1)
+          flutter build apk --release >> out/build.txt 2>&1 || (tail -80 out/build.txt; exit 1)
+          cp build/app/outputs/bundle/release/app-release.aab out/app-release-unsigned.aab
+          keytool -genkeypair -keystore test.jks -storepass android -keypass android -alias test \
+            -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Test" >/dev/null 2>&1
+          BT=$ANDROID_HOME/build-tools/$(ls $ANDROID_HOME/build-tools | sort -V | tail -1)
+          $BT/apksigner sign --ks test.jks --ks-pass pass:android --out out/${{ matrix.app }}-test.apk \
+            build/app/outputs/flutter-apk/app-release.apk
+          $BT/apksigner verify out/${{ matrix.app }}-test.apk && ls -la out
+      - name: Publish outputs
+        if: always()
+        run: |
+          cd out && git init -q -b builds-${{ matrix.app }} && git add -A
+          git -c user.name=ci -c user.email=ci@local commit -qm "build ${GITHUB_SHA}"
+          for i in 1 2 3 4; do git push -f "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}" builds-${{ matrix.app }} && break; sleep 10; done
+
+  screenshots:
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [eos, fx]
+    defaults:
+      run:
+        working-directory: ${{ matrix.app }}
+    # Store screens rendered by flutter test; the emulator job checks behaviour on Android.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with: { channel: stable, flutter-version: '3.47.9', cache: true }
+      - name: Render screens
+        run: |
+          ls /usr/share/fonts/truetype/noto/NotoColorEmoji.ttf 2>/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-color-emoji)
+          flutter pub get
+          mkdir -p screenshots
+          set +e
+          flutter test test_shots/shots_test.dart --reporter expanded > screenshots/shots.txt 2>&1; S=$?
+          tail -40 screenshots/shots.txt
+          echo "shots=$S" > screenshots/status.txt
+          exit $S
+      - name: Publish screenshots
+        if: always()
+        run: |
+          mkdir -p screenshots
+          cd screenshots && git init -q -b screens-${{ matrix.app }} && git add -A
+          git -c user.name=ci -c user.email=ci@local commit -qm "screens ${GITHUB_SHA}" || exit 0
+          for i in 1 2 3 4; do git push -f "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}" screens-${{ matrix.app }} && break; sleep 10; done
+
+  emulator:
+    # needs hardware acceleration, which GitHub gives public repositories only
+    if: ${{ !github.event.repository.private }}
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [eos, fx]
+    defaults:
+      run:
+        working-directory: ${{ matrix.app }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: subosito/flutter-action@v2
+        with: { channel: stable, flutter-version: '3.47.9', cache: true }
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - run: flutter pub get
+      - name: Run on emulator and capture screens
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          working-directory: ${{ matrix.app }}
+          script: bash tool/emulator_run.sh
+      - name: Publish screenshots
+        if: always()
+        run: |
+          mkdir -p screenshots
+          cd screenshots && git init -q -b emulator-${{ matrix.app }} && git add -A
+          git -c user.name=ci -c user.email=ci@local commit -qm "emulator ${GITHUB_SHA}" || exit 0
+          for i in 1 2 3 4; do git push -f "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}" emulator-${{ matrix.app }} && break; sleep 10; done
