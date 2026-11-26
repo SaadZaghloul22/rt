@@ -79,7 +79,14 @@ class RemitScreenState extends State<RemitScreen> with AutomaticKeepAliveClientM
               ChoiceChip(
                 showCheckmark: false,
                 visualDensity: VisualDensity.compact,
-                label: Text('${curOf(x).flag} $x → ${curOf(y).flag} $y', textDirection: TextDirection.ltr),
+                label: Directionality(
+                  textDirection: TextDirection.ltr,
+                  child: Row(mainAxisSize: MainAxisSize.min, children: [
+                    Text('${curOf(x).flag} $x'),
+                    const Padding(padding: EdgeInsets.symmetric(horizontal: 4), child: Icon(Icons.arrow_forward, size: 14)),
+                    Text('${curOf(y).flag} $y'),
+                  ]),
+                ),
                 selected: from == x && to == y,
                 onSelected: (_) => setCorridor(x, y),
               ),
@@ -157,7 +164,7 @@ class RemitScreenState extends State<RemitScreen> with AutomaticKeepAliveClientM
                     style: const TextStyle(color: Colors.white, fontSize: 34, fontWeight: FontWeight.w800),
                   ),
                 ),
-                Text('${ct.name(lang)} ← ${cf.name(lang)}', style: TextStyle(color: Colors.white.withValues(alpha: .75), fontSize: 12)),
+                Text('${context.t('from')} ${cf.name(lang)} ${context.t('to')} ${ct.name(lang)}', style: TextStyle(color: Colors.white.withValues(alpha: .75), fontSize: 12)),
               ]),
             ),
             const SizedBox(height: 10),

@@ -131,8 +131,8 @@ class CalculatorScreenState extends State<CalculatorScreen> with AutomaticKeepAl
         children: [
           SegmentedButton<Country>(
             segments: [
-              ButtonSegment(value: Country.sa, label: Text('🇸🇦  ${context.t('sa')}')),
-              ButtonSegment(value: Country.ae, label: Text('🇦🇪  ${context.t('ae')}')),
+              ButtonSegment(value: Country.sa, label: Text(context.t('sa'))),
+              ButtonSegment(value: Country.ae, label: Text(context.t('ae'))),
             ],
             selected: {c},
             showSelectedIcon: false,

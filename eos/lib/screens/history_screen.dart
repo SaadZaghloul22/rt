@@ -39,7 +39,7 @@ class HistoryScreen extends StatelessWidget {
                     title: Text('${money(x.total)} $cur', textDirection: TextDirection.ltr, textAlign: TextAlign.start,
                         style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 17)),
                     subtitle: Text(
-                      '${date(x.start, s.lang)} → ${date(x.end, s.lang)}\n${serviceText(context, x.gratuity.service)} · ${context.t('r_${x.reason.name}').split('(').first.trim()}',
+                      '${date(x.start, s.lang)} - ${date(x.end, s.lang)}\n${serviceText(context, x.gratuity.service)} · ${context.t('r_${x.reason.name}').split('(').first.trim()}',
                       style: const TextStyle(height: 1.5),
                     ),
                     isThreeLine: true,

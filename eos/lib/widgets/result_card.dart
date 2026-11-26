@@ -16,8 +16,8 @@ String serviceText(BuildContext context, Service s) {
 String factorText(double f) {
   if (f == 1) return '100%';
   if (f == 0) return '0%';
-  if ((f - 1 / 3).abs() < 1e-9) return '⅓';
-  if ((f - 2 / 3).abs() < 1e-9) return '⅔';
+  if ((f - 1 / 3).abs() < 1e-9) return '1/3 (33.3%)';
+  if ((f - 2 / 3).abs() < 1e-9) return '2/3 (66.7%)';
   return '${(f * 100).toStringAsFixed(0)}%';
 }
 
