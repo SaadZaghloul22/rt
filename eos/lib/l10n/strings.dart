@@ -150,7 +150,8 @@ const Map<String, Map<String, String>> texts = {
 /// `context.t('key')` — text in the current language.
 extension Tr on BuildContext {
   String t(String key) {
-    final lang = select<AppState, String>((s) => s.lang);
+    // watch (not select): also safe inside list item builders
+    final lang = watch<AppState>().lang;
     return texts[lang]?[key] ?? texts['en']![key] ?? key;
   }
 

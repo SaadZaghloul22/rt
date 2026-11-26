@@ -17,7 +17,7 @@ class CurrencyButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final lang = context.select<AppState, String>((s) => s.lang);
+    final lang = context.watch<AppState>().lang;
     final c = curOf(code);
     final scheme = Theme.of(context).colorScheme;
     return Material(

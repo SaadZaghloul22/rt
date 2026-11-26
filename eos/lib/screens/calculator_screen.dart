@@ -262,7 +262,7 @@ class _DateField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final lang = context.select<AppState, String>((s) => s.lang);
+    final lang = context.watch<AppState>().lang;
     return InkWell(
       key: fieldKey,
       borderRadius: BorderRadius.circular(14),
