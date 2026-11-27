@@ -5,6 +5,7 @@ import 'dart:ui' as ui;
 import 'package:ai_jobs/data/cv.dart';
 import 'package:ai_jobs/data/job.dart';
 import 'package:ai_jobs/main.dart';
+import 'package:ai_jobs/screens/job_detail_screen.dart';
 import 'package:ai_jobs/services/ai_service.dart';
 import 'package:ai_jobs/services/career_ai.dart';
 import 'package:ai_jobs/services/jobs_service.dart';
@@ -249,7 +250,7 @@ void main() {
       await tester.drag(find.byType(ListView).last, const Offset(0, -330));
       await settle(tester);
       await shot(tester, '${lang}_04_match');
-      await tester.pageBack();
+      Navigator.of(tester.element(find.byType(JobDetailScreen))).pop();
       await settle(tester);
 
       shell.go(2);

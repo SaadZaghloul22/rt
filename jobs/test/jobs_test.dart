@@ -288,11 +288,12 @@ void main() {
       await tester.enterText(find.byKey(const Key('target')), 'محاسب');
       await tester.tap(find.byKey(const Key('plan')));
       await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(find.text('محاسب أول'), 200, scrollable: find.byType(Scrollable).first);
       expect(find.text('محاسب أول'), findsOneWidget);
       expect(app.plan?.titlesEn, ['Senior Accountant']);
       expect(app.target, 'محاسب');
 
-      await tester.scrollUntilVisible(find.byIcon(Icons.public), 200);
+      await tester.scrollUntilVisible(find.byIcon(Icons.public), 200, scrollable: find.byType(Scrollable).first);
       await tester.tap(find.byIcon(Icons.public));
       await tester.pumpAndSettle();
       expect(find.text('Senior Accountant'), findsWidgets);
@@ -311,7 +312,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(app.cv.summary, 'ملخص مهني تجريبي من الذكاء الاصطناعي');
       expect(find.text('ملخص مهني تجريبي من الذكاء الاصطناعي'), findsOneWidget);
-      await tester.scrollUntilVisible(find.byKey(const Key('export')), 300);
+      await tester.scrollUntilVisible(find.byKey(const Key('export')), 300, scrollable: find.byType(Scrollable).first);
       expect(find.byKey(const Key('export')), findsOneWidget);
 
       await tester.tap(find.byIcon(Icons.more_horiz));
