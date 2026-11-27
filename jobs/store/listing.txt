@@ -1,0 +1,65 @@
+[ar]
+اسم التطبيق (30):
+وظيفتي AI: سيرة ذاتية ووظائف
+
+الوصف المختصر (80):
+اكتب سيرتك الذاتية بالذكاء الاصطناعي وابحث عن وظائف في السعودية والخليج
+
+الوصف الكامل:
+وظيفتي AI مساعدك الذكي للحصول على وظيفة: سيرة ذاتية احترافية، بحث أذكى، وتحضير للمقابلة — مجاناً وبدون تسجيل.
+
+✦ منشئ السيرة الذاتية بالذكاء الاصطناعي
+• يكتب لك النبذة المهنية من بياناتك
+• يحسّن وصف خبراتك بصياغة قوية ومهنية
+• يقترح مهارات مناسبة لمسماك الوظيفي
+• يترجم سيرتك كاملة بين العربية والإنجليزية
+• تصدير PDF بقالبين احترافيين (كلاسيكي وعصري) يدعمان العربية
+
+✦ بحث ذكي عن الوظائف
+اكتب الوظيفة واختر الدولة (السعودية، الإمارات، قطر، الكويت، عُمان، البحرين، مصر، الأردن)، والذكاء الاصطناعي يقترح أفضل المسميات بالعربي والإنجليزي وكلمات البحث ونصائح السوق، ثم يفتح البحث بضغطة في LinkedIn وBayt وIndeed وNaukrigulf وGoogle Jobs وغيرها.
+
+✦ وظائف عن بُعد
+وظائف حقيقية عن بُعد من مصادر مفتوحة مع رابط الإعلان الأصلي، واحفظ ما يعجبك.
+
+✦ مساعد التقديم
+• الصق أي إعلان وظيفة واعرف نسبة توافق سيرتك معه ونقاط قوتك وما ينقصك
+• خطاب تقديم جاهز باسمك في ثوانٍ
+• أسئلة المقابلة المتوقعة مع إجابات مقترحة
+
+✦ خصوصيتك أولاً
+سيرتك محفوظة على جهازك فقط، ولا يُرسل أي نص إلا عند استخدامك لميزة ذكاء اصطناعي.
+
+ملاحظة: التطبيق غير تابع لأي جهة توظيف أو حكومية. المحتوى المولّد بالذكاء الاصطناعي قد يحتوي أخطاء، فراجعه قبل استخدامه.
+
+[en]
+App name (30):
+Job Search AI: CV & Jobs
+
+Short description (80):
+Build your CV with AI and find jobs in Saudi Arabia, the UAE and the Gulf
+
+Full description:
+Job Search AI is your smart job-hunting assistant: a professional CV, smarter search and interview prep — free, no sign-up.
+
+✦ AI CV builder
+• Writes your professional summary from your details
+• Rewrites your experience with strong, professional wording
+• Suggests skills that fit your job title
+• Translates your whole CV between Arabic and English
+• Export to PDF with two professional templates (Classic and Modern)
+
+✦ Smart job search
+Type the job and pick a country (Saudi Arabia, UAE, Qatar, Kuwait, Oman, Bahrain, Egypt, Jordan). AI suggests the best titles in Arabic and English, keywords and market tips, then opens the search on LinkedIn, Bayt, Indeed, Naukrigulf, Google Jobs and more with one tap.
+
+✦ Remote jobs
+Real remote jobs from open sources with a link to the original ad. Save the ones you like.
+
+✦ Application coach
+• Paste any job ad to see how well your CV matches, your strengths and gaps
+• A ready cover letter in your name in seconds
+• Likely interview questions with model answers
+
+✦ Privacy first
+Your CV stays on your device. Text is sent only when you use an AI feature.
+
+Note: this app is not affiliated with any employer or government body. AI-generated content may contain mistakes; review it before use.
