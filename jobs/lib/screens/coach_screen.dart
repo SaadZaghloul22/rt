@@ -72,6 +72,10 @@ class CoachScreenState extends State<CoachScreen> {
   }
 
   Future<void> doPrep() async {
+    if (_title.text.trim().isEmpty) {
+      final app = context.read<AppState>();
+      _title.text = app.target.isNotEmpty ? app.target : app.cv.title;
+    }
     final title = _title.text.trim();
     if (title.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.tr('need_target'))));

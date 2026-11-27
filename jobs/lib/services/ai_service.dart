@@ -8,9 +8,10 @@ import 'package:http/http.dart' as http;
 class AiException implements Exception {
   final bool busy;
   final bool offline;
-  AiException({this.busy = false, this.offline = false});
+  final String detail;
+  AiException({this.busy = false, this.offline = false, this.detail = ''});
   @override
-  String toString() => 'AiException(busy: $busy, offline: $offline)';
+  String toString() => 'AiException(busy: $busy, offline: $offline, $detail)';
 }
 
 /// Anything that can turn chat messages into text. Swapping the provider later
@@ -50,6 +51,7 @@ class PollinationsBackend implements AiBackend {
   Future<String> _run(List<Map<String, String>> messages, bool json) async {
     var busy = false;
     var offline = true;
+    final seen = <String>[];
     const waits = [0, 5, 12, 20];
     for (var attempt = 0; attempt < waits.length; attempt++) {
       if (waits[attempt] > 0) await Future.delayed(Duration(seconds: waits[attempt]));
@@ -62,16 +64,19 @@ class PollinationsBackend implements AiBackend {
         offline = false;
       } on _Status catch (e) {
         offline = false;
+        seen.add('${e.code}:${e.body}');
         // Other refusals fall through: the next attempt uses the other endpoint.
         if (e.code == 429 || e.code == 402 || e.code >= 500) busy = true;
       } on TimeoutException {
+        seen.add('timeout');
         offline = false;
         busy = true;
-      } catch (_) {
+      } catch (e) {
         // socket / TLS problems: likely no connection
+        seen.add('$e');
       }
     }
-    throw AiException(busy: busy, offline: offline);
+    throw AiException(busy: busy, offline: offline, detail: seen.join(' | '));
   }
 
   static const _headers = {
@@ -92,7 +97,7 @@ class PollinationsBackend implements AiBackend {
     final r = await _client
         .post(Uri.parse('https://text.pollinations.ai/openai'), headers: _headers, body: jsonEncode(body))
         .timeout(timeout);
-    if (r.statusCode != 200) throw _Status(r.statusCode);
+    if (r.statusCode != 200) throw _Status(r.statusCode, utf8.decode(r.bodyBytes, allowMalformed: true));
     final raw = utf8.decode(r.bodyBytes);
     try {
       final j = jsonDecode(raw);
@@ -108,14 +113,15 @@ class PollinationsBackend implements AiBackend {
     final r = await _client
         .post(Uri.parse('https://text.pollinations.ai/'), headers: _headers, body: jsonEncode(body))
         .timeout(timeout);
-    if (r.statusCode != 200) throw _Status(r.statusCode);
+    if (r.statusCode != 200) throw _Status(r.statusCode, utf8.decode(r.bodyBytes, allowMalformed: true));
     return utf8.decode(r.bodyBytes);
   }
 }
 
 class _Status implements Exception {
   final int code;
-  _Status(this.code);
+  final String body;
+  _Status(this.code, String b) : body = b.length > 160 ? b.substring(0, 160) : b;
 }
 
 /// Pulls the first JSON object or array out of a model answer, tolerating

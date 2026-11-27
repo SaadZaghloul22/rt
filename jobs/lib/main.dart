@@ -88,12 +88,14 @@ class HomeShellState extends State<HomeShell> {
   final jobsKey = GlobalKey<JobsScreenState>();
 
   void go(int i) {
+    ScaffoldMessenger.of(context).hideCurrentSnackBar();
     setState(() => tab = i);
     if (i == 1) WidgetsBinding.instance.addPostFrameCallback((_) => jobsKey.currentState?.ensureLoaded());
   }
 
   /// Opens the jobs tab already searching for [query].
   void openJobs(String query) {
+    ScaffoldMessenger.of(context).hideCurrentSnackBar();
     setState(() => tab = 1);
     WidgetsBinding.instance.addPostFrameCallback((_) => jobsKey.currentState?.searchFor(query));
   }

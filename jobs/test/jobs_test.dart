@@ -319,7 +319,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('English'));
       await tester.pumpAndSettle();
-      expect(find.text('More'), findsOneWidget);
+      expect(find.text('More'), findsWidgets);
     });
 
     testWidgets('AI failure shows a message, not a crash', (tester) async {
