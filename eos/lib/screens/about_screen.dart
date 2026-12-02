@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../l10n/strings.dart';
 import '../state/app_state.dart';
@@ -22,7 +24,7 @@ class AboutScreen extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(20, 4, 20, 32),
         children: [
           Text(context.t('app'), style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800)),
-          Text('${context.t('version')} 1.0.0', style: body()),
+          Text('${context.t('version')} 1.0.1', style: body()),
           title('language'),
           SegmentedButton<String>(
             segments: const [ButtonSegment(value: 'ar', label: Text('العربية')), ButtonSegment(value: 'en', label: Text('English'))],
@@ -45,6 +47,32 @@ class AboutScreen extends StatelessWidget {
           Text(context.t('rule_sa'), style: body()),
           title('ae'),
           Text(context.t('rule_ae'), style: body()),
+          title('official_sources'),
+          for (final (key, url) in officialSources)
+            Card(
+              margin: const EdgeInsets.only(bottom: 8),
+              child: ListTile(
+                key: Key('src-$key'),
+                leading: const Icon(Icons.account_balance_outlined),
+                title: Text(context.t(key), style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14)),
+                subtitle: Text(Uri.decodeFull(url), textDirection: TextDirection.ltr, style: const TextStyle(fontSize: 12)),
+                trailing: const Icon(Icons.open_in_new, size: 18),
+                onTap: () => launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication),
+                onLongPress: () => Clipboard.setData(ClipboardData(text: url)),
+              ),
+            ),
+          const SizedBox(height: 10),
+          Card(
+            color: Theme.of(context).colorScheme.secondaryContainer.withValues(alpha: .5),
+            child: Padding(
+              padding: const EdgeInsets.all(14),
+              child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                const Icon(Icons.info_outline),
+                const SizedBox(width: 10),
+                Expanded(child: Text(context.t('not_gov'), style: const TextStyle(height: 1.6, fontWeight: FontWeight.w600))),
+              ]),
+            ),
+          ),
           const SizedBox(height: 16),
           Text(context.t('sources'), style: body()),
           const SizedBox(height: 10),

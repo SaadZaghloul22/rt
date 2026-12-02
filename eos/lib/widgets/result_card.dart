@@ -136,6 +136,13 @@ class ResultCard extends StatelessWidget {
             ],
             Divider(height: 18, color: scheme.outlineVariant),
             line(context.t('total'), '${money(saved.total)} $cur', strong: true, color: AppColors.teal),
+            const SizedBox(height: 10),
+            SizedBox(
+              width: double.infinity,
+              child: Text(context.t('result_note'),
+                  key: const Key('result-note'),
+                  style: TextStyle(fontSize: 11.5, height: 1.5, color: Theme.of(context).colorScheme.onSurfaceVariant)),
+            ),
           ]),
         ),
       ),

@@ -70,6 +70,12 @@ const Map<String, Map<String, String>> texts = {
     'dark': 'داكن',
     'privacy': 'لا يجمع التطبيق أي بيانات؛ الحسابات المحفوظة على جهازك فقط، ويعمل بدون إنترنت.',
     'sources': 'المصادر: نظام العمل السعودي (وزارة الموارد البشرية والتنمية الاجتماعية)، وقانون تنظيم علاقات العمل الإماراتي (المرسوم بقانون اتحادي رقم 33 لسنة 2021).',
+    'not_gov': 'هذا التطبيق مستقل وغير تابع لأي جهة حكومية، ولا يمثّل وزارة الموارد البشرية والتنمية الاجتماعية في السعودية ولا وزارة الموارد البشرية والتوطين في الإمارات.',
+    'official_sources': 'المصادر الرسمية',
+    'src_sa': 'نظام العمل السعودي — وزارة الموارد البشرية والتنمية الاجتماعية',
+    'src_ae': 'المرسوم بقانون اتحادي رقم 33 لسنة 2021 — منصة التشريعات الإماراتية',
+    'src_ae2': 'قوانين العمل في القطاع الخاص — البوابة الرسمية لحكومة الإمارات',
+    'result_note': 'نتيجة تقديرية من تطبيق مستقل غير تابع لأي جهة حكومية. المصادر الرسمية في صفحة «عن التطبيق».',
     'version': 'الإصدار',
     'daily_wage': 'الأجر اليومي',
     'today': 'اليوم',
@@ -140,6 +146,12 @@ const Map<String, Map<String, String>> texts = {
     'dark': 'Dark',
     'privacy': 'The app collects no data; saved calculations stay on your device, and it works offline.',
     'sources': 'Sources: Saudi Labour Law (Ministry of Human Resources and Social Development) and the UAE Labour Relations Law (Federal Decree-Law No. 33 of 2021).',
+    'not_gov': 'This is an independent app. It is not affiliated with any government entity and does not represent the Saudi Ministry of Human Resources and Social Development or the UAE Ministry of Human Resources and Emiratisation.',
+    'official_sources': 'Official sources',
+    'src_sa': 'Saudi Labour Law — Ministry of Human Resources and Social Development',
+    'src_ae': 'Federal Decree-Law No. 33 of 2021 — UAE Legislation portal',
+    'src_ae2': 'Private-sector employment laws — UAE Government portal',
+    'result_note': 'Estimate from an independent app, not affiliated with any government entity. Official sources are on the About page.',
     'version': 'Version',
     'daily_wage': 'Daily wage',
     'today': 'Today',
@@ -161,3 +173,9 @@ extension Tr on BuildContext {
     return texts[lang]?[key] ?? texts['en']![key] ?? key;
   }
 }
+
+const officialSources = [
+  ('src_sa', 'https://www.hrsd.gov.sa/knowledge-centre/%D9%86%D8%B8%D8%A7%D9%85-%D8%A7%D9%84%D8%B9%D9%85%D9%84'),
+  ('src_ae', 'https://uaelegislation.gov.ae/en/legislations/1541'),
+  ('src_ae2', 'https://u.ae/en/information-and-services/jobs/sector-of-employment/employment-in-the-private-sector/employment-laws-and-regulations-in-the-private-sector'),
+];

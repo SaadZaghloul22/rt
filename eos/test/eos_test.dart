@@ -2,6 +2,7 @@ import 'package:eos_calc/core/eos_math.dart';
 import 'package:eos_calc/core/format.dart';
 import 'package:eos_calc/l10n/strings.dart';
 import 'package:eos_calc/main.dart';
+import 'package:eos_calc/screens/about_screen.dart';
 import 'package:eos_calc/screens/calculator_screen.dart';
 import 'package:eos_calc/state/app_state.dart';
 import 'package:flutter/material.dart';
@@ -124,5 +125,28 @@ void main() {
     await tester.tap(find.byKey(const Key('lang')));
     await tester.pumpAndSettle();
     expect(find.text('حاسبة نهاية الخدمة'), findsWidgets);
+  });
+
+  testWidgets('about page lists official government sources and non-affiliation', (tester) async {
+    SharedPreferences.setMockInitialValues({'lang': 'ar'});
+    final prefs = await SharedPreferences.getInstance();
+    await tester.pumpWidget(ChangeNotifierProvider(
+      create: (_) => AppState(prefs),
+      child: const MaterialApp(home: AboutScreen()),
+    ));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.byKey(const Key('src-src_ae2')), 200, scrollable: find.byType(Scrollable).first);
+    expect(find.textContaining('hrsd.gov.sa'), findsOneWidget);
+    expect(find.textContaining('uaelegislation.gov.ae'), findsOneWidget);
+    expect(find.textContaining('u.ae/en'), findsOneWidget);
+    await tester.scrollUntilVisible(find.textContaining('غير تابع لأي جهة حكومية'), 200, scrollable: find.byType(Scrollable).first);
+    expect(find.textContaining('غير تابع لأي جهة حكومية'), findsOneWidget);
+  });
+
+  test('official source links are gov domains', () {
+    for (final (_, url) in officialSources) {
+      final host = Uri.parse(url).host;
+      expect(host.endsWith('.gov.sa') || host.endsWith('.gov.ae') || host == 'u.ae', isTrue, reason: host);
+    }
   });
 }

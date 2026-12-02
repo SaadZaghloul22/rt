@@ -30,6 +30,13 @@
 
 تنبيه: النتيجة تقديرية للاسترشاد وفق النصوص العامة للنظام، ولا تُغني عن عقدك أو قرار الجهة المختصة.
 
+المصادر الرسمية:
+• نظام العمل السعودي — وزارة الموارد البشرية والتنمية الاجتماعية: https://www.hrsd.gov.sa/knowledge-centre/نظام-العمل
+• المرسوم بقانون اتحادي رقم 33 لسنة 2021 — منصة التشريعات الإماراتية: https://uaelegislation.gov.ae/en/legislations/1541
+• قوانين العمل في القطاع الخاص — البوابة الرسمية لحكومة الإمارات: https://u.ae/en/information-and-services/jobs/sector-of-employment/employment-in-the-private-sector/employment-laws-and-regulations-in-the-private-sector
+
+إخلاء مسؤولية: هذا التطبيق مستقل وغير تابع لأي جهة حكومية، ولا يمثّل وزارة الموارد البشرية والتنمية الاجتماعية في السعودية ولا وزارة الموارد البشرية والتوطين في الإمارات.
+
 [en]
 Title (30):
 End of Service Calculator
@@ -61,3 +68,10 @@ Save calculations and share them as clear text.
 ✦ Arabic and English, with dark mode
 
 Note: results are estimates based on the general provisions of the law and do not replace your contract or a decision of the competent authority.
+
+Official sources:
+• Saudi Labour Law — Ministry of Human Resources and Social Development: https://www.hrsd.gov.sa/knowledge-centre/نظام-العمل
+• Federal Decree-Law No. 33 of 2021 — UAE Legislation portal: https://uaelegislation.gov.ae/en/legislations/1541
+• Private-sector employment laws — UAE Government portal: https://u.ae/en/information-and-services/jobs/sector-of-employment/employment-in-the-private-sector/employment-laws-and-regulations-in-the-private-sector
+
+Disclaimer: this is an independent app. It is not affiliated with any government entity and does not represent the Saudi Ministry of Human Resources and Social Development or the UAE Ministry of Human Resources and Emiratisation.
