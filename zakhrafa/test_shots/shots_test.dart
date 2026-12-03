@@ -35,6 +35,14 @@ Future<void> loadFonts() async {
       families.add(name);
     }
   }
+  for (final p in ['/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc', '/usr/share/fonts/opentype/noto/NotoSansCJKsc-Regular.otf']) {
+    final f = File(p);
+    if (!f.existsSync()) continue;
+    final name = 'Fb${families.length}';
+    await (FontLoader(name)..addFont(Future.value(ByteData.sublistView(f.readAsBytesSync())))).load();
+    families.add(name);
+    break;
+  }
   debugPrint('fallback fonts: ${families.length}');
   AppTheme.fallback = families;
 }

@@ -72,7 +72,7 @@ jobs:
       - name: Render screens
         run: |
           ls /usr/share/fonts/truetype/noto/NotoColorEmoji.ttf 2>/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-color-emoji)
-          if [ "${{ matrix.app }}" = "zakhrafa" ]; then sudo apt-get install -y -qq fonts-noto-core fonts-noto-extra >/dev/null 2>&1 || true; fi
+          if [ "${{ matrix.app }}" = "zakhrafa" ]; then sudo apt-get install -y -qq fonts-noto-core fonts-noto-extra fonts-noto-cjk >/dev/null 2>&1 || true; fi
           flutter pub get
           mkdir -p screenshots
           set +e

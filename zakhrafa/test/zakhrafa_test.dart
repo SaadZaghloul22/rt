@@ -104,6 +104,8 @@ void main() {
 
     testWidgets('sample chip, save and saved tab', (tester) async {
       final app = await pump(tester);
+      await tester.ensureVisible(find.text('Sara').first);
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Sara').first);
       await tester.pumpAndSettle();
       expect(find.text('𝐒𝐚𝐫𝐚'), findsOneWidget);
