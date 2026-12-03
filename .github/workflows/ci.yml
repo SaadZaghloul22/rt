@@ -15,7 +15,7 @@ jobs:
       fail-fast: false
       matrix:
         # Released apps (eos, fx, jobs) are unchanged; add them back when touching them.
-        app: [dreams]
+        app: [dreams, zakhrafa]
     defaults:
       run:
         working-directory: ${{ matrix.app }}
@@ -59,7 +59,7 @@ jobs:
       fail-fast: false
       matrix:
         # Released apps (eos, fx, jobs) are unchanged; add them back when touching them.
-        app: [dreams]
+        app: [dreams, zakhrafa]
     defaults:
       run:
         working-directory: ${{ matrix.app }}
@@ -72,6 +72,7 @@ jobs:
       - name: Render screens
         run: |
           ls /usr/share/fonts/truetype/noto/NotoColorEmoji.ttf 2>/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-color-emoji)
+          if [ "${{ matrix.app }}" = "zakhrafa" ]; then sudo apt-get install -y -qq fonts-noto-core fonts-noto-extra >/dev/null 2>&1 || true; fi
           flutter pub get
           mkdir -p screenshots
           set +e
