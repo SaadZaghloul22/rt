@@ -132,6 +132,7 @@ class InterpretScreenState extends State<InterpretScreen> {
     final p = app.profile;
     final scheme = Theme.of(context).colorScheme;
     final body = ListView(
+      key: const Key('interpret-list'),
       controller: _scroll,
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),

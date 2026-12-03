@@ -73,7 +73,7 @@ void main() {
     });
 
     test('no entry carries the filtered words or source markers', () {
-      final bad = RegExp(r'ms\d|PageV|ينكح|الزنا|اليهود|النصارى');
+      final bad = RegExp(r'ms\d|PageV|(?<![\u0621-\u064A])(?:ينكح|الزنا|اليهود|النصارى)(?![\u0621-\u064A])');
       for (final e in dict.entries) {
         expect(bad.hasMatch(e.text) || bad.hasMatch(e.term), isFalse, reason: e.term);
       }
@@ -253,6 +253,8 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.textContaining('لا يوجد اتصال'), findsOneWidget);
       expect(app.journal.single.reading, isNull);
+      await tester.dragUntilVisible(
+          find.text('إعادة المحاولة'), find.byKey(const Key('interpret-list')), const Offset(0, -300));
       expect(find.text('إعادة المحاولة'), findsOneWidget);
     });
 

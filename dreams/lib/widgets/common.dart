@@ -155,7 +155,10 @@ class AdabCard extends StatelessWidget {
           Row(children: [
             Icon(good ? Icons.wb_sunny_outlined : Icons.shield_moon_outlined, color: good ? AppColors.calm : scheme.primary),
             const SizedBox(width: 8),
-            Text(context.t(good ? 'adab_good_title' : 'adab_title'), style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15)),
+            Expanded(
+              child: Text(context.t(good ? 'adab_good_title' : 'adab_title'),
+                  style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15)),
+            ),
           ]),
           const SizedBox(height: 10),
           for (final k in items)

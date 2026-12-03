@@ -86,7 +86,7 @@ class ReadingCard extends StatelessWidget {
             Row(children: [
               Icon(icon, size: 18, color: AppColors.gold),
               const SizedBox(width: 6),
-              Text(title, style: const TextStyle(fontWeight: FontWeight.w800)),
+              Flexible(child: Text(title, style: const TextStyle(fontWeight: FontWeight.w800))),
             ]),
             const SizedBox(height: 4),
             SelectableText(body, style: const TextStyle(height: 1.75)),
