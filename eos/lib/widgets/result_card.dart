@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../services/store_prompts.dart';
 import '../core/eos_math.dart';
 import '../core/format.dart';
 import '../core/theme.dart';
@@ -47,7 +48,10 @@ class ShareResultButton extends StatelessWidget {
   final Saved saved;
   @override
   Widget build(BuildContext context) => OutlinedButton.icon(
-        onPressed: () => SharePlus.instance.share(ShareParams(text: shareText(context, saved))),
+        onPressed: () async {
+          await SharePlus.instance.share(ShareParams(text: shareText(context, saved)));
+          await StorePrompts.maybeAskReview();
+        },
         icon: const Icon(Icons.share_outlined),
         label: Text(context.t('share')),
       );

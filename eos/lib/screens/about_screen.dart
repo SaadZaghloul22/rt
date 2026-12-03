@@ -24,7 +24,7 @@ class AboutScreen extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(20, 4, 20, 32),
         children: [
           Text(context.t('app'), style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800)),
-          Text('${context.t('version')} 1.0.1', style: body()),
+          Text('${context.t('version')} 1.1.0', style: body()),
           title('language'),
           SegmentedButton<String>(
             segments: const [ButtonSegment(value: 'ar', label: Text('العربية')), ButtonSegment(value: 'en', label: Text('English'))],

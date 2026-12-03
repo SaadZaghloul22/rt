@@ -5,6 +5,7 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'services/store_prompts.dart';
 import 'core/theme.dart';
 import 'l10n/strings.dart';
 import 'screens/about_screen.dart';
@@ -13,6 +14,7 @@ import 'screens/history_screen.dart';
 import 'state/app_state.dart';
 
 final navigatorKey = GlobalKey<NavigatorState>();
+final messengerKey = GlobalKey<ScaffoldMessengerState>();
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -21,7 +23,13 @@ Future<void> main() async {
   SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
   SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
   final prefs = await SharedPreferences.getInstance();
+  await StorePrompts.init(prefs);
   runApp(ChangeNotifierProvider(create: (_) => AppState(prefs), child: const EosApp()));
+  WidgetsBinding.instance.addPostFrameCallback((_) {
+    final ar = (prefs.getString('lang') ?? 'ar') == 'ar';
+    StorePrompts.checkUpdate(messengerKey,
+        readyText: ar ? 'تم تنزيل تحديث جديد' : 'A new update has been downloaded', restartText: ar ? 'إعادة التشغيل' : 'Restart');
+  });
 }
 
 class EosApp extends StatelessWidget {
@@ -32,6 +40,7 @@ class EosApp extends StatelessWidget {
     final s = context.watch<AppState>();
     return MaterialApp(
       navigatorKey: navigatorKey,
+      scaffoldMessengerKey: messengerKey,
       title: texts[s.lang]!['app']!,
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light(),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../services/store_prompts.dart';
 import '../core/eos_math.dart';
 import '../core/format.dart';
 import '../core/theme.dart';
@@ -229,6 +230,7 @@ class CalculatorScreenState extends State<CalculatorScreen> with AutomaticKeepAl
                   key: const Key('save'),
                   onPressed: () async {
                     await s.save(result!);
+                    StorePrompts.maybeAskReview();
                     if (context.mounted) {
                       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.tr('saved'))));
                     }
