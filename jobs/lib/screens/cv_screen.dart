@@ -10,6 +10,7 @@ import '../core/theme.dart';
 import '../data/cv.dart';
 import '../l10n/strings.dart';
 import '../services/pdf_cv.dart';
+import '../services/store_prompts.dart';
 import '../state/app_state.dart';
 import '../widgets/common.dart';
 
@@ -141,6 +142,7 @@ class CvScreenState extends State<CvScreen> {
       final file = File('${dir.path}/$safe.pdf');
       await file.writeAsBytes(bytes, flush: true);
       await SharePlus.instance.share(ShareParams(files: [XFile(file.path, mimeType: 'application/pdf')], title: safe));
+      await StorePrompts.maybeAskReview();
     } catch (_) {
       messenger.showSnackBar(SnackBar(content: Text(err)));
     }

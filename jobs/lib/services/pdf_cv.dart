@@ -219,3 +219,46 @@ void _modern(pw.Document doc, Cv cv, Map<String, String> l, pw.ThemeData theme, 
     ],
   ));
 }
+
+
+/// A cover letter as an A4 PDF: the sender's name and contacts on top, the date,
+/// then the letter. Direction follows the letter's script.
+Future<Uint8List> buildLetterPdf(Cv cv, String letter, {required ByteData regular, required ByteData bold, DateTime? date}) async {
+  final base = pw.Font.ttf(regular);
+  final strong = pw.Font.ttf(bold);
+  final rtl = RegExp(r'[؀-ۿ]').hasMatch(letter);
+  final dir = rtl ? pw.TextDirection.rtl : pw.TextDirection.ltr;
+  final d = date ?? DateTime.now();
+  final dateText = '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+  final doc = pw.Document(title: cv.name.isEmpty ? 'Cover letter' : cv.name, author: cv.name, creator: 'Job Search AI');
+  final paragraphs = letter.split(RegExp(r'\n\s*\n')).map((p) => p.trim()).where((p) => p.isNotEmpty).toList();
+  doc.addPage(pw.MultiPage(
+    pageFormat: PdfPageFormat.a4,
+    theme: pw.ThemeData.withFont(base: base, bold: strong),
+    textDirection: dir,
+    margin: const pw.EdgeInsets.symmetric(horizontal: 48, vertical: 44),
+    build: (_) => [
+      if (cv.name.trim().isNotEmpty)
+        pw.Text(cv.name, style: pw.TextStyle(fontSize: 20, fontWeight: pw.FontWeight.bold, color: _ink)),
+      if (cv.title.trim().isNotEmpty) pw.Text(cv.title, style: const pw.TextStyle(fontSize: 12, color: _accent)),
+      if (_contacts(cv).isNotEmpty)
+        pw.Padding(
+          padding: const pw.EdgeInsets.only(top: 4),
+          child: pw.Text(_contacts(cv).join('   |   '), style: const pw.TextStyle(fontSize: 9.5, color: _muted)),
+        ),
+      pw.Container(
+        margin: const pw.EdgeInsets.symmetric(vertical: 14),
+        height: 1.2,
+        color: _accent,
+      ),
+      pw.Text(dateText, style: const pw.TextStyle(fontSize: 10, color: _muted)),
+      pw.SizedBox(height: 14),
+      for (final p in paragraphs)
+        pw.Padding(
+          padding: const pw.EdgeInsets.only(bottom: 10),
+          child: pw.Text(p, style: const pw.TextStyle(fontSize: 11.5, color: _ink, lineSpacing: 3)),
+        ),
+    ],
+  ));
+  return doc.save();
+}

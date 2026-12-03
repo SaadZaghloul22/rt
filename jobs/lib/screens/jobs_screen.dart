@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 
 import '../data/job.dart';
 import '../l10n/strings.dart';
+import '../services/job_alerts.dart';
 import '../services/jobs_service.dart';
 import '../state/app_state.dart';
 import '../widgets/common.dart';
@@ -88,7 +89,9 @@ class JobsScreenState extends State<JobsScreen> {
                     suffixIcon: IconButton(icon: const Icon(Icons.arrow_forward), onPressed: () => searchFor(_q.text)),
                   ),
                 ),
-                const SizedBox(height: 10),
+                const SizedBox(height: 6),
+                _AlertRow(query: _q.text.trim()),
+                const SizedBox(height: 4),
                 Row(children: [
                   ChoiceChip(label: Text(context.t('all')), selected: !_savedOnly, onSelected: (_) => setState(() => _savedOnly = false)),
                   const SizedBox(width: 8),
@@ -235,4 +238,45 @@ String relativeDate(DateTime d, String lang) {
   if (days == 1) return 'yesterday';
   if (days < 30) return '$days days ago';
   return DateFormat('d MMM', 'en').format(d.toLocal());
+}
+
+
+/// "Notify me daily about new jobs for this search" switch.
+class _AlertRow extends StatefulWidget {
+  const _AlertRow({required this.query});
+  final String query;
+  @override
+  State<_AlertRow> createState() => _AlertRowState();
+}
+
+class _AlertRowState extends State<_AlertRow> {
+  @override
+  Widget build(BuildContext context) {
+    final app = context.watch<AppState>();
+    final on = app.prefs.getBool(alertOnKey) ?? false;
+    final saved = app.prefs.getString(alertQueryKey) ?? '';
+    final scheme = Theme.of(context).colorScheme;
+    final label = on
+        ? context.t('alert_on', {'q': saved.isEmpty ? context.t('all') : saved})
+        : context.t('alert_off');
+    return Row(children: [
+      Icon(on ? Icons.notifications_active : Icons.notifications_none, size: 20, color: on ? scheme.primary : scheme.onSurfaceVariant),
+      const SizedBox(width: 8),
+      Expanded(child: Text(label, style: TextStyle(fontSize: 13, color: scheme.onSurfaceVariant))),
+      Switch(
+        key: const Key('job-alert'),
+        value: on && saved == widget.query,
+        onChanged: (v) async {
+          final messenger = ScaffoldMessenger.of(context);
+          final denied = context.tr('enable_notif');
+          await setJobAlert(app.prefs, on: v, query: widget.query);
+          if (v) {
+            final ok = await JobNotifier.instance.requestPermission();
+            if (!ok) messenger.showSnackBar(SnackBar(content: Text(denied)));
+          }
+          if (mounted) setState(() {});
+        },
+      ),
+    ]);
+  }
 }

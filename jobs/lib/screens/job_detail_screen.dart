@@ -5,6 +5,7 @@ import '../data/job.dart';
 import '../l10n/strings.dart';
 import '../services/career_ai.dart';
 import '../state/app_state.dart';
+import '../services/letter_export.dart';
 import '../widgets/common.dart';
 import '../widgets/ai_results.dart';
 import 'jobs_screen.dart';
@@ -59,6 +60,16 @@ class _JobDetailScreenState extends State<JobDetailScreen> {
     }
     if (!mounted) return;
     setState(() => _loading = null);
+  }
+
+  Future<void> _letterPdf(String text) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final err = context.tr('pdf_error');
+    try {
+      await shareLetterPdf(context.read<AppState>().cv, text);
+    } catch (_) {
+      messenger.showSnackBar(SnackBar(content: Text(err)));
+    }
   }
 
   @override
@@ -123,7 +134,17 @@ class _JobDetailScreenState extends State<JobDetailScreen> {
           ]),
           if (_digest != null) ...[SectionTitle(context.t('translate_desc')), AiOutput(text: _digest!)],
           if (_match != null) ...[SectionTitle(context.t('match')), MatchView(result: _match!)],
-          if (_cover != null) ...[SectionTitle(context.t('cover')), AiOutput(text: _cover!)],
+          if (_cover != null) ...[
+              SectionTitle(context.t('cover')),
+              AiOutput(text: _cover!, actions: [
+                TextButton.icon(
+                  key: const Key('cover-pdf'),
+                  onPressed: () => _letterPdf(_cover!),
+                  icon: const Icon(Icons.picture_as_pdf_outlined, size: 18),
+                  label: const Text('PDF'),
+                ),
+              ]),
+            ],
           if (_qa != null) ...[SectionTitle(context.t('prep')), QaView(items: _qa!)],
           SectionTitle(context.t('description')),
           Card(

@@ -15,6 +15,7 @@ import 'screens/search_screen.dart';
 import 'services/ai_service.dart';
 import 'services/career_ai.dart';
 import 'services/jobs_service.dart';
+import 'services/store_prompts.dart';
 import 'state/app_state.dart';
 
 Future<void> main() async {
@@ -24,6 +25,7 @@ Future<void> main() async {
   SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
   SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
   final prefs = await SharedPreferences.getInstance();
+  await StorePrompts.init(prefs);
   runApp(JobsRoot(
     app: AppState(prefs),
     ai: CareerAi(PollinationsBackend()),
@@ -57,6 +59,7 @@ class JobsApp extends StatelessWidget {
     final lang = context.select<AppState, String>((s) => s.lang);
     final mode = context.select<AppState, int>((s) => s.themeMode);
     return MaterialApp(
+      scaffoldMessengerKey: messengerKey,
       title: texts[lang]!['app']!,
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light(),
@@ -74,6 +77,8 @@ class JobsApp extends StatelessWidget {
   }
 }
 
+final messengerKey = GlobalKey<ScaffoldMessengerState>();
+
 class HomeShell extends StatefulWidget {
   const HomeShell({super.key});
 
@@ -86,6 +91,20 @@ class HomeShell extends StatefulWidget {
 class HomeShellState extends State<HomeShell> {
   int tab = 0;
   final jobsKey = GlobalKey<JobsScreenState>();
+
+  /// Off in widget tests and screenshots (no Play services there).
+  static bool checkUpdates = true;
+
+  @override
+  void initState() {
+    super.initState();
+    if (checkUpdates) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        final lang = context.read<AppState>().lang;
+        StorePrompts.checkUpdate(messengerKey, readyText: texts[lang]!['update_ready']!, restartText: texts[lang]!['restart']!);
+      });
+    }
+  }
 
   void go(int i) {
     ScaffoldMessenger.of(context).hideCurrentSnackBar();

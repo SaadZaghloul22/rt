@@ -78,8 +78,9 @@ jobs:
           echo "shots=$S" > screenshots/status.txt
           if [ -f test/jobs_test.dart ]; then
             flutter test test/jobs_test.dart --plain-name pdf > screenshots/pdf.txt 2>&1 || true
+            flutter test test/jobs_test.dart --plain-name 'cover letter' >> screenshots/pdf.txt 2>&1 || true
             sudo apt-get install -y -qq poppler-utils >/dev/null 2>&1 || true
-            for f in build/test-cv-*.pdf; do [ -f "$f" ] && pdftoppm -png -r 60 -f 1 -l 2 "$f" "screenshots/pdf_$(basename $f .pdf)"; done
+            for f in build/test-*.pdf; do [ -f "$f" ] && pdftoppm -png -r 60 -f 1 -l 2 "$f" "screenshots/pdf_$(basename $f .pdf)"; done
           fi
           exit $S
       - name: Publish screenshots

@@ -148,6 +148,15 @@ const Map<String, Map<String, String>> texts = {
     'disclaimer':
         'التطبيق غير تابع لأي جهة توظيف أو حكومية. تحقّق دائماً من جهة العمل، ولا تدفع أي رسوم مقابل وظيفة.',
     'contact': 'تواصل معنا',
+    'alert_off': 'نبّهني يومياً بالوظائف الجديدة لهذا البحث',
+    'alert_on': 'ستصلك يومياً الوظائف الجديدة لـ «{q}»',
+    'enable_notif': 'فعّل إشعارات التطبيق من إعدادات الهاتف حتى تصلك التنبيهات.',
+    'ch_jobs': 'وظائف جديدة',
+    'ch_jobs_desc': 'تنبيه يومي بالوظائف الجديدة لبحثك',
+    'n_jobs_title': '{n} وظيفة جديدة عن بُعد',
+    'n_jobs_body': 'وظائف جديدة تطابق بحثك «{q}». افتح التطبيق لتراها.',
+    'update_ready': 'تم تنزيل تحديث جديد',
+    'restart': 'إعادة التشغيل',
     'version': 'الإصدار',
     'rate': 'قيّم التطبيق',
   },
@@ -288,6 +297,15 @@ const Map<String, Map<String, String>> texts = {
         'Remote jobs come from Jobicy, Remote OK and Arbeitnow with a link to the original ad. Job-site searches open those sites directly. AI: Pollinations.ai.',
     'disclaimer': 'This app is not affiliated with any employer or government body. Always verify employers and never pay fees for a job.',
     'contact': 'Contact us',
+    'alert_off': 'Notify me daily about new jobs for this search',
+    'alert_on': 'You will get new jobs for «{q}» daily',
+    'enable_notif': 'Allow notifications for the app in your phone settings to receive alerts.',
+    'ch_jobs': 'New jobs',
+    'ch_jobs_desc': 'Daily alert with new jobs for your search',
+    'n_jobs_title': '{n} new remote jobs',
+    'n_jobs_body': 'New jobs match your search «{q}». Open the app to see them.',
+    'update_ready': 'A new update has been downloaded',
+    'restart': 'Restart',
     'version': 'Version',
     'rate': 'Rate the app',
   },
@@ -313,4 +331,4 @@ extension Tr on BuildContext {
 const developerEmail = 'zmezo460@gmail.com';
 const privacyUrl = 'https://github.com/SaadZaghloul22/azkar/blob/main/docs/PRIVACY-JOBS.md';
 const storeUrl = 'https://play.google.com/store/apps/details?id=com.aijobs.cvmaker';
-const appVersion = '1.0.0';
+const appVersion = '1.1.0';

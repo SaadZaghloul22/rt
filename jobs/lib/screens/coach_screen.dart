@@ -6,6 +6,7 @@ import '../l10n/strings.dart';
 import '../services/career_ai.dart';
 import '../state/app_state.dart';
 import '../widgets/ai_results.dart';
+import '../services/letter_export.dart';
 import '../widgets/common.dart';
 
 class CoachScreen extends StatefulWidget {
@@ -92,6 +93,16 @@ class CoachScreenState extends State<CoachScreen> {
     });
   }
 
+  Future<void> _letterPdf(String text) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final err = context.tr('pdf_error');
+    try {
+      await shareLetterPdf(context.read<AppState>().cv, text);
+    } catch (_) {
+      messenger.showSnackBar(SnackBar(content: Text(err)));
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
@@ -129,7 +140,17 @@ class CoachScreenState extends State<CoachScreen> {
               Expanded(child: AiButton(compact: true, label: context.t('cover'), loading: _busy == 'cover', onPressed: doCover)),
             ]),
             if (_match != null) ...[SectionTitle(context.t('match')), MatchView(result: _match!)],
-            if (_cover != null) ...[SectionTitle(context.t('cover')), AiOutput(text: _cover!)],
+            if (_cover != null) ...[
+              SectionTitle(context.t('cover')),
+              AiOutput(text: _cover!, actions: [
+                TextButton.icon(
+                  key: const Key('cover-pdf'),
+                  onPressed: () => _letterPdf(_cover!),
+                  icon: const Icon(Icons.picture_as_pdf_outlined, size: 18),
+                  label: const Text('PDF'),
+                ),
+              ]),
+            ],
             SectionTitle(context.t('interview_title')),
             TextField(
               key: const Key('prep-title'),

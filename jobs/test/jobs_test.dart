@@ -8,6 +8,7 @@ import 'package:ai_jobs/main.dart';
 import 'package:ai_jobs/services/ai_service.dart';
 import 'package:ai_jobs/services/career_ai.dart';
 import 'package:ai_jobs/services/jobs_service.dart';
+import 'package:ai_jobs/services/job_alerts.dart';
 import 'package:ai_jobs/services/pdf_cv.dart';
 import 'package:ai_jobs/state/app_state.dart';
 import 'package:flutter/material.dart';
@@ -329,5 +330,45 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.textContaining('مشغولة'), findsOneWidget);
     });
+  });
+
+  group('1.1', () {
+    test('new jobs: first run only records, later runs report the new ones', () {
+      final a = newJobs(['1', '2', '3'], const []);
+      expect(a.fresh, isEmpty);
+      expect(a.seen, ['1', '2', '3']);
+      final b = newJobs(['4', '1', '2', '5'], a.seen);
+      expect(b.fresh, ['4', '5']);
+      expect(b.seen.take(2), ['4', '5']);
+      expect(newJobs(['1'], b.seen).fresh, isEmpty);
+      final many = newJobs([for (var i = 0; i < 1000; i++) 'x$i'], ['y']);
+      expect(many.seen.length, 400);
+    });
+
+    test('alert switch stores the query and resets seen ids for a new one', () async {
+      SharedPreferences.setMockInitialValues({'ja_seen': ['a'], 'ja_q': 'old'});
+      final prefs = await SharedPreferences.getInstance();
+      await setJobAlert(prefs, on: true, query: 'designer');
+      expect(prefs.getBool('ja_on'), isTrue);
+      expect(prefs.getString('ja_q'), 'designer');
+      expect(prefs.getStringList('ja_seen'), isNull);
+      await setJobAlert(prefs, on: false);
+      expect(prefs.getBool('ja_on'), isFalse);
+    });
+
+    for (final lang in ['ar', 'en']) {
+      test('cover letter PDF ($lang)', () async {
+        final cv = sampleCv(lang: lang);
+        final letter = lang == 'ar'
+            ? 'السادة الكرام،\n\nأتقدم بطلب لوظيفة محاسب أول لديكم، ولدي خبرة ست سنوات في إعداد القوائم المالية.\n\nمع خالص التحية،\nسعد زغلول'
+            : 'Dear Hiring Manager,\n\nI am applying for the Senior Accountant role with six years of experience.\n\nKind regards,\nSaad Zaghloul';
+        final bytes = await buildLetterPdf(cv, letter,
+            regular: font('Cairo_400Regular.ttf'), bold: font('Cairo_700Bold.ttf'), date: DateTime(2026, 12, 3));
+        expect(String.fromCharCodes(bytes.take(5)), '%PDF-');
+        File('build/test-letter-$lang.pdf')
+          ..createSync(recursive: true)
+          ..writeAsBytesSync(bytes);
+      });
+    }
   });
 }
