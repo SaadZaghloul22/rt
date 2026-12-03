@@ -180,6 +180,7 @@ void main() {
       await tester.ensureVisible(find.byKey(const Key('interpret-btn')));
       await tester.tap(find.byKey(const Key('interpret-btn')));
       await settle(tester, 1500);
+      messengerKey.currentState?.removeCurrentSnackBar();
       await tester.ensureVisible(find.byKey(const Key('reading-card')));
       await settle(tester);
       await shot(tester, '${p}05_reading');
@@ -193,6 +194,7 @@ void main() {
         await shot(tester, '07_journal');
         app.setTheme(2);
         shell.go(0);
+        await settle(tester);
         await tester.enterText(find.byKey(const Key('search-field')), '');
         await settle(tester, 600);
         await shot(tester, '08_home_dark');
