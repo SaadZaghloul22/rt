@@ -1,5 +1,5 @@
 import 'package:flutter/foundation.dart';
-import 'package:home_widget/home_widget.dart';
+import 'package:flutter/services.dart';
 import 'package:intl/intl.dart' show DateFormat;
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -10,9 +10,12 @@ import '../state/app_state.dart';
 
 /// Home-screen widget data for the pair chosen in the converter: the rate, its
 /// inverse and the change since the previous day in the daily log.
+/// Widget texts go to shared preferences ("flutter.w_*", read by FxWidgetProvider.kt);
+/// the app then asks for a redraw. From the background worker the widget picks the
+/// new data up on its own periodic update.
 class WidgetSync {
   WidgetSync._();
-  static const provider = 'com.fxrates.convert.FxWidgetProvider';
+  static const _channel = MethodChannel('fx/widget');
 
   static String _pct(double v) => '${v > 0 ? '+' : v < 0 ? '−' : ''}${v.abs().toStringAsFixed(2)}%';
 
@@ -50,12 +53,18 @@ class WidgetSync {
   static Future<void> push(Map<String, String>? d) async {
     if (d == null) return;
     try {
+      final prefs = await SharedPreferences.getInstance();
       for (final e in d.entries) {
-        await HomeWidget.saveWidgetData<String>(e.key, e.value);
+        await prefs.setString(e.key, e.value);
       }
-      await HomeWidget.updateWidget(qualifiedAndroidName: provider);
     } catch (e) {
-      debugPrint('widget: $e');
+      debugPrint('widget data: $e');
+      return;
+    }
+    try {
+      await _channel.invokeMethod<void>('update');
+    } catch (_) {
+      // background isolate or tests: the widget refreshes on its own
     }
   }
 
