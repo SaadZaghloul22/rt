@@ -380,12 +380,10 @@ class Solver {
       }
       _notes.add(Note.mushtaraka);
     }
-    _residue = residue;
     return out;
   }
 
   final Set<Note> _notes = {};
-  Frac _residue = Frac.zero;
 
   /// ʿAwl, radd, the problem base and its correction.
   Solution _finish(Map<Heir, HeirShare> out) {
