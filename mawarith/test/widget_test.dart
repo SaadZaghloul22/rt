@@ -35,7 +35,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('result-list')), findsOneWidget);
     expect(find.byKey(const Key('heir-son')), findsOneWidget);
-    expect(find.text('7/16'), findsOneWidget); // son: 7/8 × 2/4
+    expect(find.text('7/16'), findsNWidgets(2)); // son and the two daughters together
     expect(find.text('1/8'), findsOneWidget);
 
     await tester.scrollUntilVisible(find.byKey(const Key('save-case')), 200,
