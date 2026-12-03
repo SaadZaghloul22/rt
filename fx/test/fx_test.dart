@@ -183,7 +183,7 @@ void main() {
       expect(d['w_dir'], 'up');
       expect(d['w_pair'], contains('SAR'));
       expect(WidgetSync.data(from: 'SAR', to: 'ZZZ', rates: r, lang: 'en'), isNull);
-      expect(WidgetSync.data(from: 'SAR', to: 'EGP', rates: r, lang: 'ar')!['w_change'], '+1.01%');
+      expect(WidgetSync.data(from: 'SAR', to: 'EGP', rates: r, lang: 'ar', history: h)!['w_change'], '+1.01%');
     });
 
     test('notification texts exist in both languages', () {
