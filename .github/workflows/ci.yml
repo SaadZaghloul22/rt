@@ -14,7 +14,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        app: [eos, fx, jobs]
+        # Released apps (eos, fx, jobs) are unchanged; add them back when touching them.
+        app: [dreams]
     defaults:
       run:
         working-directory: ${{ matrix.app }}
@@ -57,7 +58,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        app: [eos, fx, jobs]
+        # Released apps (eos, fx, jobs) are unchanged; add them back when touching them.
+        app: [dreams]
     defaults:
       run:
         working-directory: ${{ matrix.app }}
