@@ -6,6 +6,7 @@ import '../core/theme.dart';
 import '../data/dictionary.dart';
 import '../l10n/strings.dart';
 import '../screens/entry_screen.dart';
+import '../screens/settings_screen.dart';
 import '../services/interpreter.dart';
 import '../services/store_prompts.dart';
 import 'common.dart';
@@ -143,6 +144,18 @@ class ReadingCard extends StatelessWidget {
               const SizedBox(height: 14),
               NoteBox(reading.advice, icon: Icons.favorite_border, color: AppColors.calm),
             ],
+            Align(
+              alignment: AlignmentDirectional.centerEnd,
+              child: TextButton.icon(
+                key: const Key('report-btn'),
+                onPressed: () => reportAi(
+                  context,
+                  '$dream\n\n${reading.asText(symbolsTitle: '', traditionalTitle: '', reflectionTitle: '')}',
+                ),
+                icon: const Icon(Icons.flag_outlined, size: 18),
+                label: Text(context.t('report')),
+              ),
+            ),
           ]),
         ),
       ),

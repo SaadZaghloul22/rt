@@ -10,6 +10,7 @@ import '../services/interpreter.dart';
 import '../services/store_prompts.dart';
 import '../state/app_state.dart';
 import '../widgets/common.dart';
+import 'settings_screen.dart';
 
 /// Full text of one entry, with favourite, share, copy and (in English) an AI explanation.
 class EntryScreen extends StatefulWidget {
@@ -119,7 +120,22 @@ class _EntryScreenState extends State<EntryScreen> {
           if (app.lang == 'en') ...[
             const SizedBox(height: 12),
             if (_english != null)
-              Card(child: Padding(padding: const EdgeInsets.all(16), child: Text(_english!, style: const TextStyle(height: 1.6))))
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text(_english!, style: const TextStyle(height: 1.6)),
+                    Align(
+                      alignment: AlignmentDirectional.centerEnd,
+                      child: TextButton.icon(
+                        onPressed: () => reportAi(context, '${e.term}\n\n$_english'),
+                        icon: const Icon(Icons.flag_outlined, size: 18),
+                        label: Text(context.t('report')),
+                      ),
+                    ),
+                  ]),
+                ),
+              )
             else
               OutlinedButton.icon(
                 key: const Key('explain-en'),

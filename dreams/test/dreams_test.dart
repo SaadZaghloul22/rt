@@ -234,6 +234,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(ai.calls.length, 1);
       expect(find.byKey(const Key('reading-card')), findsOneWidget);
+      expect(find.byKey(const Key('report-btn')), findsOneWidget);
       expect(app.journal.length, 1);
       expect(app.journal.first.reading, isNotNull);
       expect(app.profile.gender, 'f');

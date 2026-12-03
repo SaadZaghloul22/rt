@@ -109,6 +109,9 @@ const Map<String, Map<String, String>> texts = {
     'update_ready': 'تم تنزيل تحديث جديد',
     'restart': 'إعادة التشغيل',
     'share_footer': 'من تطبيق تفسير الأحلام — ابن سيرين والنابلسي',
+    'report': 'إبلاغ عن الرد',
+    'report_subject': 'إبلاغ عن محتوى ذكاء اصطناعي — تفسير الأحلام',
+    'report_done': 'شكراً. أرسل الرسالة من تطبيق البريد لتصلنا.',
   },
   'en': {
     'app': 'Dream Meanings',
@@ -208,6 +211,9 @@ const Map<String, Map<String, String>> texts = {
     'update_ready': 'A new update has been downloaded',
     'restart': 'Restart',
     'share_footer': 'From the Dream Meanings app — Ibn Sirin & al-Nabulsi',
+    'report': 'Report this answer',
+    'report_subject': 'Report AI content — Dream Meanings',
+    'report_done': 'Thanks. Send the email from your mail app to reach us.',
   },
 };
 

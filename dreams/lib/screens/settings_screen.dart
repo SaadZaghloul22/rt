@@ -10,6 +10,24 @@ const appVersion = '1.0.0';
 const privacyUrl = 'https://github.com/SaadZaghloul22/azkar/blob/main/docs/PRIVACY-DREAMS.md';
 const storeUrl = 'https://play.google.com/store/apps/details?id=com.tafsir.ahlam';
 const openItiUrl = 'https://github.com/OpenITI';
+const developerEmail = 'zmezo460@gmail.com';
+
+/// Opens an email to the developer with the AI answer, as Play asks for AI apps.
+Future<void> reportAi(BuildContext context, String content) async {
+  final subject = context.tr('report_subject');
+  final done = context.tr('report_done');
+  final messenger = ScaffoldMessenger.of(context);
+  final body = '---\n${content.length > 1500 ? content.substring(0, 1500) : content}\n---\n';
+  final uri = Uri(
+    scheme: 'mailto',
+    path: developerEmail,
+    query: 'subject=${Uri.encodeComponent(subject)}&body=${Uri.encodeComponent(body)}',
+  );
+  try {
+    await launchUrl(uri);
+  } catch (_) {}
+  messenger.showSnackBar(SnackBar(content: Text(done)));
+}
 
 Future<void> openLink(String url) async {
   final uri = Uri.parse(url);
