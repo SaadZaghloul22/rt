@@ -19,10 +19,10 @@ jobs:
           # resume from the previous run's output when present
           git fetch -q origin data-${{ inputs.task }} 2>/dev/null && git show origin/data-${{ inputs.task }}:names.json > names.json 2>/dev/null || true
           python3 tools/${{ inputs.task }}/gen.py | tee out/log.txt
-          cp names.json out/ 2>/dev/null || true
       - name: Publish
         if: always()
         run: |
+          cp names.json out/ 2>/dev/null || true
           cd out && git init -q -b data-${{ inputs.task }} && git add -A
           git -c user.name=ci -c user.email=ci@local commit -qm "data ${GITHUB_SHA}" || exit 0
           for i in 1 2 3; do git push -f "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}" data-${{ inputs.task }} && break; sleep 10; done
