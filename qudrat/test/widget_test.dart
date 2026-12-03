@@ -51,6 +51,8 @@ void main() {
     // A timed test.
     await tester.tap(find.byKey(const Key('next-btn')));
     await tester.pumpAndSettle();
+    Navigator.of(tester.element(find.byKey(const Key('score')))).pop();
+    await tester.pumpAndSettle();
     tester.state<HomeShellState>(find.byType(HomeShell)).go(0);
     await tester.pump();
     await tester.tap(find.byKey(const Key('test-btn')));
