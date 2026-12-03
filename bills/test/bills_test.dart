@@ -67,7 +67,7 @@ void main() {
       final b = bill('eg', 'eg-2026-08', 640);
       expect(b.toNext, closeTo(10, 1e-9));
       expect(b.nextRepricesAll, isTrue);
-      expect(b.jump, closeTo(651 * 2.41 - (230 + 173 + 300 * 2.14), .01));
+      expect(b.jump, closeTo(651 * 2.41 - (230 + 150 * 1.73 + 300 * 2.14), .01));
     });
 
     test('50 → 51 kWh only prices the extra unit higher', () {
@@ -175,14 +175,16 @@ void main() {
     final app = AppState(await SharedPreferences.getInstance());
     await tester.pumpWidget(BillsRoot(app: app, tariffs: TariffStore.ready(book), checkUpdates: false));
     await tester.pump();
-    expect(find.byKey(const Key('bill-card')), findsNothing);
+    final list = find.descendant(of: find.byKey(const Key('calc-list')), matching: find.byType(Scrollable)).first;
     await tester.enterText(find.byKey(const Key('kwh-field')), '٧٠٠٠');
     await tester.pump();
+    await tester.scrollUntilVisible(find.byKey(const Key('bill-card')), 300, scrollable: list);
     expect(find.byKey(const Key('bill-card')), findsOneWidget);
+    expect(find.byKey(const Key('compare-card'), skipOffstage: false), findsOneWidget);
     expect(app.kwhText, '٧٠٠٠');
 
     // Save, then the history tab lists it.
-    await tester.ensureVisible(find.byKey(const Key('save-btn')));
+    await tester.scrollUntilVisible(find.byKey(const Key('save-btn')), 200, scrollable: list);
     await tester.tap(find.byKey(const Key('save-btn')));
     await tester.pump();
     expect(app.history.length, 1);

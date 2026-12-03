@@ -357,6 +357,7 @@ class BillCalculator {
     var reprices = false;
     for (final s in group.slabs) {
       final top = s.limit(days);
+      if (top.isInfinite) break;
       if (kwh < top) {
         toNext = top - kwh;
         final idx = group.slabs.indexOf(s);
