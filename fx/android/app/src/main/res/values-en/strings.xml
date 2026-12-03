@@ -1,4 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Currency Converter</string>
+    <string name="widget_name">Exchange rate</string>
+    <string name="widget_description">The exchange rate you choose on your home screen</string>
+    <string name="widget_open">Open the app</string>
 </resources>

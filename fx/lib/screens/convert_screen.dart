@@ -7,6 +7,7 @@ import '../core/fx_math.dart';
 import '../core/theme.dart';
 import '../data/currencies.dart';
 import '../l10n/strings.dart';
+import '../services/store_prompts.dart';
 import '../state/app_state.dart';
 import '../widgets/common.dart';
 
@@ -130,9 +131,12 @@ class ConvertScreenState extends State<ConvertScreen> with AutomaticKeepAliveCli
                     icon: const Icon(Icons.share_outlined),
                     onPressed: out == null
                         ? null
-                        : () => SharePlus.instance.share(ShareParams(
-                            text: '${fmt(a, cf.decimals)} $from = ${fmt(out, ct.decimals)} $to\n'
-                                '1 $from = ${fmtRate(r!)} $to\n${context.tr('app')}')),
+                        : () async {
+                            await SharePlus.instance.share(ShareParams(
+                                text: '${fmt(a, cf.decimals)} $from = ${fmt(out, ct.decimals)} $to\n'
+                                    '1 $from = ${fmtRate(r!)} $to\n${context.tr('app')}'));
+                            await StorePrompts.maybeAskReview();
+                          },
                   ),
                 ),
               ]),

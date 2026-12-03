@@ -1,4 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">محوّل العملات</string>
+    <string name="widget_name">سعر العملة</string>
+    <string name="widget_description">سعر صرف العملة التي تختارها على الشاشة الرئيسية</string>
+    <string name="widget_open">افتح التطبيق</string>
 </resources>

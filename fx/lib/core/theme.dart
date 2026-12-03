@@ -14,6 +14,8 @@ class AppColors {
   static const nightInk = Color(0xFFE6EDF3);
   static const warn = Color(0xFFC77A12);
   static const bad = Color(0xFFC6423B);
+  static const up = Color(0xFF1E8E4E);
+  static const down = Color(0xFFC6423B);
 }
 
 class AppTheme {

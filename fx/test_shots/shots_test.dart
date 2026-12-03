@@ -6,7 +6,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fx_convert/core/fx_math.dart';
 import 'package:fx_convert/main.dart';
+import 'package:fx_convert/state/alerts.dart';
 import 'package:fx_convert/screens/remit_screen.dart';
 import 'package:fx_convert/state/app_state.dart';
 import 'package:intl/date_symbol_data_local.dart';
@@ -72,7 +74,14 @@ void main() {
       });
       debugPrint('SHOTS $lang: rates=${app.rates?.values.length} hist=${app.history.length} err=${app.errorKey}');
       expect(app.rates, isNotNull);
-      await tester.pumpWidget(RepaintBoundary(key: shotKey, child: ChangeNotifierProvider.value(value: app, child: const FxApp())));
+      final alerts = AlertController(prefs);
+      await tester.pumpWidget(RepaintBoundary(
+        key: shotKey,
+        child: MultiProvider(
+          providers: [ChangeNotifierProvider.value(value: app), ChangeNotifierProvider.value(value: alerts)],
+          child: const FxApp(),
+        ),
+      ));
       await settle(tester, 1200);
       await shot(tester, '${lang}_01_convert');
       await tester.drag(find.byType(ListView).first, const Offset(0, -700));
@@ -92,8 +101,18 @@ void main() {
       await settle(tester);
       await shot(tester, '${lang}_05_rates');
       shell.go(3);
+      await alerts.add(from: 'USD', to: 'EGP', above: true, target: (rate('USD', 'EGP', app.rates!.values)! * 1.02).roundToDouble());
+      await alerts.add(from: 'SAR', to: 'INR', above: false, target: (rate('SAR', 'INR', app.rates!.values)! * .98).roundToDouble());
       await settle(tester);
-      await shot(tester, '${lang}_06_settings');
+      await shot(tester, '${lang}_06_alerts');
+      await tester.tap(find.byKey(const Key('add-alert')));
+      await settle(tester);
+      await shot(tester, '${lang}_06b_alert_sheet');
+      Navigator.of(tester.element(find.byKey(const Key('save-alert')))).pop();
+      await settle(tester);
+      shell.go(4);
+      await settle(tester);
+      await shot(tester, '${lang}_06c_settings');
       await app.setThemeMode(2);
       await app.setPair('SAR', 'EGP');
       shell.go(0);
