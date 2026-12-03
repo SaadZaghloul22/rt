@@ -140,7 +140,10 @@ class _Option extends StatelessWidget {
 class QuestionSummary extends StatelessWidget {
   final Question q;
   final int? picked;
-  const QuestionSummary({super.key, required this.q, this.picked});
+
+  /// In a result review, show what the user chose; the mistakes list leaves it out.
+  final bool showPicked;
+  const QuestionSummary({super.key, required this.q, this.picked, this.showPicked = true});
 
   @override
   Widget build(BuildContext context) {
@@ -152,10 +155,12 @@ class QuestionSummary extends StatelessWidget {
           shape: const RoundedRectangleBorder(),
           leading: Icon(right ? Icons.check_circle : Icons.cancel, color: right ? AppColors.ok : AppColors.warn),
           title: Text(context.d(q.figure == null ? q.text : '${q.text}\n${q.figure}'), maxLines: 3, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
-          subtitle: Text(
-            context.d(picked == null ? context.t('no_answer') : context.t('your_answer', {'a': q.options[picked!]})),
-            style: const TextStyle(fontSize: 12),
-          ),
+          subtitle: !showPicked
+              ? null
+              : Text(
+                  context.d(picked == null ? context.t('no_answer') : context.t('your_answer', {'a': q.options[picked!]})),
+                  style: const TextStyle(fontSize: 12),
+                ),
           childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
           expandedCrossAxisAlignment: CrossAxisAlignment.start,
           children: [

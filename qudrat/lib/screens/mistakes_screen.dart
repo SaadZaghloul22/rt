@@ -38,7 +38,7 @@ class MistakesScreen extends StatelessWidget {
         ]),
         const SizedBox(height: 10),
         for (final q in app.mistakes) ...[
-          QuestionSummary(q: q),
+          QuestionSummary(q: q, showPicked: false),
           const SizedBox(height: 8),
         ],
       ],
