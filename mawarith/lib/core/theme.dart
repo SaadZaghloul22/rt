@@ -95,7 +95,7 @@ class AppTheme {
       ),
       segmentedButtonTheme: const SegmentedButtonThemeData(
         style: ButtonStyle(
-          textStyle: WidgetStatePropertyAll(TextStyle(fontFamily: 'Cairo', fontWeight: FontWeight.w700)),
+          textStyle: WidgetStatePropertyAll(TextStyle(fontFamily: 'Cairo', fontFamilyFallback: ['NotoColorEmoji'], fontWeight: FontWeight.w700)),
           visualDensity: VisualDensity.compact,
         ),
       ),
