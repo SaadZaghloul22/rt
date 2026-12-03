@@ -36,14 +36,26 @@ def call(names, gender):
         j = json.loads(r.read().decode())
     c = j['choices'][0]['message']['content']
     c = re.sub(r'^```(?:json)?|```$', '', c.strip()).strip()
-    return json.loads(c)['names']
+    try:
+        return json.loads(c)['names']
+    except Exception:
+        # truncated answer: keep every complete {...} item
+        items = []
+        for m in re.finditer(r'\{[^{}]*\}', c):
+            try:
+                items.append(json.loads(m.group(0)))
+            except Exception:
+                pass
+        if not items:
+            raise
+        return items
 
 def main():
     try:
         done = {x['ar']: x for x in json.load(open(OUT, encoding='utf-8'))}
     except Exception:
         done = {}
-    batch = 20
+    batch = 7
     for g in ('m', 'f'):
         todo = [n for n in LIST[g] if n not in done]
         for i in range(0, len(todo), batch):
@@ -62,7 +74,7 @@ def main():
                 except Exception as e:
                     print(f'{g} {i} attempt {attempt}: {e}', flush=True)
                     time.sleep(8 + attempt * 10)
-            time.sleep(4)
+            time.sleep(2)
             json.dump(list(done.values()), open(OUT, 'w', encoding='utf-8'), ensure_ascii=False, indent=0)
     print('total', len(done), 'confident', sum(1 for x in done.values() if x.get('confident')))
 
