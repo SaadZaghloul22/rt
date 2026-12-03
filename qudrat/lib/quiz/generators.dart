@@ -627,7 +627,7 @@ class Gen {
     final p = i(2, 9) * 5, q = i(2, 18) * 10;
     final swap = r.nextInt(3) == 0;
     final a = '$p% ${l('من', 'of')} $q';
-    final bP = swap ? q : p + pick([-5, 5]);
+    final int bP = swap ? q : p + pick(const [-5, 5]);
     final bQ = swap ? p : q;
     final b = '$bP% ${l('من', 'of')} $bQ';
     final va = Frac(p * q, 100), vb = Frac(bP * bQ, 100);
