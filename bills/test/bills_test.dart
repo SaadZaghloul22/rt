@@ -1,0 +1,211 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:bills/data/tariff_store.dart';
+import 'package:bills/data/tariffs.dart';
+import 'package:bills/main.dart';
+import 'package:bills/state/app_state.dart';
+import 'package:bills/widgets/common.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/date_symbol_data_local.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+void main() {
+  final text = File('assets/data/tariffs.json').readAsStringSync();
+  final book = TariffBook.parse(text);
+  Region r(String id) => book.regions.firstWhere((x) => x.id == id);
+  Bill bill(String region, String tariff, double kwh, {int days = 30, String? profile, String? fixed, Map<String, double> s = const {}}) {
+    final reg = r(region);
+    return BillCalculator.compute(
+      reg,
+      reg.tariffs.firstWhere((t) => t.id == tariff),
+      BillInput(kwh: kwh, days: days, profileId: profile, fixedId: fixed, surchargeRates: s),
+    );
+  }
+
+  group('tariff book', () {
+    test('parses every region with sources', () {
+      expect(book.regions.length, greaterThanOrEqualTo(6));
+      for (final reg in book.regions) {
+        for (final t in reg.tariffs) {
+          expect(t.source, startsWith('https://'), reason: t.id);
+          for (final p in t.profiles) {
+            expect(p.groups, isNotEmpty);
+            expect(p.groups.last.max, isNull, reason: '${t.id} must cover any usage');
+            for (final g in p.groups) {
+              expect(g.slabs.last.to == null || g.max != null, isTrue, reason: '${t.id} last slab open');
+            }
+          }
+        }
+      }
+    });
+
+    test('rejects an empty book', () {
+      expect(() => TariffBook.parse('{"regions": []}'), throwsFormatException);
+    });
+
+    test('picks the tariff in force by date', () {
+      expect(r('sa').current(DateTime(2026, 12, 3)).id, 'sa-2018');
+      expect(r('sa').current(DateTime(2027, 1, 1)).id, 'sa-2027-01');
+      expect(r('eg').current(DateTime(2026, 9, 1)).id, 'eg-2026-08');
+      expect(r('eg').current(DateTime(2026, 5, 1)).id, 'eg-2026-04');
+      expect(r('sa').ordered(DateTime(2026, 12, 3)).first.id, 'sa-2018');
+    });
+  });
+
+  group('Egypt matches the regulator sample bills', () {
+    for (final (k, v) in [(50, 34.0), (100, 83.0), (200, 230.0), (300, 403.0), (400, 596.5), (1000, 2410.0), (2000, 5480.0)]) {
+      test('$k kWh', () {
+        final b = bill('eg', 'eg-2026-08', k.toDouble());
+        expect(b.total, closeTo(v, .01));
+        expect(b.vat, 0);
+      });
+    }
+
+    test('warns before the whole bill is re-priced at 650', () {
+      final b = bill('eg', 'eg-2026-08', 640);
+      expect(b.toNext, closeTo(10, 1e-9));
+      expect(b.nextRepricesAll, isTrue);
+      expect(b.jump, closeTo(651 * 2.41 - (230 + 173 + 300 * 2.14), .01));
+    });
+
+    test('50 → 51 kWh only prices the extra unit higher', () {
+      final b = bill('eg', 'eg-2026-08', 30);
+      expect(b.toNext, closeTo(20, 1e-9));
+      expect(b.nextRepricesAll, isFalse);
+      expect(b.nextRate, .98);
+    });
+
+    test('100 → 101 kWh re-prices', () {
+      final b = bill('eg', 'eg-2026-08', 90);
+      expect(b.nextRepricesAll, isTrue);
+      expect(bill('eg', 'eg-2026-08', 101).total, closeTo(101 * 1.15, .001));
+    });
+  });
+
+  group('Saudi Arabia', () {
+    test('2027 tariff with breaker fee and VAT', () {
+      final b = bill('sa', 'sa-2027-01', 7000, fixed: 'a20');
+      expect(b.energy, closeTo(6000 * .21 + 1000 * .33, 1e-9));
+      expect(b.fixed, 70);
+      expect(b.total, closeTo((1590 + 70) * 1.15, 1e-9));
+    });
+
+    test('fixed charge is prorated by bill days', () {
+      expect(bill('sa', 'sa-2027-01', 100, fixed: 'a300', days: 60).fixed, 200);
+    });
+
+    test('current tariff 18/30 halalas', () {
+      final b = bill('sa', 'sa-2018', 6500);
+      expect(b.energy, closeTo(6000 * .18 + 500 * .30, 1e-9));
+      expect(b.toNext, isNull);
+    });
+
+    test('budget to kWh', () {
+      final reg = r('sa');
+      final t = reg.tariffs.firstWhere((x) => x.id == 'sa-2027-01');
+      final k = BillCalculator.kwhForBudget(reg, t, const BillInput(kwh: 0, fixedId: 'a20'), 300);
+      expect(k, ((300 / 1.15 - 70) / .21).floorToDouble());
+    });
+  });
+
+  group('UAE', () {
+    test('Dubai slabs, fuel surcharge, meter and VAT', () {
+      final b = bill('ae-dxb', 'dxb-2022', 2500, fixed: 't1');
+      expect(b.energy, closeTo(460 + 140, 1e-9));
+      expect(b.surchargeTotal, closeTo(150, 1e-9));
+      expect(b.total, closeTo((600 + 150 + 5) * 1.05, 1e-9));
+    });
+
+    test('editable fuel surcharge', () {
+      expect(bill('ae-dxb', 'dxb-2022', 1000, s: {'fuel': .065}).surchargeTotal, closeTo(65, 1e-9));
+    });
+
+    test('Abu Dhabi daily allowance scales with days', () {
+      final b = bill('ae-auh', 'auh-2025', 700, profile: 'exp-flat');
+      expect(b.energy, closeTo(600 * .268 + 100 * .305, 1e-9));
+      final b2 = bill('ae-auh', 'auh-2025', 700, profile: 'exp-flat', days: 31);
+      expect(b2.energy, closeTo(620 * .268 + 80 * .305, 1e-9));
+      expect(bill('ae-auh', 'auh-2025', 700, profile: 'nat-villa').lines.length, 1);
+    });
+  });
+
+  test('parses Arabic digits', () {
+    expect(parseNum('٤٥٠'), 450);
+    expect(parseNum('1,250.5'), 1250.5);
+    expect(parseNum('١٢٫٥'), 12.5);
+    expect(parseNum('abc'), isNull);
+  });
+
+  group('tariff store', () {
+    TariffBook withVersion(int v, String updated) {
+      final j = jsonDecode(text) as Map<String, dynamic>;
+      j['version'] = v;
+      j['updated'] = updated;
+      return TariffBook.parse(jsonEncode(j));
+    }
+
+    test('newer copy wins, older and broken ones are ignored', () async {
+      SharedPreferences.setMockInitialValues({});
+      final prefs = await SharedPreferences.getInstance();
+      final newer = jsonDecode(text) as Map<String, dynamic>..['version'] = 99;
+      var answer = jsonEncode(newer);
+      final store = TariffStore(prefs, fetcher: () async => answer);
+      store.book = book;
+      expect(await store.refresh(), isTrue);
+      expect(store.book!.version, 99);
+      expect(prefs.getString('tariffs_json'), isNotNull);
+
+      answer = text; // version 1
+      expect(await store.refresh(), isTrue);
+      expect(store.book!.version, 99);
+
+      answer = '{broken';
+      expect(await store.refresh(), isFalse);
+      expect(store.book!.version, 99);
+      expect(TariffStore.newer(withVersion(2, '2026-01-01'), withVersion(1, '2027-01-01')), isTrue);
+    });
+  });
+
+  testWidgets('enter usage and see the bill', (tester) async {
+    await initializeDateFormatting('ar');
+    await initializeDateFormatting('en');
+    SharedPreferences.setMockInitialValues({'lang': 'ar', 'region': 'sa'});
+    final app = AppState(await SharedPreferences.getInstance());
+    await tester.pumpWidget(BillsRoot(app: app, tariffs: TariffStore.ready(book), checkUpdates: false));
+    await tester.pump();
+    expect(find.byKey(const Key('bill-card')), findsNothing);
+    await tester.enterText(find.byKey(const Key('kwh-field')), '٧٠٠٠');
+    await tester.pump();
+    expect(find.byKey(const Key('bill-card')), findsOneWidget);
+    expect(app.kwhText, '٧٠٠٠');
+
+    // Save, then the history tab lists it.
+    await tester.ensureVisible(find.byKey(const Key('save-btn')));
+    await tester.tap(find.byKey(const Key('save-btn')));
+    await tester.pump();
+    expect(app.history.length, 1);
+    tester.state<HomeShellState>(find.byType(HomeShell)).go(2);
+    await tester.pump();
+    expect(find.byKey(const Key('history-list')), findsOneWidget);
+
+    // Appliances feed the calculator.
+    app.addAppliance(const Appliance(kind: 'split_ac', watts: 1500, hours: 8, qty: 2));
+    tester.state<HomeShellState>(find.byType(HomeShell)).go(1);
+    await tester.pump();
+    await tester.tap(find.byKey(const Key('use-in-calc')));
+    await tester.pump();
+    expect(app.kwhText, '720');
+
+    tester.state<HomeShellState>(find.byType(HomeShell)).go(3);
+    await tester.pump();
+    expect(find.byKey(const Key('prices-list')), findsOneWidget);
+
+    app.setLang('en');
+    await tester.pump();
+    tester.state<HomeShellState>(find.byType(HomeShell)).go(0);
+    await tester.pump();
+    expect(find.text('Electricity Bill Calculator'), findsWidgets);
+  });
+}
