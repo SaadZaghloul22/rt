@@ -59,6 +59,13 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
     expect(find.byKey(const Key('timer')), findsOneWidget);
+    final ts = tester.state<SessionScreenState>(find.byType(SessionScreen));
+    await tester.tap(find.byKey(const Key('map-3')));
+    await tester.pump();
+    expect(ts.index, 3);
+    await tester.tap(find.byKey(const Key('flag-btn')));
+    await tester.pump();
+    expect(ts.flagged, contains(3));
     await tester.pump(const Duration(minutes: 21));
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));

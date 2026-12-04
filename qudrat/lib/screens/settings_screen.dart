@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../l10n/strings.dart';
 import '../quiz/question.dart';
+import '../services/reminder.dart';
 import '../state/app_state.dart';
 import '../widgets/common.dart';
 
@@ -29,6 +31,27 @@ Future<void> reportQuestion(BuildContext context, Question q) async {
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
+
+  Future<void> _toggleReminder(BuildContext context, AppState app, bool on, {TimeOfDay? time}) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final h = time?.hour ?? app.reminderHour, m = time?.minute ?? app.reminderMinute;
+    if (!on) {
+      app.setReminder(false);
+      await Reminder.disable();
+      return;
+    }
+    final ok = await Reminder.enable(
+      hour: h,
+      minute: m,
+      title: tx(app.lang, 'reminder_title'),
+      body: tx(app.lang, 'reminder_body', {'g': '${app.dailyGoal}'}),
+    );
+    if (ok) {
+      app.setReminder(true, hour: h, minute: m);
+    } else {
+      messenger.showSnackBar(SnackBar(content: Text(tx(app.lang, 'reminder_off'))));
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -75,6 +98,31 @@ class SettingsScreen extends StatelessWidget {
             selected: {app.dailyGoal},
             onSelectionChanged: (s) => app.setGoal(s.first),
           ),
+          const SizedBox(height: 8),
+          SwitchListTile(
+            key: const Key('reminder'),
+            contentPadding: EdgeInsets.zero,
+            secondary: const Icon(Icons.notifications_active_outlined),
+            title: Text(context.t('reminder')),
+            subtitle: app.reminderOn
+                ? Text(context.d(context.t('reminder_sub', {'t': TimeOfDay(hour: app.reminderHour, minute: app.reminderMinute).format(context)})))
+                : null,
+            value: app.reminderOn,
+            onChanged: (on) => _toggleReminder(context, app, on),
+          ),
+          if (app.reminderOn)
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: TextButton.icon(
+                icon: const Icon(Icons.schedule),
+                label: Text(context.d(TimeOfDay(hour: app.reminderHour, minute: app.reminderMinute).format(context))),
+                onPressed: () async {
+                  final t = await showTimePicker(context: context, initialTime: TimeOfDay(hour: app.reminderHour, minute: app.reminderMinute));
+                  if (t == null || !context.mounted) return;
+                  _toggleReminder(context, app, true, time: t);
+                },
+              ),
+            ),
           SectionTitle(context.t('about')),
           Text(context.t('about_body'), style: const TextStyle(height: 1.75)),
           const SizedBox(height: 10),
@@ -99,6 +147,13 @@ class SettingsScreen extends StatelessWidget {
             leading: const Icon(Icons.star_rate_rounded),
             title: Text(context.t('rate')),
             onTap: () => openLink(storeUrl),
+          ),
+          ListTile(
+            key: const Key('share-app'),
+            contentPadding: EdgeInsets.zero,
+            leading: const Icon(Icons.ios_share),
+            title: Text(context.t('share_app')),
+            onTap: () => SharePlus.instance.share(ShareParams(text: context.tr('share_app_text', {'url': storeUrl}))),
           ),
           ListTile(
             contentPadding: EdgeInsets.zero,

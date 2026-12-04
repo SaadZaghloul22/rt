@@ -13,6 +13,7 @@ import 'screens/home_screen.dart';
 import 'screens/mistakes_screen.dart';
 import 'screens/settings_screen.dart';
 import 'screens/stats_screen.dart';
+import 'services/reminder.dart';
 import 'services/store_prompts.dart';
 import 'state/app_state.dart';
 
@@ -29,7 +30,17 @@ Future<void> main() async {
   SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
   final prefs = await SharedPreferences.getInstance();
   await StorePrompts.init(prefs);
-  runApp(QudratRoot(app: AppState(prefs, defaultLang: guessLang())));
+  final app = AppState(prefs, defaultLang: guessLang());
+  runApp(QudratRoot(app: app));
+  // Re-arm the reminder (time zone or texts may have changed).
+  if (app.reminderOn) {
+    Reminder.schedule(
+      hour: app.reminderHour,
+      minute: app.reminderMinute,
+      title: tx(app.lang, 'reminder_title'),
+      body: tx(app.lang, 'reminder_body', {'g': '${app.dailyGoal}'}),
+    ).catchError((_) {});
+  }
 }
 
 class QudratRoot extends StatelessWidget {

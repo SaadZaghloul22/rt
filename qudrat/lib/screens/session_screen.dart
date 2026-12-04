@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import '../core/theme.dart';
@@ -31,6 +32,7 @@ class SessionScreenState extends State<SessionScreen> {
   int index = 0;
   late final List<int?> picked = List.filled(widget.questions.length, null);
   final Set<int> checked = {};
+  final Set<int> flagged = {};
   final started = DateTime.now();
   Timer? timer;
   Duration left = Duration.zero;
@@ -59,9 +61,12 @@ class SessionScreenState extends State<SessionScreen> {
 
   void choose(int i) {
     if (!widget.isTest && checked.contains(index)) return;
+    HapticFeedback.selectionClick();
     setState(() => picked[index] = i);
     if (!widget.isTest) check();
   }
+
+  void jump(int i) => setState(() => index = i);
 
   void check() {
     final p = picked[index];
@@ -69,6 +74,11 @@ class SessionScreenState extends State<SessionScreen> {
     checked.add(index);
     final app = context.read<AppState>();
     final right = p == q.answer;
+    if (right) {
+      HapticFeedback.lightImpact();
+    } else {
+      HapticFeedback.mediumImpact();
+    }
     app.record(q, right);
     if (right && widget.fromMistakes) app.resolveMistake(q);
     setState(() {});
@@ -143,6 +153,13 @@ class SessionScreenState extends State<SessionScreen> {
           title: Text(widget.title),
           actions: [
             if (widget.isTest)
+              IconButton(
+                key: const Key('flag-btn'),
+                tooltip: context.t(flagged.contains(index) ? 'unflag' : 'flag'),
+                icon: Icon(flagged.contains(index) ? Icons.flag : Icons.outlined_flag, color: flagged.contains(index) ? AppColors.warn : null),
+                onPressed: () => setState(() => flagged.contains(index) ? flagged.remove(index) : flagged.add(index)),
+              ),
+            if (widget.isTest)
               Padding(
                 padding: const EdgeInsetsDirectional.only(end: 12),
                 child: Center(
@@ -165,6 +182,41 @@ class SessionScreenState extends State<SessionScreen> {
         ),
         body: Column(children: [
           LinearProgressIndicator(value: (index + 1) / n, minHeight: 4, color: AppColors.gold),
+          if (widget.isTest)
+            SizedBox(
+              height: 50,
+              child: ListView.separated(
+                key: const Key('q-map'),
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                itemCount: n,
+                separatorBuilder: (_, _) => const SizedBox(width: 6),
+                itemBuilder: (context, i) {
+                  final scheme = Theme.of(context).colorScheme;
+                  final answered = picked[i] != null;
+                  final current = i == index;
+                  return InkWell(
+                    key: Key('map-$i'),
+                    borderRadius: BorderRadius.circular(17),
+                    onTap: () => jump(i),
+                    child: Container(
+                      width: 34,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: answered ? scheme.primary.withValues(alpha: current ? 1 : .75) : scheme.surfaceContainerHigh,
+                        border: Border.all(
+                          color: flagged.contains(i) ? AppColors.warn : (current ? AppColors.gold : Colors.transparent),
+                          width: 2.2,
+                        ),
+                      ),
+                      child: Text(context.d('${i + 1}'),
+                          style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w800, color: answered ? scheme.onPrimary : scheme.onSurface)),
+                    ),
+                  );
+                },
+              ),
+            ),
           Expanded(
             child: ListView(
               key: const Key('session-list'),

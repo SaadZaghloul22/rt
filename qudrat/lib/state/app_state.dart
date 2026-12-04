@@ -32,6 +32,22 @@ class AppState extends ChangeNotifier {
     days.addAll(prefs.getStringList('days') ?? const []);
     todayCount = prefs.getString('today') == _day(now()) ? (prefs.getInt('today_count') ?? 0) : 0;
     bestTest = prefs.getInt('best_test') ?? 0;
+    reminderOn = prefs.getBool('reminder') ?? false;
+    reminderHour = prefs.getInt('reminder_h') ?? 20;
+    reminderMinute = prefs.getInt('reminder_m') ?? 0;
+  }
+
+  bool reminderOn = false;
+  int reminderHour = 20, reminderMinute = 0;
+
+  void setReminder(bool on, {int? hour, int? minute}) {
+    reminderOn = on;
+    if (hour != null) reminderHour = hour;
+    if (minute != null) reminderMinute = minute;
+    prefs.setBool('reminder', on);
+    prefs.setInt('reminder_h', reminderHour);
+    prefs.setInt('reminder_m', reminderMinute);
+    notifyListeners();
   }
 
   static const maxMistakes = 100;

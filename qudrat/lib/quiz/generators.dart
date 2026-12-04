@@ -8,11 +8,11 @@ const sections = ['arith', 'algebra', 'geometry', 'stats', 'compare'];
 
 /// Generator ids per section.
 const kinds = <String, List<String>>{
-  'arith': ['percentOf', 'percentChange', 'discount', 'fractions', 'orderOps', 'missingAvg', 'ratio', 'work', 'speed', 'powers', 'roots'],
-  'algebra': ['linear', 'system', 'evaluate', 'arithSeq', 'geoSeq', 'percentEq'],
-  'geometry': ['rectangle', 'circle', 'triangle', 'isosceles', 'pythagoras', 'squareDiag', 'cube'],
-  'stats': ['median', 'mode', 'probability', 'range', 'mean'],
-  'compare': ['cmpFraction', 'cmpPercent', 'cmpPowers', 'cmpVariable', 'cmpRoots'],
+  'arith': ['percentOf', 'percentChange', 'discount', 'profit', 'fractions', 'orderOps', 'missingAvg', 'ratio', 'work', 'speed', 'powers', 'roots', 'clock', 'remainder'],
+  'algebra': ['linear', 'system', 'evaluate', 'arithSeq', 'geoSeq', 'percentEq', 'ages', 'consecutive'],
+  'geometry': ['rectangle', 'circle', 'triangle', 'isosceles', 'pythagoras', 'squareDiag', 'cube', 'triangleArea', 'polygon'],
+  'stats': ['median', 'mode', 'probability', 'range', 'mean', 'dataTable'],
+  'compare': ['cmpFraction', 'cmpPercent', 'cmpPowers', 'cmpVariable', 'cmpRoots', 'cmpAverages'],
 };
 
 String sectionOf(String kind) => kinds.entries.firstWhere((e) => e.value.contains(kind)).key;
@@ -127,6 +127,15 @@ class Gen {
         'cmpPowers' => cmpPowers(),
         'cmpVariable' => cmpVariable(),
         'cmpRoots' => cmpRoots(),
+        'profit' => profit(),
+        'clock' => clock(),
+        'remainder' => remainder(),
+        'ages' => ages(),
+        'consecutive' => consecutive(),
+        'triangleArea' => triangleArea(),
+        'polygon' => polygon(),
+        'dataTable' => dataTable(),
+        'cmpAverages' => cmpAverages(),
         _ => throw ArgumentError(kind),
       };
 
@@ -671,6 +680,192 @@ class Gen {
     final lv = (sa + sb).toDouble();
     return cmp('cmpRoots', l('قارن بين القيمتين:', 'Compare the two quantities:'), '√$a + √$b', right, order(double.parse(lv.toStringAsFixed(6)), double.parse(rv.toStringAsFixed(6))),
         l('√$a + √$b = $sa + $sb = ${sa + sb}، و $right ≈ ${rv.toStringAsFixed(2)}', '√$a + √$b = $sa + $sb = ${sa + sb}, and $right ≈ ${rv.toStringAsFixed(2)}'));
+  }
+
+  // ------------------------------------------------------------ more types
+
+  Question profit() {
+    int cost, p;
+    do {
+      cost = i(4, 60) * 20;
+      p = pick([10, 15, 20, 25, 30, 40, 50]);
+    } while (cost * p % 100 != 0);
+    final gain = cost * p ~/ 100;
+    final loss = r.nextInt(3) == 0;
+    final sell = loss ? cost - gain : cost + gain;
+    return mcq(
+      'profit',
+      loss
+          ? l('اشترى تاجر بضاعة بـ $cost ريال وباعها بخسارة $p%. بكم باعها؟', 'A trader bought goods for $cost and sold them at a $p% loss. What was the selling price?')
+          : l('اشترى تاجر بضاعة بـ $cost ريال وباعها بربح $p%. بكم باعها؟', 'A trader bought goods for $cost and sold them at a $p% profit. What was the selling price?'),
+      '$sell',
+      ['$gain', '${loss ? cost + gain : cost - gain}', '${loss ? cost - p : cost + p}', '${sell + cost ~/ 20}', '${sell - cost ~/ 20}'],
+      l('${loss ? 'الخسارة' : 'الربح'} = $p% × $cost = $gain، فسعر البيع = $cost ${loss ? '−' : '+'} $gain = $sell',
+          '${loss ? 'Loss' : 'Profit'} = $p% × $cost = $gain, so the price = $cost ${loss ? '−' : '+'} $gain = $sell'),
+    );
+  }
+
+  Question clock() {
+    final h = i(1, 12);
+    final m = pick([0, 10, 20, 30, 40, 50]);
+    final raw = (30 * (h % 12) - 5.5 * m).abs();
+    final a = (raw > 180 ? 360 - raw : raw).round();
+    final mm = m.toString().padLeft(2, '0');
+    final naive = (30 * (h % 12) - 6 * m).abs() % 360;
+    return mcq(
+      'clock',
+      l('ما قياس الزاوية الصغرى بين عقربي الساعة عند $h:$mm؟', 'What is the smaller angle between the clock hands at $h:$mm?'),
+      '$a°',
+      ['${naive > 180 ? 360 - naive : naive}°', '${360 - a}°', '${(a + 30) % 360}°', '${(a - 15).abs()}°', '${(a + 15) % 360}°'],
+      l('عقرب الساعات = 30 × $h + 0.5 × $m = ${n(30 * (h % 12) + 0.5 * m)}°، وعقرب الدقائق = 6 × $m = ${6 * m}°، والفرق = $a°',
+          'Hour hand = 30 × $h + 0.5 × $m = ${n(30 * (h % 12) + 0.5 * m)}°, minute hand = 6 × $m = ${6 * m}°, difference = $a°'),
+    );
+  }
+
+  Question remainder() {
+    final d = i(3, 12), q = i(5, 40);
+    final rem = i(1, d - 1);
+    final num = d * q + rem;
+    return mcq(
+      'remainder',
+      l('ما باقي قسمة $num على $d؟', 'What is the remainder when $num is divided by $d?'),
+      '$rem',
+      ['$q', '${d - rem == rem ? rem + 1 : d - rem}', '0', '${rem + 1 == d ? rem - 1 : rem + 1}', '$d'],
+      l('$num = $d × $q + $rem، إذن الباقي $rem', '$num = $d × $q + $rem, so the remainder is $rem'),
+    );
+  }
+
+  Question ages() {
+    final son = i(4, 18), k = pick([2, 3, 4]), yrs = i(2, 10);
+    final total = (k + 1) * son + 2 * yrs;
+    return mcq(
+      'ages',
+      l('عمر أب الآن $k أضعاف عمر ابنه، وبعد $yrs سنوات يصبح مجموع عمريهما $total سنة. كم عمر الابن الآن؟',
+          'A father is $k times as old as his son. In $yrs years their ages will add up to $total. How old is the son now?'),
+      '$son',
+      ['${k * son}', '${son + yrs}', '${son - 1}', '${son + 1}', '${total ~/ (k + 1)}'],
+      l('نفرض عمر الابن $x: $x + $k$x + 2 × $yrs = $total ⇒ ${k + 1}$x = ${total - 2 * yrs} ⇒ $x = $son',
+          'Let the son be $x: $x + $k$x + 2 × $yrs = $total ⇒ ${k + 1}$x = ${total - 2 * yrs} ⇒ $x = $son'),
+    );
+  }
+
+  Question consecutive() {
+    final a = i(3, 60);
+    final count = pick([3, 5]);
+    final sum = count * a + count * (count - 1) ~/ 2;
+    final mid = a + (count - 1) ~/ 2;
+    final big = a + count - 1;
+    return mcq(
+      'consecutive',
+      l('مجموع $count أعداد صحيحة متتالية يساوي $sum. ما أكبرها؟', 'The sum of $count consecutive integers is $sum. What is the largest?'),
+      '$big',
+      ['$a', '$mid', '${big + 1}', '${big - 1 == mid ? big + 2 : big - 1}', '${sum ~/ count + count}'],
+      l('العدد الأوسط = $sum ÷ $count = $mid، فأكبرها = $mid + ${(count - 1) ~/ 2} = $big',
+          'The middle number = $sum ÷ $count = $mid, so the largest = $mid + ${(count - 1) ~/ 2} = $big'),
+    );
+  }
+
+  Question triangleArea() {
+    int b, h;
+    do {
+      b = i(3, 24);
+      h = i(3, 20);
+    } while (b * h % 2 != 0);
+    final area = b * h ~/ 2;
+    return mcq(
+      'triangleArea',
+      l('مثلث طول قاعدته $b سم وارتفاعه $h سم. ما مساحته؟', 'A triangle has base $b cm and height $h cm. What is its area?'),
+      '$area',
+      ['${b * h}', '${b + h}', '${area + b}', '${area - h}', '${b * h * 2}'],
+      l('المساحة = ½ × القاعدة × الارتفاع = ½ × $b × $h = $area سم²', 'Area = ½ × base × height = ½ × $b × $h = $area cm²'),
+    );
+  }
+
+  Question polygon() {
+    final sides = i(4, 12);
+    final names = {
+      'ar': {4: 'رباعي', 5: 'خماسي', 6: 'سداسي', 7: 'سباعي', 8: 'ثماني', 9: 'تساعي', 10: 'عشاري', 11: 'ذو 11 ضلعاً', 12: 'ذو 12 ضلعاً'},
+      'en': {4: 'quadrilateral', 5: 'pentagon', 6: 'hexagon', 7: 'heptagon', 8: 'octagon', 9: 'nonagon', 10: 'decagon', 11: '11-sided polygon', 12: '12-sided polygon'},
+    };
+    final regular = r.nextBool() && 360 % sides == 0;
+    if (regular) {
+      final each = 180 - 360 ~/ sides;
+      return mcq(
+        'polygon',
+        l('ما قياس الزاوية الداخلية لمضلع ${names['ar']![sides]} منتظم؟', 'What is each interior angle of a regular ${names['en']![sides]}?'),
+        '$each°',
+        ['${360 ~/ sides}°', '${(sides - 2) * 180}°', '${each + 10}°', '${each - 10}°', '${180 ~/ sides}°'],
+        l('مجموع الزوايا = ($sides − 2) × 180 = ${(sides - 2) * 180}°، والزاوية الواحدة = ${(sides - 2) * 180} ÷ $sides = $each°',
+            'Sum = ($sides − 2) × 180 = ${(sides - 2) * 180}°; each = ${(sides - 2) * 180} ÷ $sides = $each°'),
+      );
+    }
+    final sum = (sides - 2) * 180;
+    return mcq(
+      'polygon',
+      l('ما مجموع قياسات الزوايا الداخلية لمضلع ${names['ar']![sides]}؟', 'What is the sum of the interior angles of a ${names['en']![sides]}?'),
+      '$sum°',
+      ['${sides * 180}°', '${(sides - 1) * 180}°', '${(sides - 2) * 90}°', '360°', '${(sides - 3) * 180}°'],
+      l('مجموع الزوايا الداخلية = (عدد الأضلاع − 2) × 180 = ($sides − 2) × 180 = $sum°', 'Sum of interior angles = (sides − 2) × 180 = ($sides − 2) × 180 = $sum°'),
+    );
+  }
+
+  Question dataTable() {
+    final months = en ? ['January', 'February', 'March', 'April'] : ['يناير', 'فبراير', 'مارس', 'أبريل'];
+    final total = pick([100, 200, 400, 500]);
+    final unit = total ~/ 20;
+    // Four values, multiples of [unit], that add up to [total] and differ.
+    List<int> vals;
+    do {
+      final a = i(1, 8), b = i(1, 8), c = i(1, 8);
+      final d = 20 - a - b - c;
+      vals = [a, b, c, d].map((x) => x * unit).toList();
+    } while (vals.any((v) => v <= 0) || vals.toSet().length < 4);
+    final table = [for (var k = 0; k < 4; k++) '${months[k]}: ${vals[k]}'].join('\n');
+    final which = i(0, 3);
+    final asPercent = r.nextBool();
+    if (asPercent) {
+      final pc = vals[which] * 100 ~/ total;
+      return mcq(
+        'dataTable',
+        l('يوضح الجدول مبيعات متجر (بالوحدات) خلال أربعة أشهر. ما نسبة مبيعات ${months[which]} من المجموع؟',
+            'The table shows a shop\'s sales (units) over four months. What share of the total was sold in ${months[which]}?'),
+        '$pc%',
+        ['${vals[which]}%', '${pc + 5}%', '${(pc - 5).abs()}%', '${100 - pc}%', '${pc * 2}%'],
+        l('المجموع = $total، والنسبة = ${vals[which]} ÷ $total × 100 = $pc%', 'Total = $total; share = ${vals[which]} ÷ $total × 100 = $pc%'),
+        figure: table,
+      );
+    }
+    final mx = vals.reduce(max), mn = vals.reduce(min);
+    return mcq(
+      'dataTable',
+      l('يوضح الجدول مبيعات متجر (بالوحدات) خلال أربعة أشهر. ما الفرق بين أعلى شهر وأقل شهر؟',
+          'The table shows a shop\'s sales (units) over four months. What is the difference between the best and worst month?'),
+      '${mx - mn}',
+      ['$mx', '${mx + mn}', '${(total ~/ 4) - mn}', '${mx - mn + unit}', '${mx - mn - unit}'],
+      l('أعلى قيمة $mx وأقل قيمة $mn، والفرق = ${mx - mn}', 'Highest $mx, lowest $mn; difference = ${mx - mn}'),
+      figure: table,
+    );
+  }
+
+  Question cmpAverages() {
+    List<int> set3() {
+      final m = i(4, 20), d = i(1, 6);
+      return [m - d, m, m + d + i(0, 6)]..shuffle(r);
+    }
+
+    final a = set3(), b = set3();
+    final meanA = Frac(a.reduce((x, y) => x + y), 3);
+    final sb = [...b]..sort();
+    final medB = Frac(sb[1]);
+    return cmp(
+      'cmpAverages',
+      l('قارن بين القيمتين:', 'Compare the two quantities:'),
+      l('متوسط ${a.join('، ')}', 'mean of ${a.join(', ')}'),
+      l('وسيط ${b.join('، ')}', 'median of ${b.join(', ')}'),
+      orderF(meanA, medB),
+      l('المتوسط = ${a.reduce((x, y) => x + y)} ÷ 3 = ${fr(meanA)}، والوسيط بعد الترتيب (${sb.join('، ')}) = ${sb[1]}',
+          'Mean = ${a.reduce((x, y) => x + y)} ÷ 3 = ${fr(meanA)}; median after sorting (${sb.join(', ')}) = ${sb[1]}'),
+    );
   }
 }
 

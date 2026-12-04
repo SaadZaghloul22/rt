@@ -47,10 +47,10 @@ void main() {
     });
 
     test('picks the tariff in force by date', () {
-      expect(r('sa').current(DateTime(2026, 12, 3)).id, 'sa-2018');
-      expect(r('sa').current(DateTime(2027, 1, 1)).id, 'sa-2027-01');
-      expect(r('eg').current(DateTime(2026, 9, 1)).id, 'eg-2026-08');
-      expect(r('eg').current(DateTime(2026, 5, 1)).id, 'eg-2026-04');
+      expect(r('sa').current(DateTime(2026, 12, 3))!.id, 'sa-2018');
+      expect(r('sa').current(DateTime(2027, 1, 1))!.id, 'sa-2027-01');
+      expect(r('eg').current(DateTime(2026, 9, 1))!.id, 'eg-2026-08');
+      expect(r('eg').current(DateTime(2026, 5, 1))!.id, 'eg-2026-04');
       expect(r('sa').ordered(DateTime(2026, 12, 3)).first.id, 'sa-2018');
     });
   });
