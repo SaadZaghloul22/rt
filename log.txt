@@ -1,0 +1,151 @@
+m 0: 7/7
+m 7: 7/7
+m 14: 7/7
+m 21: 7/7
+m 28: 7/7
+m 35: 7/7
+m 42: 7/7
+m 49: 7/7
+m 56: 7/7
+m 63: 7/7
+m 70: 7/7
+m 77: 7/7
+m 84: 7/7
+m 91: 7/7
+m 98: 7/7
+m 105: 7/7
+m 112: 7/7
+m 119: 7/7
+m 126: 7/7
+m 133: 7/7
+m 140: 7/7
+m 147: 7/7
+m 154: 7/7
+m 161: 7/7
+m 168: 7/7
+m 175: 7/7
+m 182: 7/7
+m 189: 7/7
+m 196: 7/7
+m 203: 7/7
+m 210: 7/7
+m 217: 7/7
+m 224: 7/7
+m 231: 7/7
+m 238: 7/7
+m 245: 7/7
+m 252: 7/7
+m 259: 7/7
+m 266: 7/7
+m 273: 7/7
+m 280: 7/7
+m 287: 7/7
+m 294: 7/7
+m 301: 7/7
+m 308: 7/7
+m 315: 7/7
+m 322: 7/7
+m 329: 7/7
+m 336: 7/7
+m 343: 7/7
+m 350: 7/7
+m 357: 7/7
+m 364: 7/7
+m 371: 7/7
+m 378: 7/7
+m 385: 7/7
+m 392: 7/7
+m 399: 7/7
+m 406: 7/7
+m 413: 7/7
+m 420: 7/7
+m 427: 7/7
+m 434: 7/7
+m 441: 7/7
+m 448: 7/7
+m 455: 7/7
+m 462: 7/7
+m 469: 7/7
+m 476: 7/7
+m 483: 7/7
+m 490: 7/7
+m 497 attempt 0: HTTP Error 503: Service Unavailable
+m 497 attempt 1: HTTP Error 402: Payment Required
+m 497: 4/4
+f 0: 7/7
+f 7: 7/7
+f 14: 7/7
+f 21: 7/7
+f 28: 7/7
+f 35: 7/7
+f 42: 7/7
+f 49: 7/7
+f 56: 7/7
+f 63: 7/7
+f 70: 7/7
+f 77: 7/7
+f 84: 7/7
+f 91: 7/7
+f 98: 7/7
+f 105: 7/7
+f 112: 7/7
+f 119: 7/7
+f 126: 7/7
+f 133: 7/7
+f 140: 7/7
+f 147: 7/7
+f 154: 7/7
+f 161: 7/7
+f 168: 7/7
+f 175: 7/7
+f 182: 7/7
+f 189 attempt 0: HTTP Error 402: Payment Required
+f 189: 7/7
+f 196 attempt 0: HTTP Error 402: Payment Required
+f 196: 7/7
+f 203 attempt 0: HTTP Error 402: Payment Required
+f 203: 7/7
+f 210 attempt 0: HTTP Error 402: Payment Required
+f 210: 7/7
+f 217 attempt 0: HTTP Error 402: Payment Required
+f 217: 7/7
+f 224: 7/7
+f 231 attempt 0: HTTP Error 402: Payment Required
+f 231 attempt 1: HTTP Error 503: Service Unavailable
+f 231 attempt 2: HTTP Error 402: Payment Required
+f 231: 7/7
+f 238 attempt 0: HTTP Error 402: Payment Required
+f 238: 7/7
+f 245 attempt 0: HTTP Error 402: Payment Required
+f 245: 7/7
+f 252 attempt 0: HTTP Error 402: Payment Required
+f 252 attempt 1: HTTP Error 503: Service Unavailable
+f 252 attempt 2: HTTP Error 402: Payment Required
+f 252: 7/7
+f 259 attempt 0: HTTP Error 402: Payment Required
+f 259: 7/7
+f 266 attempt 0: HTTP Error 402: Payment Required
+f 266: 7/7
+f 273 attempt 0: HTTP Error 402: Payment Required
+f 273: 7/7
+f 280 attempt 0: HTTP Error 402: Payment Required
+f 280: 7/7
+f 287 attempt 0: HTTP Error 402: Payment Required
+f 287: 7/7
+f 294 attempt 0: HTTP Error 402: Payment Required
+f 294: 7/7
+f 301 attempt 0: HTTP Error 402: Payment Required
+f 301: 7/7
+f 308 attempt 0: HTTP Error 402: Payment Required
+f 308: 7/7
+f 315 attempt 0: HTTP Error 402: Payment Required
+f 315: 7/7
+f 322 attempt 0: HTTP Error 402: Payment Required
+f 322 attempt 1: HTTP Error 503: Service Unavailable
+f 322 attempt 2: HTTP Error 402: Payment Required
+f 322: 7/7
+f 329 attempt 0: HTTP Error 402: Payment Required
+f 329: 7/7
+f 336 attempt 0: HTTP Error 402: Payment Required
+f 336: 7/7
+total 844 confident 745
