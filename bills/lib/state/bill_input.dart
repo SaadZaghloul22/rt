@@ -3,31 +3,47 @@ import 'package:intl/intl.dart';
 import '../data/tariffs.dart';
 import 'app_state.dart';
 
-/// The bill inputs the user has set for [r] under [t], with [kwh].
-BillInput inputFor(AppState app, Region r, Tariff t, double kwh) => BillInput(
-      kwh: kwh,
-      days: app.days,
-      profileId: app.profileByRegion[r.id],
-      fixedId: app.fixedByRegion[r.id],
-      customFixed: app.customFixed,
-      surchargeRates: {
-        for (final s in t.surcharges)
-          if (app.surcharge(t.id, s.id) != null) s.id: app.surcharge(t.id, s.id)!,
-      },
-      otherFees: app.otherFees,
-    );
+/// The bill inputs the user has set for [r] under [t], with [amount] units.
+BillInput inputFor(AppState app, Region r, Tariff t, double amount) {
+  final k = AppState.key(r.id, t.utility);
+  final profile = t.profile(app.profileByRegion[k]);
+  return BillInput(
+    kwh: amount,
+    days: app.days,
+    profileId: app.profileByRegion[k],
+    fixedId: app.fixedByRegion[k],
+    customFixed: app.customFixed,
+    surchargeRates: {
+      for (final s in [...t.surcharges, ...profile.surcharges])
+        if (app.surcharge(t.id, s.id) != null) s.id: app.surcharge(t.id, s.id)!,
+    },
+    otherFees: app.otherFees,
+    optionalVat: app.vatOn.contains(r.id),
+  );
+}
 
 Region? selectedRegion(AppState app, TariffBook? book) => book?.region(app.regionId);
 
-Tariff selectedTariff(AppState app, Region r, [DateTime? now]) => r.tariff(app.tariffByRegion[r.id], now ?? DateTime.now());
+Tariff? selectedTariff(AppState app, Region r, [DateTime? now, Utility? u]) {
+  final ut = u ?? app.utility;
+  return r.tariff(app.tariffByRegion[AppState.key(r.id, ut)], now ?? DateTime.now(), ut);
+}
 
-/// The next tariff after [t] that has not started yet (e.g. an announced price change).
+/// The next tariff of the same utility after [t] that has not started yet (an announced price change).
 Tariff? upcomingAfter(Region r, Tariff t, [DateTime? now]) {
   final d = now ?? DateTime.now();
-  final list = r.tariffs.where((x) => x.upcomingOn(d) && x.from.isAfter(t.from)).toList()
+  final list = r.of(t.utility).where((x) => x.upcomingOn(d) && x.from.isAfter(t.from)).toList()
     ..sort((a, b) => a.from.compareTo(b.from));
   return list.isEmpty ? null : list.first;
 }
+
+/// Unit label, e.g. "ك.و.س" or "م³".
+String unitLabel(Unit u, String lang) => switch (u) {
+      Unit.kwh => lang == 'en' ? 'kWh' : 'ك.و.س',
+      Unit.m3 => lang == 'en' ? 'm³' : 'م³',
+      Unit.gal => lang == 'en' ? 'gal' : 'جالون',
+      Unit.kgal => lang == 'en' ? '1,000 gal' : 'ألف جالون',
+    };
 
 String dateText(DateTime d, String lang) => DateFormat.yMMMd(lang).format(d);
 

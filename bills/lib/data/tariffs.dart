@@ -34,13 +34,34 @@ class SlabGroup {
 class Profile {
   final String id, nameAr, nameEn;
   final List<SlabGroup> groups;
-  const Profile({required this.id, required this.nameAr, required this.nameEn, required this.groups});
+
+  /// Extra per-unit charges for this account type only (e.g. a sewerage fee for non-citizens).
+  final List<Surcharge> surcharges;
+
+  /// VAT for this account type when it differs from the region's.
+  final double? vat;
+
+  /// Multiplies the fixed charge (water + sewage pay 1.5 × the water fixed charge).
+  final double fixedMult;
+
+  const Profile({
+    required this.id,
+    required this.nameAr,
+    required this.nameEn,
+    required this.groups,
+    this.surcharges = const [],
+    this.vat,
+    this.fixedMult = 1,
+  });
 
   factory Profile.fromJson(Map<String, dynamic> j) => Profile(
         id: j['id'] as String,
         nameAr: j['name_ar'] as String? ?? '',
         nameEn: j['name_en'] as String? ?? '',
         groups: [for (final g in j['groups'] as List) SlabGroup.fromJson(g as Map<String, dynamic>)],
+        surcharges: [for (final x in (j['surcharges'] as List? ?? const [])) Surcharge.fromJson(x as Map<String, dynamic>)],
+        vat: (j['vat'] as num?)?.toDouble(),
+        fixedMult: (j['fixed_mult'] as num? ?? 1).toDouble(),
       );
 
   String name(String lang) => lang == 'en' && nameEn.isNotEmpty ? nameEn : nameAr;
@@ -78,8 +99,16 @@ class Surcharge {
   String name(String lang) => lang == 'en' && nameEn.isNotEmpty ? nameEn : nameAr;
 }
 
+/// What a tariff prices.
+enum Utility { power, water }
+
+/// Billing units.
+enum Unit { kwh, m3, gal, kgal }
+
 class Tariff {
   final String id, labelAr, labelEn, source, noteAr, noteEn;
+  final Utility utility;
+  final Unit unit;
   final DateTime from;
   final DateTime? until;
   final List<Profile> profiles;
@@ -90,6 +119,8 @@ class Tariff {
 
   const Tariff({
     required this.id,
+    this.utility = Utility.power,
+    this.unit = Unit.kwh,
     required this.labelAr,
     required this.labelEn,
     required this.source,
@@ -108,6 +139,13 @@ class Tariff {
 
   factory Tariff.fromJson(Map<String, dynamic> j) => Tariff(
         id: j['id'] as String,
+        utility: j['utility'] == 'water' ? Utility.water : Utility.power,
+        unit: switch (j['unit']) {
+          'm3' => Unit.m3,
+          'gal' => Unit.gal,
+          'kgal' => Unit.kgal,
+          _ => Unit.kwh,
+        },
         labelAr: j['label_ar'] as String? ?? '',
         labelEn: j['label_en'] as String? ?? '',
         source: j['source'] as String? ?? '',
@@ -129,6 +167,9 @@ class Tariff {
   String fixedLabel(String lang) => lang == 'en' && fixedLabelEn.isNotEmpty ? fixedLabelEn : fixedLabelAr;
   bool get hasFixed => fixed.isNotEmpty || fixedCustom;
 
+  /// Id of the "enter it from your bill" choice offered next to listed fixed charges.
+  static const customFixedId = '_custom';
+
   bool activeOn(DateTime d) {
     final day = DateTime(d.year, d.month, d.day);
     return !day.isBefore(from) && (until == null || !day.isAfter(until!));
@@ -142,9 +183,15 @@ class Tariff {
 class Region {
   final String id, flag, nameAr, nameEn, currencyAr, currencyEn, providerAr, providerEn;
   final double vat;
+
+  /// VAT the user can switch on when it applies to some accounts only.
+  final double optionalVat;
+  final int decimals;
   final List<Tariff> tariffs;
 
   const Region({
+    this.optionalVat = 0,
+    this.decimals = 2,
     required this.id,
     required this.flag,
     required this.nameAr,
@@ -167,6 +214,8 @@ class Region {
         providerAr: j['provider_ar'] as String? ?? '',
         providerEn: j['provider_en'] as String? ?? '',
         vat: (j['vat'] as num? ?? 0).toDouble(),
+        optionalVat: (j['optional_vat'] as num? ?? 0).toDouble(),
+        decimals: (j['decimals'] as num? ?? 2).toInt(),
         tariffs: [for (final t in j['tariffs'] as List) Tariff.fromJson(t as Map<String, dynamic>)],
       );
 
@@ -174,22 +223,41 @@ class Region {
   String currency(String lang) => lang == 'en' && currencyEn.isNotEmpty ? currencyEn : currencyAr;
   String provider(String lang) => lang == 'en' && providerEn.isNotEmpty ? providerEn : providerAr;
 
-  /// The tariff in force on [d]; if none, the nearest one.
-  Tariff current(DateTime d) {
-    for (final t in tariffs) {
+  List<Tariff> of(Utility u) => [for (final t in tariffs) if (t.utility == u) t];
+  bool has(Utility u) => tariffs.any((t) => t.utility == u);
+
+  /// The [u] tariff in force on [d]; if none, the nearest one. Null when [u] is not priced here.
+  Tariff? current(DateTime d, [Utility u = Utility.power]) {
+    final list = of(u);
+    if (list.isEmpty) return null;
+    for (final t in list) {
       if (t.activeOn(d)) return t;
     }
-    final sorted = [...tariffs]..sort((a, b) => a.from.compareTo(b.from));
+    final sorted = [...list]..sort((a, b) => a.from.compareTo(b.from));
     final past = sorted.where((t) => !t.upcomingOn(d));
     return past.isNotEmpty ? past.last : sorted.first;
   }
 
-  Tariff tariff(String? id, DateTime d) => tariffs.firstWhere((t) => t.id == id, orElse: () => current(d));
+  Tariff? tariff(String? id, DateTime d, [Utility u = Utility.power]) {
+    for (final t in of(u)) {
+      if (t.id == id) return t;
+    }
+    return current(d, u);
+  }
 
-  /// Tariffs ordered for display: in force first, then upcoming, then old.
-  List<Tariff> ordered(DateTime d) {
+  Tariff? byId(String id) {
+    for (final t in tariffs) {
+      if (t.id == id) return t;
+    }
+    return null;
+  }
+
+  /// [u] tariffs ordered for display: in force first, then upcoming, then old.
+  List<Tariff> ordered(DateTime d, [Utility? u]) {
     int rank(Tariff t) => t.activeOn(d) ? 0 : (t.upcomingOn(d) ? 1 : 2);
-    return [...tariffs]..sort((a, b) {
+    return [for (final t in tariffs) if (u == null || t.utility == u) t]..sort((a, b) {
+        final ua = a.utility.index.compareTo(b.utility.index);
+        if (ua != 0) return ua;
         final r = rank(a).compareTo(rank(b));
         return r != 0 ? r : b.from.compareTo(a.from);
       });
@@ -205,7 +273,7 @@ class TariffBook {
   static TariffBook parse(String text) {
     final j = jsonDecode(text) as Map<String, dynamic>;
     final regions = [for (final r in j['regions'] as List) Region.fromJson(r as Map<String, dynamic>)];
-    if (regions.isEmpty || regions.any((r) => r.tariffs.isEmpty || r.tariffs.any((t) => t.profiles.isEmpty))) {
+    if (regions.isEmpty || regions.any((r) => !r.has(Utility.power) || r.tariffs.any((t) => t.profiles.isEmpty))) {
       throw const FormatException('empty tariff book');
     }
     return TariffBook(
@@ -235,7 +303,11 @@ class BillInput {
   final double otherFees;
   final bool vat;
 
+  /// Adds VAT where it applies only to some accounts (see [Region.optionalVat]).
+  final bool optionalVat;
+
   const BillInput({
+    this.optionalVat = false,
     required this.kwh,
     this.days = 30,
     this.profileId,
@@ -330,7 +402,7 @@ class BillCalculator {
     final energy = lines.fold(0.0, (a, l) => a + l.amount);
 
     final surcharges = [
-      for (final s in tariff.surcharges)
+      for (final s in [...tariff.surcharges, ...profile.surcharges])
         () {
           final rate = input.surchargeRates[s.id] ?? s.rate;
           return SurchargeLine(s, rate, rate * kwh);
@@ -339,16 +411,17 @@ class BillCalculator {
 
     FixedOption? option;
     var fixed = 0.0;
-    if (tariff.fixed.isNotEmpty) {
-      option = tariff.fixed.firstWhere((f) => f.id == input.fixedId, orElse: () => tariff.fixed.first);
-      fixed = option.amount * (tariff.fixedProrate ? days / 30 : 1);
-    } else if (tariff.fixedCustom) {
+    final useCustom = tariff.fixedCustom && (tariff.fixed.isEmpty || input.fixedId == Tariff.customFixedId);
+    if (useCustom) {
       fixed = math.max(0, input.customFixed ?? 0);
+    } else if (tariff.fixed.isNotEmpty) {
+      option = tariff.fixed.firstWhere((f) => f.id == input.fixedId, orElse: () => tariff.fixed.first);
+      fixed = option.amount * profile.fixedMult * (tariff.fixedProrate ? days / 30 : 1);
     }
 
     final other = math.max(0.0, input.otherFees);
     final base = energy + surcharges.fold(0.0, (a, s) => a + s.amount) + fixed + other;
-    final vatRate = input.vat ? region.vat : 0.0;
+    final vatRate = input.vat ? (profile.vat ?? (region.vat > 0 ? region.vat : (input.optionalVat ? region.optionalVat : 0))) : 0.0;
     final vat = base * vatRate / 100;
 
     // Next price step.
@@ -424,6 +497,7 @@ class BillCalculator {
           surchargeRates: base.surchargeRates,
           otherFees: base.otherFees,
           vat: base.vat,
+          optionalVat: base.optionalVat,
         )).total;
     if (total(0) > budget) return 0;
     var lo = 0.0, hi = 1000.0;

@@ -15,12 +15,13 @@ void main() {
   final text = File('assets/data/tariffs.json').readAsStringSync();
   final book = TariffBook.parse(text);
   Region r(String id) => book.regions.firstWhere((x) => x.id == id);
-  Bill bill(String region, String tariff, double kwh, {int days = 30, String? profile, String? fixed, Map<String, double> s = const {}}) {
+  Bill bill(String region, String tariff, double kwh,
+      {int days = 30, String? profile, String? fixed, Map<String, double> s = const {}, bool optVat = false, double? custom}) {
     final reg = r(region);
     return BillCalculator.compute(
       reg,
       reg.tariffs.firstWhere((t) => t.id == tariff),
-      BillInput(kwh: kwh, days: days, profileId: profile, fixedId: fixed, surchargeRates: s),
+      BillInput(kwh: kwh, days: days, profileId: profile, fixedId: fixed, surchargeRates: s, optionalVat: optVat, customFixed: custom),
     );
   }
 
@@ -131,6 +132,53 @@ void main() {
     });
   });
 
+  group('water', () {
+    test('Saudi 2027 matches the official 30 m³ example', () {
+      final b = bill('sa', 'sa-w-2027', 30, profile: 'ws', fixed: 'd20');
+      expect(b.energy, closeTo(45 + 22.5, 1e-9));
+      expect(b.fixed, 30);
+      expect(b.total, closeTo(112.125, 1e-9));
+    });
+
+    test('Saudi 2027 water only, bigger meter', () {
+      final b = bill('sa', 'sa-w-2027', 50, profile: 'w', fixed: 'd65');
+      expect(b.energy, closeTo(15 + 30 + 60 + 5 * 6, 1e-9));
+      expect(b.fixed, 60);
+    });
+
+    test('custom fixed charge from the bill', () {
+      expect(bill('sa', 'sa-w-2016', 10, profile: 'w', custom: 12.5).fixed, 12.5);
+    });
+
+    test('Sharjah: per gallon, surcharge and expat sewerage', () {
+      final b = bill('ae-shj', 'shj-w', 7000, profile: 'exp');
+      expect(b.energy, closeTo(250, 1e-9));
+      expect(b.surchargeTotal, closeTo(35 + 105, 1e-9));
+      expect(b.total, closeTo(390 * 1.05, 1e-9));
+      expect(bill('ae-shj', 'shj-w', 7000, profile: 'nat').surchargeTotal, closeTo(35, 1e-9));
+    });
+
+    test('every region with water has a current water tariff', () {
+      for (final reg in book.regions.where((x) => x.has(Utility.water))) {
+        expect(reg.current(DateTime(2026, 12, 4), Utility.water)!.utility, Utility.water);
+      }
+      expect(r('eg').current(DateTime(2026, 12, 4), Utility.water), isNull);
+    });
+  });
+
+  group('Gulf', () {
+    test('Kuwait private housing', () => expect(bill('kw', 'kw-p', 3000, profile: 'private').total, closeTo(6, 1e-9)));
+    test('Bahrain citizen slabs and optional VAT', () {
+      expect(bill('bh', 'bh-p-2026', 6000, profile: 'citizen').total, closeTo(43, 1e-9));
+      expect(bill('bh', 'bh-p-2026', 6000, profile: 'citizen', optVat: true).total, closeTo(47.3, 1e-9));
+    });
+    test('Oman primary account', () => expect(bill('om', 'om-p', 5000, profile: 'primary').total, closeTo(74, 1e-9)));
+    test('Northern emirates: citizens flat, expats with surcharge', () {
+      expect(bill('ae-north', 'ewe-res', 1000, profile: 'nat').total, closeTo(78.75, 1e-9));
+      expect(bill('ae-north', 'ewe-res', 2500, profile: 'res').total, closeTo(725 * 1.05, 1e-9));
+    });
+  });
+
   test('parses Arabic digits', () {
     expect(parseNum('٤٥٠'), 450);
     expect(parseNum('1,250.5'), 1250.5);
@@ -204,10 +252,24 @@ void main() {
     await tester.pump();
     expect(find.byKey(const Key('prices-list')), findsOneWidget);
 
+    // Water.
+    tester.state<HomeShellState>(find.byType(HomeShell)).go(0);
+    await tester.pump();
+    app.setUtility(Utility.water);
+    app.setAmount(Utility.water, '30');
+    await tester.pump();
+    await tester.scrollUntilVisible(find.byKey(const Key('bill-card')), 300, scrollable: list);
+    expect(find.byKey(const Key('bill-card')), findsOneWidget);
+    app.setRegion('eg');
+    await tester.pump();
+    expect(find.byKey(const Key('bill-card')), findsNothing);
+    app.setRegion('sa');
+    app.setUtility(Utility.power);
+
     app.setLang('en');
     await tester.pump();
     tester.state<HomeShellState>(find.byType(HomeShell)).go(0);
     await tester.pump();
-    expect(find.text('Electricity Bill Calculator'), findsWidgets);
+    expect(find.text('Electricity & Water Bill Calc'), findsWidgets);
   });
 }

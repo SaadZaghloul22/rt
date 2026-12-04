@@ -10,11 +10,12 @@ final _int = NumberFormat('#,##0', 'en');
 /// 1234.5 → "1,234.5"; whole kWh without decimals.
 String fmt(double v) => _num.format(v);
 String fmtInt(double v) => _int.format(v.round());
-String money(double v, String currency) => '${NumberFormat('#,##0.00', 'en').format(v)} $currency';
+String money(double v, String currency, [int decimals = 2]) =>
+    '${NumberFormat(decimals == 3 ? '#,##0.000' : '#,##0.00', 'en').format(v)} $currency';
 
 /// Rate in the local small unit when it reads better (piasters, halalas, fils).
 String rateText(double rate, String currency) {
-  final v = NumberFormat('0.###', 'en').format(rate);
+  final v = NumberFormat('0.####', 'en').format(rate);
   return '$v $currency';
 }
 

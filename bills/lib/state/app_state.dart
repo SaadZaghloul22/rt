@@ -3,14 +3,18 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../data/tariffs.dart';
+
 /// A saved bill estimate.
 class SavedBill {
   final DateTime at;
   final String regionId, tariffId, label;
   final double kwh, total;
   final int days;
+  final Utility utility;
 
   const SavedBill({
+    this.utility = Utility.power,
     required this.at,
     required this.regionId,
     required this.tariffId,
@@ -28,6 +32,7 @@ class SavedBill {
         'v': total,
         'd': days,
         'l': label,
+        'u': utility.name,
       };
 
   factory SavedBill.fromJson(Map<String, dynamic> j) => SavedBill(
@@ -38,6 +43,7 @@ class SavedBill {
         total: (j['v'] as num).toDouble(),
         days: (j['d'] as num? ?? 30).toInt(),
         label: j['l'] as String? ?? '',
+        utility: j['u'] == 'water' ? Utility.water : Utility.power,
       );
 }
 
@@ -74,7 +80,12 @@ class AppState extends ChangeNotifier {
     lang = prefs.getString('lang') ?? defaultLang ?? 'ar';
     themeMode = prefs.getInt('theme') ?? 0;
     regionId = prefs.getString('region') ?? defaultRegion;
+    utility = prefs.getString('utility') == 'water' ? Utility.water : Utility.power;
     kwhText = prefs.getString('kwh') ?? '';
+    waterText = prefs.getString('water_amount') ?? '';
+    for (final r in prefs.getStringList('vat_on') ?? const <String>[]) {
+      vatOn.add(r);
+    }
     days = prefs.getInt('days') ?? 30;
     otherFees = prefs.getDouble('other') ?? 0;
     customFixed = prefs.getDouble('custom_fixed');
@@ -105,7 +116,12 @@ class AppState extends ChangeNotifier {
   String lang = 'ar';
   int themeMode = 0;
   String? regionId;
+  Utility utility = Utility.power;
   String kwhText = '';
+  String waterText = '';
+
+  /// Regions where the user switched on the optional VAT.
+  final Set<String> vatOn = {};
   int days = 30;
   double otherFees = 0;
   double? customFixed;
@@ -136,6 +152,38 @@ class AppState extends ChangeNotifier {
   void setTheme(int v) {
     themeMode = v;
     prefs.setInt('theme', v);
+    notifyListeners();
+  }
+
+  /// Settings per region and utility; electricity keeps the plain region id.
+  static String key(String region, Utility u) => u == Utility.power ? region : '$region~water';
+
+  String amountFor(Utility u) => u == Utility.power ? kwhText : waterText;
+  String get amount => amountFor(utility);
+
+  void setUtility(Utility u) {
+    utility = u;
+    prefs.setString('utility', u.name);
+    notifyListeners();
+  }
+
+  void setAmount(Utility u, String v) {
+    if (u == Utility.power) {
+      setKwh(v);
+    } else {
+      waterText = v;
+      prefs.setString('water_amount', v);
+      notifyListeners();
+    }
+  }
+
+  void setVatOn(String region, bool on) {
+    if (on) {
+      vatOn.add(region);
+    } else {
+      vatOn.remove(region);
+    }
+    prefs.setStringList('vat_on', vatOn.toList());
     notifyListeners();
   }
 

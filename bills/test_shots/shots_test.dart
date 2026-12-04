@@ -141,6 +141,22 @@ void main() {
       await shot(tester, '${p}04_dubai');
 
       app.setRegion('sa');
+      app.setUtility(Utility.water);
+      app.setAmount(Utility.water, '30');
+      app.setTariff(AppState.key('sa', Utility.water), 'sa-w-2027');
+      await settle(tester);
+      await scrollTo(tester, const Key('bill-card'), alignment: .02);
+      await shot(tester, '${p}08_water');
+      app.setUtility(Utility.power);
+
+      await scrollTo(tester, const Key('region-btn'), alignment: .0);
+      await tester.tap(find.byKey(const Key('region-btn')));
+      await settle(tester);
+      await shot(tester, '${p}09_gulf');
+      Navigator.of(tester.element(find.byKey(const Key('region-kw')))).pop();
+      await settle(tester);
+
+      app.setRegion('sa');
       app.setKwh('1800');
       final shell = tester.state<HomeShellState>(find.byType(HomeShell));
       shell.go(1);

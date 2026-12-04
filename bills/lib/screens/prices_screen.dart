@@ -59,10 +59,14 @@ class PricesScreen extends StatelessWidget {
                   },
           ),
         ]),
-        for (final t in region.ordered(now)) ...[
-          const SizedBox(height: 10),
-          _TariffCard(region: region, tariff: t, lang: lang, currency: cur, now: now),
-        ],
+        for (final u in Utility.values)
+          if (region.has(u)) ...[
+            SectionTitle(context.t(u == Utility.power ? 'power' : 'water')),
+            for (final t in region.ordered(now, u)) ...[
+              _TariffCard(region: region, tariff: t, lang: lang, currency: cur, now: now),
+              const SizedBox(height: 10),
+            ],
+          ],
       ],
     );
   }
@@ -78,6 +82,7 @@ class _TariffCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final muted = Theme.of(context).colorScheme.onSurface.withValues(alpha: .62);
+    final unit = unitLabel(tariff.unit, lang);
     return Card(
       child: Padding(
         padding: const EdgeInsets.fromLTRB(14, 14, 14, 8),
@@ -104,26 +109,30 @@ class _TariffCard extends StatelessWidget {
                   padding: const EdgeInsets.only(top: 8, bottom: 2),
                   child: Text(
                     g.max != null
-                        ? context.t('group_upto', {'n': fmtInt(g.max!)})
-                        : context.t('group_above', {'n': fmtInt(p.groups[p.groups.length - 2].max ?? 0)}),
+                        ? context.t('group_upto', {'n': fmtInt(g.max!), 'u': unit})
+                        : context.t('group_above', {'n': fmtInt(p.groups[p.groups.length - 2].max ?? 0), 'u': unit}),
                     style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: Theme.of(context).colorScheme.primary),
                   ),
                 ),
               for (final (i, s) in g.slabs.indexed)
-                _slabRow(context, p, s, i == 0 ? 0 : g.slabs[i - 1].to ?? 0, g.max),
+                _slabRow(context, p, s, i == 0 ? 0 : g.slabs[i - 1].to ?? 0, g.max, unit),
             ],
+            for (final x in p.surcharges) _kv(context, x.name(lang), '${rateText(x.rate, currency)}/$unit'),
           ],
           if (tariff.surcharges.isNotEmpty || tariff.hasFixed || region.vat > 0) const Divider(height: 18),
           for (final s in tariff.surcharges)
-            _kv(context, s.name(lang), '${rateText(s.rate, currency)}${context.t('per_kwh')}', sub: s.editable ? context.t('fuel_editable') : null),
+            _kv(context, s.name(lang), '${rateText(s.rate, currency)}/$unit', sub: s.editable ? context.t('fuel_editable') : null),
           if (tariff.fixed.isNotEmpty) ...[
             Padding(
               padding: const EdgeInsets.only(top: 4),
               child: Text(tariff.fixedLabel(lang), style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
             ),
             for (final f in tariff.fixed) _kv(context, f.name(lang), '${fmt(f.amount)} $currency'),
+            if (tariff.profiles.any((p) => p.fixedMult != 1))
+              Text(tariff.note(lang), style: TextStyle(fontSize: 11.5, color: muted)),
           ],
-          _kv(context, context.t('vat_label'), region.vat > 0 ? '${fmt(region.vat)}%' : context.t('no_vat')),
+          _kv(context, context.t('vat_label'),
+              region.vat > 0 ? '${fmt(region.vat)}%' : (region.optionalVat > 0 ? '0 / ${fmt(region.optionalVat)}%' : context.t('no_vat'))),
           if (tariff.source.isNotEmpty)
             TextButton.icon(
               icon: const Icon(Icons.verified_outlined, size: 18),
@@ -135,21 +144,21 @@ class _TariffCard extends StatelessWidget {
     );
   }
 
-  Widget _slabRow(BuildContext context, Profile p, Slab s, double from, double? max) {
+  Widget _slabRow(BuildContext context, Profile p, Slab s, double from, double? max, String unit) {
     final per = s.perDay ? ' ${context.t('per_day')}' : '';
     final to = s.to ?? max;
     final label = to != null
-        ? context.t('slab_line', {'from': fmtInt(from), 'to': fmtInt(to)})
+        ? context.t('slab_line', {'from': fmtInt(from), 'to': fmtInt(to), 'u': unit})
         : from == 0
             ? context.t('all_units')
-            : context.t('slab_line_open', {'from': fmtInt(from)});
+            : context.t('slab_line_open', {'from': fmtInt(from), 'u': unit});
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4),
       child: Row(children: [
         SlabDot(rateRank(p, s.rate)),
         const SizedBox(width: 8),
         Expanded(child: Text('$label$per', style: const TextStyle(fontSize: 13.5))),
-        Text('${rateText(s.rate, currency)}${context.t('per_kwh')}', style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13.5)),
+        Text('${rateText(s.rate, currency)}/$unit', style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13.5)),
       ]),
     );
   }

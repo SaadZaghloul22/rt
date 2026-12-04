@@ -16,12 +16,14 @@ class BillCard extends StatelessWidget {
   final Bill bill;
   final Region region;
   final Profile? profile;
-  final String lang;
-  const BillCard({super.key, required this.bill, required this.region, required this.lang, this.profile});
+  final String lang, unit;
+  const BillCard({super.key, required this.bill, required this.region, required this.lang, required this.unit, this.profile});
 
   @override
   Widget build(BuildContext context) {
     final cur = region.currency(lang);
+    final dec = region.decimals;
+    String m(double v) => money(v, cur, dec);
     final scheme = Theme.of(context).colorScheme;
     final muted = scheme.onSurface.withValues(alpha: .62);
     final allRates = <double>{for (final l in bill.lines) l.rate}.toList()..sort();
@@ -53,12 +55,12 @@ class BillCard extends StatelessWidget {
             fit: BoxFit.scaleDown,
             alignment: AlignmentDirectional.centerStart,
             child: Text(
-              money(bill.total, cur),
+              m(bill.total),
               key: const Key('bill-total'),
               style: TextStyle(fontSize: 34, fontWeight: FontWeight.w800, color: scheme.primary, height: 1.2),
             ),
           ),
-          Text('${fmt(bill.kwh)} ${context.t('kwh_unit')}', style: TextStyle(fontSize: 13, color: muted)),
+          Text('${fmt(bill.kwh)} $unit', style: TextStyle(fontSize: 13, color: muted)),
           const SizedBox(height: 12),
           if (bill.kwh > 0)
             ClipRRect(
@@ -79,39 +81,39 @@ class BillCard extends StatelessWidget {
           for (final l in bill.lines)
             row(
               l.to.isInfinite
-                  ? (l.from == 0 ? context.t('all_units') : context.t('slab_line_open', {'from': fmtInt(l.from)}))
-                  : context.t('slab_line', {'from': fmtInt(l.from), 'to': fmtInt(l.to)}),
-              money(l.amount, cur),
+                  ? (l.from == 0 ? context.t('all_units') : context.t('slab_line_open', {'from': fmtInt(l.from), 'u': unit}))
+                  : context.t('slab_line', {'from': fmtInt(l.from), 'to': fmtInt(l.to), 'u': unit}),
+              m(l.amount),
               lead: SlabDot(rank(l.rate)),
               sub: context.t('units_x_rate', {'u': fmt(l.units), 'r': rateText(l.rate, cur)}),
             ),
           for (final s in bill.surcharges)
-            row(s.surcharge.name(lang), money(s.amount, cur),
+            row(s.surcharge.name(lang), m(s.amount),
                 lead: const Icon(Icons.local_gas_station_outlined, size: 14),
                 sub: context.t('units_x_rate', {'u': fmt(bill.kwh), 'r': rateText(s.rate, cur)})),
           if (bill.fixed > 0)
-            row(bill.fixedOption?.name(lang) ?? context.t('fixed'), money(bill.fixed, cur),
+            row(bill.fixedOption?.name(lang) ?? context.t('fixed'), m(bill.fixed),
                 lead: const Icon(Icons.electric_meter_outlined, size: 14),
                 sub: bill.fixedOption != null && (bill.fixed - bill.fixedOption!.amount).abs() > .001
                     ? '${fmt(bill.fixedOption!.amount)} × ${bill.days}/30'
                     : null),
-          if (bill.other > 0) row(context.t('other_fees'), money(bill.other, cur), lead: const Icon(Icons.receipt_long_outlined, size: 14)),
-          if (bill.vat > 0) row(context.t('vat', {'p': fmt(bill.vatRate)}), money(bill.vat, cur), lead: const Icon(Icons.percent, size: 14)),
+          if (bill.other > 0) row(context.t('other_fees'), m(bill.other), lead: const Icon(Icons.receipt_long_outlined, size: 14)),
+          if (bill.vat > 0) row(context.t('vat', {'p': fmt(bill.vatRate)}), m(bill.vat), lead: const Icon(Icons.percent, size: 14)),
           const Divider(height: 18),
-          row(context.t('total'), money(bill.total, cur), strong: true),
+          row(context.t('total'), m(bill.total), strong: true),
           if (bill.kwh > 0)
-            Text(context.t('avg_price', {'v': '${rateText(bill.averagePerKwh, cur)}${context.t('per_kwh')}'}),
+            Text(context.t('avg_price', {'v': '${rateText(bill.averagePerKwh, cur)}/$unit'}),
                 style: TextStyle(fontSize: 12, color: muted)),
           const SizedBox(height: 10),
           if (bill.toNext != null && bill.nextRepricesAll)
             NoteBox(
-              context.t('next_reprice', {'n': fmt(bill.toNext!), 'j': money(bill.jump ?? 0, cur)}),
+              context.t('next_reprice', {'n': fmt(bill.toNext!), 'u': unit, 'j': m(bill.jump ?? 0)}),
               icon: Icons.warning_amber_rounded,
               color: AppColors.warn,
             )
           else if (bill.toNext != null && bill.nextRate != null)
             NoteBox(
-              context.t('next_slab', {'n': fmt(bill.toNext!), 'r': '${rateText(bill.nextRate!, cur)}${context.t('per_kwh')}'}),
+              context.t('next_slab', {'n': fmt(bill.toNext!), 'u': unit, 'r': '${rateText(bill.nextRate!, cur)}/$unit'}),
               icon: Icons.trending_up,
             )
           else if (bill.kwh > 0 && (profile == null ? bill.lines.length > 1 : {for (final g in profile!.groups) for (final x in g.slabs) x.rate}.length > 1))

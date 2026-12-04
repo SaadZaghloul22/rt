@@ -35,7 +35,7 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
   void initState() {
     super.initState();
     final app = context.read<AppState>();
-    kwh.text = app.kwhText;
+    kwh.text = app.amount;
     days.text = '${app.days}';
     if (app.otherFees > 0) other.text = fmt(app.otherFees);
     if (app.customFixed != null) customFixed.text = fmt(app.customFixed!);
@@ -58,8 +58,7 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
       setState(() => readingError = context.tr('reading_error'));
       return;
     }
-    final v = b - a;
-    app.setKwh(fmt(v));
+    app.setAmount(app.utility, fmt(b - a).replaceAll(',', ''));
   }
 
   @override
@@ -72,27 +71,79 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
         if (store.failed) EmptyState(icon: Icons.error_outline, text: context.t('load_error')) else const SkeletonList(),
       ]);
     }
-    // Keep the field in step when another tab fills the usage.
-    if (!kwhFocus.hasFocus && kwh.text != app.kwhText) {
-      kwh.value = TextEditingValue(text: app.kwhText, selection: TextSelection.collapsed(offset: app.kwhText.length));
+    // Keep the field in step when another tab fills the usage or the utility changes.
+    if (!kwhFocus.hasFocus && kwh.text != app.amount) {
+      kwh.value = TextEditingValue(text: app.amount, selection: TextSelection.collapsed(offset: app.amount.length));
     }
     final lang = app.lang;
     final region = book.region(app.regionId);
     final now = DateTime.now();
+    final utility = app.utility;
     final tariff = selectedTariff(app, region, now);
+    final k = AppState.key(region.id, utility);
+
+    final header = <Widget>[
+      _Hero(region: region, lang: lang),
+      const SizedBox(height: 12),
+      SegmentedButton<Utility>(
+        key: const Key('utility'),
+        segments: [
+          ButtonSegment(value: Utility.power, icon: const Icon(Icons.bolt), label: Text(context.t('power'))),
+          ButtonSegment(value: Utility.water, icon: const Icon(Icons.water_drop_outlined), label: Text(context.t('water'))),
+        ],
+        selected: {utility},
+        onSelectionChanged: (s) {
+          FocusManager.instance.primaryFocus?.unfocus();
+          setState(() {
+            meterMode = false;
+            prev.clear();
+            curr.clear();
+            readingError = null;
+          });
+          app.setUtility(s.first);
+        },
+      ),
+    ];
+
+    if (tariff == null) {
+      final withWater = [for (final r in book.regions) if (r.has(utility)) r];
+      return ListView(
+        key: const Key('calc-list'),
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+        children: [
+          ...header,
+          const SizedBox(height: 16),
+          NoteBox(context.t('no_water', {'r': region.name(lang)}), icon: Icons.water_drop_outlined),
+          const SizedBox(height: 8),
+          for (final r in withWater)
+            ListTile(
+              leading: Text(r.flag, style: const TextStyle(fontSize: 24)),
+              title: Text(r.name(lang)),
+              trailing: const Icon(Icons.chevron_left),
+              onTap: () => app.setRegion(r.id),
+            ),
+        ],
+      );
+    }
+
     final cur = region.currency(lang);
-    final profile = tariff.profile(app.profileByRegion[region.id]);
+    final dec = region.decimals;
+    final unit = unitLabel(tariff.unit, lang);
+    final profile = tariff.profile(app.profileByRegion[k]);
     final needsDays = tariff.fixedProrate || profile.groups.any((g) => g.slabs.any((s) => s.perDay));
-    final value = parseNum(app.kwhText);
+    final value = parseNum(app.amount);
     final bill = value == null ? null : BillCalculator.compute(region, tariff, inputFor(app, region, tariff, value));
     final next = upcomingAfter(region, tariff, now);
-    final ordered = region.ordered(now);
+    final ordered = region.ordered(now, utility);
+    final fixedIds = [for (final f in tariff.fixed) f.id, if (tariff.fixedCustom && tariff.fixed.isNotEmpty) Tariff.customFixedId];
+    final fixedSel = fixedIds.contains(app.fixedByRegion[k]) ? app.fixedByRegion[k]! : (fixedIds.isEmpty ? null : fixedIds.first);
+    final showCustomFixed = tariff.fixedCustom && (tariff.fixed.isEmpty || fixedSel == Tariff.customFixedId);
 
     return ListView(
       key: const Key('calc-list'),
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
       children: [
-        _Hero(region: region, lang: lang),
+        ...header,
         if (ordered.length > 1) ...[
           SectionTitle(context.t('tariff')),
           Wrap(spacing: 8, runSpacing: 8, children: [
@@ -100,7 +151,7 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
               ChoiceChip(
                 key: Key('tariff-${t.id}'),
                 selected: t.id == tariff.id,
-                onSelected: (_) => app.setTariff(region.id, t.activeOn(now) ? null : t.id),
+                onSelected: (_) => app.setTariff(k, t.activeOn(now) ? null : t.id),
                 label: Row(mainAxisSize: MainAxisSize.min, children: [
                   Flexible(child: Text(t.label(lang), overflow: TextOverflow.ellipsis)),
                   const SizedBox(width: 6),
@@ -122,14 +173,14 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
                 key: Key('profile-${p.id}'),
                 selected: p.id == profile.id,
                 label: Text(p.name(lang)),
-                onSelected: (_) => app.setProfile(region.id, p.id),
+                onSelected: (_) => app.setProfile(k, p.id),
               ),
           ]),
         ],
         const SizedBox(height: 16),
         SegmentedButton<bool>(
           segments: [
-            ButtonSegment(value: false, icon: const Icon(Icons.bolt), label: Text(context.t('mode_kwh'))),
+            ButtonSegment(value: false, icon: Icon(utility == Utility.power ? Icons.bolt : Icons.water_drop_outlined), label: Text(context.t('mode_kwh'))),
             ButtonSegment(value: true, icon: const Icon(Icons.speed), label: Text(context.t('mode_meter'))),
           ],
           selected: {meterMode},
@@ -144,12 +195,12 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
             style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800),
             decoration: InputDecoration(
-              labelText: context.t('kwh_label'),
+              labelText: context.t('kwh_label', {'u': unit}),
               hintText: context.t('kwh_hint'),
-              prefixIcon: const Icon(Icons.bolt, color: AppColors.gold),
-              suffixText: context.t('kwh_unit'),
+              prefixIcon: Icon(utility == Utility.power ? Icons.bolt : Icons.water_drop, color: utility == Utility.power ? AppColors.gold : AppColors.calm),
+              suffixText: unit,
             ),
-            onChanged: app.setKwh,
+            onChanged: (v) => app.setAmount(utility, v),
           )
         else
           Row(children: [
@@ -175,14 +226,14 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
           ]),
         if (meterMode && value != null) ...[
           const SizedBox(height: 6),
-          Text('= ${fmt(value)} ${context.t('kwh_unit')}', style: const TextStyle(fontWeight: FontWeight.w700)),
+          Text('= ${fmt(value)} $unit', style: const TextStyle(fontWeight: FontWeight.w700)),
         ],
         if (needsDays || tariff.hasFixed) const SizedBox(height: 12),
         if (needsDays || tariff.hasFixed)
           Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             if (needsDays)
               SizedBox(
-                width: 120,
+                width: 110,
                 child: TextField(
                   key: const Key('days-field'),
                   controller: days,
@@ -199,42 +250,46 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
               Expanded(
                 child: DropdownButtonFormField<String>(
                   key: Key('fixed-${tariff.id}'),
-                  initialValue: tariff.fixed.any((f) => f.id == app.fixedByRegion[region.id])
-                      ? app.fixedByRegion[region.id]
-                      : tariff.fixed.first.id,
+                  initialValue: fixedSel,
                   isExpanded: true,
                   decoration: InputDecoration(labelText: tariff.fixedLabel(lang)),
                   items: [
                     for (final f in tariff.fixed)
                       DropdownMenuItem(
                         value: f.id,
-                        child: Text('${f.name(lang)} · ${fmt(f.amount)} $cur', overflow: TextOverflow.ellipsis),
+                        child: Text('${f.name(lang)} · ${fmt(f.amount * profile.fixedMult)} $cur', overflow: TextOverflow.ellipsis),
                       ),
+                    if (tariff.fixedCustom) DropdownMenuItem(value: Tariff.customFixedId, child: Text(context.t('other_fixed'))),
                   ],
-                  onChanged: (v) => v == null ? null : app.setFixed(region.id, v),
+                  onChanged: (v) => v == null ? null : app.setFixed(k, v),
                 ),
               )
-            else if (tariff.fixedCustom)
-              Expanded(
-                child: TextField(
-                  controller: customFixed,
-                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                  decoration: InputDecoration(labelText: tariff.fixedLabel(lang), hintText: context.t('fixed_custom_hint'), suffixText: cur),
-                  onChanged: (s) => app.setCustomFixed(parseNum(s)),
-                ),
-              ),
+            else if (showCustomFixed)
+              Expanded(child: _customFixedField(app, tariff.fixedLabel(lang), cur)),
           ]),
+        if (showCustomFixed && tariff.fixed.isNotEmpty) ...[
+          const SizedBox(height: 10),
+          _customFixedField(app, context.t('fixed_amount'), cur),
+        ],
         if (needsDays) ...[
           const SizedBox(height: 4),
           Text(context.t('days_note'), style: TextStyle(fontSize: 11.5, color: Theme.of(context).colorScheme.onSurface.withValues(alpha: .6))),
         ],
         const SizedBox(height: 8),
-        _ExtraFees(tariff: tariff, other: other, currency: cur),
+        _ExtraFees(tariff: tariff, profile: profile, other: other, currency: cur, unit: unit),
+        if (region.optionalVat > 0 && profile.vat == null)
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            title: Text(context.t('add_vat', {'p': fmt(region.optionalVat)})),
+            subtitle: Text(context.t('add_vat_sub')),
+            value: app.vatOn.contains(region.id),
+            onChanged: (v) => app.setVatOn(region.id, v),
+          ),
         const SizedBox(height: 12),
         if (bill == null)
-          NoteBox(context.t('enter_kwh'), icon: Icons.bolt)
+          NoteBox(context.t('enter_kwh', {'u': unit}), icon: utility == Utility.power ? Icons.bolt : Icons.water_drop_outlined)
         else ...[
-          BillCard(bill: bill, region: region, lang: lang, profile: profile),
+          BillCard(bill: bill, region: region, lang: lang, profile: profile, unit: unit),
           if (next != null) ...[
             const SizedBox(height: 10),
             _CompareNext(region: region, now: tariff, next: next, bill: bill),
@@ -254,6 +309,7 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
                     kwh: bill.kwh,
                     total: bill.total,
                     days: bill.days,
+                    utility: utility,
                   ));
                   ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.tr('saved'))));
                   StorePrompts.maybeAskReview();
@@ -266,13 +322,17 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
               label: Text(context.t('share')),
               onPressed: () => SharePlus.instance.share(ShareParams(
                 text: context.tr('share_text', {
+                  'what': context.tr(utility == Utility.power ? 'what_power' : 'what_water'),
                   'region': region.name(lang),
                   'kwh': fmt(bill.kwh),
-                  'total': money(bill.total, cur),
+                  'u': unit,
+                  'total': money(bill.total, cur, dec),
                 }),
               )),
             ),
           ]),
+          const SizedBox(height: 10),
+          _Budget(key: ValueKey('budget-$k'), region: region, tariff: tariff, unit: unit),
         ],
         const SizedBox(height: 16),
         if (tariff.note(lang).isNotEmpty) ...[
@@ -291,6 +351,70 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
           ),
         NoteBox(context.t('disclaimer'), icon: Icons.gavel_outlined, color: AppColors.warn),
       ],
+    );
+  }
+
+  Widget _customFixedField(AppState app, String label, String cur) => TextField(
+        controller: customFixed,
+        keyboardType: const TextInputType.numberWithOptions(decimal: true),
+        decoration: InputDecoration(labelText: label, hintText: context.t('fixed_custom_hint'), suffixText: cur),
+        onChanged: (s) => app.setCustomFixed(parseNum(s)),
+      );
+}
+
+/// How many units a monthly budget buys under the current settings.
+class _Budget extends StatefulWidget {
+  final Region region;
+  final Tariff tariff;
+  final String unit;
+  const _Budget({super.key, required this.region, required this.tariff, required this.unit});
+
+  @override
+  State<_Budget> createState() => _BudgetState();
+}
+
+class _BudgetState extends State<_Budget> {
+  final c = TextEditingController();
+
+  @override
+  void dispose() {
+    c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final app = context.watch<AppState>();
+    final budget = parseNum(c.text);
+    String? result;
+    if (budget != null && budget > 0) {
+      final base = inputFor(app, widget.region, widget.tariff, 0);
+      final units = BillCalculator.kwhForBudget(widget.region, widget.tariff, base, budget);
+      result = units <= 0 ? context.t('budget_none') : context.t('budget_result', {'n': fmtInt(units), 'u': widget.unit});
+    }
+    return Card(
+      child: Theme(
+        data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
+        child: ExpansionTile(
+          key: const Key('budget'),
+          leading: const Icon(Icons.savings_outlined),
+          title: Text(context.t('budget_title'), style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14.5)),
+          childrenPadding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
+          children: [
+            TextField(
+              key: const Key('budget-field'),
+              controller: c,
+              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              decoration: InputDecoration(labelText: context.t('budget_hint'), suffixText: widget.region.currency(app.lang)),
+              onChanged: (_) => setState(() {}),
+            ),
+            if (result != null) ...[
+              const SizedBox(height: 10),
+              Text(result, key: const Key('budget-result'), style: const TextStyle(fontWeight: FontWeight.w800)),
+            ],
+          ],
+        ),
+      ),
     );
   }
 }
@@ -353,9 +477,10 @@ class _Hero extends StatelessWidget {
 
 class _ExtraFees extends StatelessWidget {
   final Tariff tariff;
+  final Profile profile;
   final TextEditingController other;
-  final String currency;
-  const _ExtraFees({required this.tariff, required this.other, required this.currency});
+  final String currency, unit;
+  const _ExtraFees({required this.tariff, required this.profile, required this.other, required this.currency, required this.unit});
 
   @override
   Widget build(BuildContext context) {
@@ -367,10 +492,11 @@ class _ExtraFees extends StatelessWidget {
         childrenPadding: const EdgeInsets.only(bottom: 8),
         title: Text(context.t('more_fees'), style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14.5)),
         children: [
-          for (final s in tariff.surcharges)
+          for (final s in [...tariff.surcharges, ...profile.surcharges])
             Padding(
               padding: const EdgeInsets.only(bottom: 10),
-              child: _SurchargeField(key: ValueKey('${tariff.id}/${s.id}'), tariff: tariff, s: s, currency: currency, value: app.surcharge(tariff.id, s.id) ?? s.rate),
+              child: _SurchargeField(
+                  key: ValueKey('${tariff.id}/${s.id}'), tariff: tariff, s: s, currency: currency, unit: unit, value: app.surcharge(tariff.id, s.id) ?? s.rate),
             ),
           TextField(
             controller: other,
@@ -387,9 +513,9 @@ class _ExtraFees extends StatelessWidget {
 class _SurchargeField extends StatefulWidget {
   final Tariff tariff;
   final Surcharge s;
-  final String currency;
+  final String currency, unit;
   final double value;
-  const _SurchargeField({super.key, required this.tariff, required this.s, required this.currency, required this.value});
+  const _SurchargeField({super.key, required this.tariff, required this.s, required this.currency, required this.unit, required this.value});
 
   @override
   State<_SurchargeField> createState() => _SurchargeFieldState();
@@ -415,7 +541,7 @@ class _SurchargeFieldState extends State<_SurchargeField> {
       decoration: InputDecoration(
         labelText: widget.s.name(lang),
         helperText: widget.s.editable ? context.t('fuel_editable') : null,
-        suffixText: '${widget.currency}${context.t('per_kwh')}',
+        suffixText: '${widget.currency}/${widget.unit}',
         suffixIcon: IconButton(
           tooltip: context.t('reset'),
           icon: const Icon(Icons.restart_alt, size: 20),
@@ -463,9 +589,9 @@ class _CompareNext extends StatelessWidget {
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(context.t('compare_new', {'d': dateText(next.from, lang)}), style: const TextStyle(fontSize: 12.5)),
-              Text(money(nb.total, cur), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+              Text(money(nb.total, cur, region.decimals), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
               Text(
-                context.t('compare_diff', {'v': '${up ? '+' : ''}${money(diff, cur)}', 'p': '${up ? '+' : ''}${pct.toStringAsFixed(1)}'}),
+                context.t('compare_diff', {'v': '${up ? '+' : ''}${money(diff, cur, region.decimals)}', 'p': '${up ? '+' : ''}${pct.toStringAsFixed(1)}'}),
                 style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: up ? AppColors.warn : AppColors.slab(0)),
               ),
             ]),

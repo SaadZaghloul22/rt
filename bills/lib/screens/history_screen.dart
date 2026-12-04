@@ -7,7 +7,9 @@ import 'package:provider/provider.dart';
 import '../core/theme.dart';
 import '../data/tariff_store.dart';
 import '../l10n/strings.dart';
+import '../data/tariffs.dart';
 import '../state/app_state.dart';
+import '../state/bill_input.dart';
 import '../widgets/common.dart';
 
 class HistoryScreen extends StatelessWidget {
@@ -23,7 +25,8 @@ class HistoryScreen extends StatelessWidget {
         EmptyState(icon: Icons.receipt_long_outlined, text: context.t('no_history')),
       ]);
     }
-    final recent = app.history.take(8).toList().reversed.toList();
+    final u = app.history.first.utility;
+    final recent = app.history.where((h) => h.utility == u).take(8).toList().reversed.toList();
     final maxKwh = recent.map((h) => h.kwh).fold(0.0, math.max);
     final df = DateFormat.MMMd(lang);
     return ListView(
@@ -72,12 +75,23 @@ class HistoryScreen extends StatelessWidget {
             onDismissed: (_) => app.removeBill(h),
             child: Card(
               child: ListTile(
-                leading: Text(book?.region(h.regionId).flag ?? '', style: const TextStyle(fontSize: 24)),
+                leading: Stack(clipBehavior: Clip.none, children: [
+                  Text(book?.region(h.regionId).flag ?? '', style: const TextStyle(fontSize: 24)),
+                  PositionedDirectional(
+                    end: -6,
+                    bottom: -4,
+                    child: Icon(h.utility == Utility.power ? Icons.bolt : Icons.water_drop, size: 15, color: h.utility == Utility.power ? AppColors.gold : AppColors.calm),
+                  ),
+                ]),
                 title: Text(
-                  money(h.total, book?.region(h.regionId).currency(lang) ?? ''),
+                  money(h.total, book?.region(h.regionId).currency(lang) ?? '', book?.region(h.regionId).decimals ?? 2),
                   style: const TextStyle(fontWeight: FontWeight.w800),
                 ),
-                subtitle: Text('${fmt(h.kwh)} ${context.t('kwh_unit')} · ${DateFormat.yMMMd(lang).format(h.at)}'),
+                subtitle: Text([
+                  context.t(h.utility == Utility.power ? 'power' : 'water'),
+                  '${fmt(h.kwh)} ${unitLabel(book?.region(h.regionId).byId(h.tariffId)?.unit ?? (h.utility == Utility.power ? Unit.kwh : Unit.m3), lang)}',
+                  DateFormat.yMMMd(lang).format(h.at),
+                ].join(' · ')),
                 trailing: IconButton(
                   tooltip: context.t('delete'),
                   icon: const Icon(Icons.delete_outline),

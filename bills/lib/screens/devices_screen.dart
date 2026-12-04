@@ -26,8 +26,8 @@ class DevicesScreen extends StatelessWidget {
     Bill? bill;
     if (book != null) {
       region = book.region(app.regionId);
-      tariff = selectedTariff(app, region);
-      bill = BillCalculator.compute(region, tariff, inputFor(app, region, tariff, total));
+      tariff = selectedTariff(app, region, null, Utility.power);
+      if (tariff != null) bill = BillCalculator.compute(region, tariff, inputFor(app, region, tariff, total));
     }
     final cur = region?.currency(lang) ?? '';
     // Each appliance's share of the energy part of the bill, by its share of kWh.
@@ -51,7 +51,7 @@ class DevicesScreen extends StatelessWidget {
                 Text('${fmtInt(total)} ${context.t('kwh_unit')}',
                     style: const TextStyle(color: Colors.white, fontSize: 26, fontWeight: FontWeight.w800)),
                 if (bill != null)
-                  Text('≈ ${money(bill.total, cur)}', style: const TextStyle(color: AppColors.gold, fontSize: 16, fontWeight: FontWeight.w800)),
+                  Text('≈ ${money(bill.total, cur, region!.decimals)}', style: const TextStyle(color: AppColors.gold, fontSize: 16, fontWeight: FontWeight.w800)),
                 const SizedBox(height: 10),
                 FilledButton.icon(
                   key: const Key('use-in-calc'),
@@ -60,6 +60,7 @@ class DevicesScreen extends StatelessWidget {
                   label: Text(context.t('use_in_calc')),
                   onPressed: () {
                     app.setKwh(fmtInt(total).replaceAll(',', ''));
+                    app.setUtility(Utility.power);
                     onUseInCalc();
                   },
                 ),
@@ -72,7 +73,7 @@ class DevicesScreen extends StatelessWidget {
               a: a,
               index: i,
               kwh: a.kwh(days),
-              cost: bill == null ? null : money(costOf(a), cur),
+              cost: bill == null ? null : money(costOf(a), cur, region!.decimals),
               share: total > 0 ? a.kwh(days) / total : 0,
             ),
             const SizedBox(height: 8),
