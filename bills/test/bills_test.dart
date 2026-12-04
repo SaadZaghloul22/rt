@@ -228,7 +228,8 @@ void main() {
     await tester.pump();
     await tester.scrollUntilVisible(find.byKey(const Key('bill-card')), 300, scrollable: list);
     expect(find.byKey(const Key('bill-card')), findsOneWidget);
-    expect(find.byKey(const Key('compare-card'), skipOffstage: false), findsOneWidget);
+    await tester.scrollUntilVisible(find.byKey(const Key('compare-card')), 200, scrollable: list);
+    expect(find.byKey(const Key('compare-card')), findsOneWidget);
     expect(app.kwhText, '٧٠٠٠');
 
     // Save, then the history tab lists it.

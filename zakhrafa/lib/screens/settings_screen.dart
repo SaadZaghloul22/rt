@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../l10n/strings.dart';
@@ -63,6 +64,13 @@ class SettingsScreen extends StatelessWidget {
             leading: const Icon(Icons.star_rate_rounded),
             title: Text(context.t('rate')),
             onTap: () => openLink(storeUrl),
+          ),
+          ListTile(
+            key: const Key('share-app'),
+            contentPadding: EdgeInsets.zero,
+            leading: const Icon(Icons.ios_share),
+            title: Text(context.t('share_app')),
+            onTap: () => SharePlus.instance.share(ShareParams(text: context.tr('share_app_text', {'url': storeUrl}))),
           ),
           const SizedBox(height: 8),
           Center(child: Text(context.t('version', {'v': appVersion}), style: const TextStyle(fontSize: 12))),

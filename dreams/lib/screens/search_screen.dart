@@ -163,8 +163,25 @@ class _SearchScreenState extends State<SearchScreen> {
                   for (final p in popularSymbols) ActionChip(label: Text(p), onPressed: () => _pick(p)),
                 ]),
               ),
-              const SizedBox(height: 20),
+              if (store.dict != null) ...[
+                const SizedBox(height: 16),
+                _SymbolOfDay(dict: store.dict!, onOpen: _open),
+              ],
+              const SizedBox(height: 16),
               _InterpretBanner(onTap: widget.onInterpret),
+              const SizedBox(height: 12),
+              Card(
+                child: Theme(
+                  data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
+                  child: ExpansionTile(
+                    key: const Key('adab-tile'),
+                    leading: const Icon(Icons.menu_book_outlined),
+                    title: Text(context.t('adab_guide'), style: const TextStyle(fontWeight: FontWeight.w800)),
+                    childrenPadding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
+                    children: const [AdabCard(good: true), SizedBox(height: 8), AdabCard()],
+                  ),
+                ),
+              ),
             ]),
           )
         else ...[
@@ -215,4 +232,51 @@ class _InterpretBanner extends StatelessWidget {
           trailing: const Icon(Icons.chevron_right),
         ),
       );
+}
+
+
+/// One entry a day, the same for everyone on that date.
+class _SymbolOfDay extends StatelessWidget {
+  final DreamDictionary dict;
+  final void Function(Entry) onOpen;
+  const _SymbolOfDay({required this.dict, required this.onOpen});
+
+  static Entry? pick(DreamDictionary dict, DateTime day) {
+    final pool = [for (final e in dict.entries) if (e.text.length > 120 && e.term.length < 18) e];
+    if (pool.isEmpty) return null;
+    final n = DateTime.utc(day.year, day.month, day.day).millisecondsSinceEpoch ~/ 86400000;
+    return pool[(n * 7919) % pool.length];
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final e = pick(dict, DateTime.now());
+    if (e == null) return const SizedBox.shrink();
+    final excerpt = e.text.length > 170 ? '${e.text.substring(0, 170).trim()}…' : e.text;
+    return Card(
+      key: const Key('symbol-of-day'),
+      color: AppColors.gold.withValues(alpha: .12),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(18),
+        onTap: () => onOpen(e),
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Row(children: [
+              const Icon(Icons.wb_twilight_rounded, color: AppColors.gold),
+              const SizedBox(width: 8),
+              Text(context.t('symbol_of_day'), style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
+            ]),
+            const SizedBox(height: 6),
+            Text(e.term, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 19)),
+            const SizedBox(height: 4),
+            Text(excerpt, textDirection: TextDirection.rtl, style: const TextStyle(height: 1.7, fontSize: 14)),
+            const SizedBox(height: 6),
+            Text(context.t(e.source == Source.nabulsi ? 'nabulsi' : 'ibn_sirin'),
+                style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurface.withValues(alpha: .6))),
+          ]),
+        ),
+      ),
+    );
+  }
 }

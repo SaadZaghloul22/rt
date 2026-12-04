@@ -149,7 +149,8 @@ void main() {
       await shot(tester, '${p}08_water');
       app.setUtility(Utility.power);
 
-      await scrollTo(tester, const Key('region-btn'), alignment: .0);
+      tester.state<ScrollableState>(find.descendant(of: find.byKey(const Key('calc-list')), matching: find.byType(Scrollable)).first).position.jumpTo(0);
+      await settle(tester);
       await tester.tap(find.byKey(const Key('region-btn')));
       await settle(tester);
       await shot(tester, '${p}09_gulf');

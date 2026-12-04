@@ -95,12 +95,19 @@ void main() {
       final shell = tester.state<HomeShellState>(find.byType(HomeShell));
       shell.go(1);
       await settle(tester);
+      await tester.enterText(find.byKey(const Key('game-input')), lang == 'ar' ? 'سلطان' : 'Sniper');
+      await tester.enterText(find.byKey(const Key('tag-input')), 'KSA');
+      FocusManager.instance.primaryFocus?.unfocus();
+      await settle(tester);
+      await shot(tester, '${p}06_games');
+      shell.go(2);
+      await settle(tester);
       await shot(tester, '${p}03_symbols');
       if (lang == 'ar') {
         app.toggleFavorite('꧁ سـلـطـان ꧂');
         app.toggleFavorite('★彡 لـمـى 彡★');
         app.toggleFavorite('𝑺𝒂𝒓𝒂');
-        shell.go(2);
+        shell.go(3);
         await settle(tester);
         await shot(tester, '04_saved');
         app.setTheme(2);

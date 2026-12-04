@@ -1,4 +1,7 @@
+import 'dart:ui' as ui;
+
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:provider/provider.dart';
 import 'package:share_plus/share_plus.dart';
 
@@ -70,7 +73,7 @@ class ResultScreen extends StatelessWidget {
           IconButton(
             tooltip: context.t('share_btn'),
             icon: const Icon(Icons.share_outlined),
-            onPressed: () => SharePlus.instance.share(ShareParams(text: solutionText(lang, s, estate))),
+            onPressed: () => showShareSheet(context, s, estate),
           ),
         ],
       ),
@@ -183,7 +186,7 @@ class ResultScreen extends StatelessWidget {
             OutlinedButton.icon(
               icon: const Icon(Icons.share_outlined),
               label: Text(context.t('share_btn')),
-              onPressed: () => SharePlus.instance.share(ShareParams(text: solutionText(lang, s, estate))),
+              onPressed: () => showShareSheet(context, s, estate),
             ),
           ]),
         ],
@@ -192,4 +195,119 @@ class ResultScreen extends StatelessWidget {
   }
 
   static Color _color(int i) => AppColors.part(i);
+}
+
+
+/// Share as a picture (preview first) or as plain text.
+Future<void> showShareSheet(BuildContext context, Solution s, Estate estate) async {
+  final lang = context.read<AppState>().lang;
+  final key = GlobalKey();
+  await showModalBottomSheet<void>(
+    context: context,
+    isScrollControlled: true,
+    showDragHandle: true,
+    builder: (ctx) => SafeArea(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          RepaintBoundary(key: key, child: ShareCard(solution: s, estate: estate, lang: lang)),
+          const SizedBox(height: 14),
+          FilledButton.icon(
+            key: const Key('share-image'),
+            icon: const Icon(Icons.image_outlined),
+            label: Text(tx(lang, 'share_image')),
+            onPressed: () async {
+              try {
+                final ro = key.currentContext!.findRenderObject() as RenderRepaintBoundary;
+                final img = await ro.toImage(pixelRatio: 3);
+                final png = await img.toByteData(format: ui.ImageByteFormat.png);
+                if (png == null) return;
+                await SharePlus.instance.share(ShareParams(
+                  files: [XFile.fromData(png.buffer.asUint8List(), mimeType: 'image/png', name: 'mawarith.png')],
+                  text: tx(lang, 'app'),
+                ));
+              } catch (e) {
+                debugPrint('share image: $e');
+              }
+            },
+          ),
+          const SizedBox(height: 8),
+          OutlinedButton.icon(
+            icon: const Icon(Icons.notes),
+            label: Text(tx(lang, 'share_text')),
+            onPressed: () => SharePlus.instance.share(ShareParams(text: solutionText(lang, s, estate))),
+          ),
+        ]),
+      ),
+    ),
+  );
+}
+
+/// A compact, self-contained picture of the division for WhatsApp and the like.
+class ShareCard extends StatelessWidget {
+  final Solution solution;
+  final Estate estate;
+  final String lang;
+  const ShareCard({super.key, required this.solution, required this.estate, required this.lang});
+
+  @override
+  Widget build(BuildContext context) {
+    final s = solution;
+    final inherit = s.heirs.where((h) => h.inherits).toList();
+    final hasMoney = estate.net > 0;
+    const ink = Color(0xFF1A2420);
+    return Directionality(
+      textDirection: lang == 'ar' ? TextDirection.rtl : TextDirection.ltr,
+      child: Container(
+        decoration: BoxDecoration(color: const Color(0xFFFBFAF6), borderRadius: BorderRadius.circular(20), border: Border.all(color: AppColors.gold, width: 1.5)),
+        clipBehavior: Clip.antiAlias,
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Container(
+            color: AppColors.indigo,
+            padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+            child: Row(children: [
+              const Icon(Icons.balance, color: AppColors.gold),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(tx(lang, 'result'), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 17)),
+                  Text(tx(lang, s.school == School.saudi ? 'law_saudi_full' : 'law_egypt_full'),
+                      style: TextStyle(color: Colors.white.withValues(alpha: .8), fontSize: 11.5)),
+                ]),
+              ),
+              if (hasMoney) Text(money(estate.net), style: const TextStyle(color: AppColors.gold, fontWeight: FontWeight.w800, fontSize: 16)),
+            ]),
+          ),
+          for (final (i, h) in inherit.indexed)
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
+              decoration: BoxDecoration(
+                color: i.isOdd ? const Color(0xFFF1EEE5) : null,
+                border: BorderDirectional(start: BorderSide(color: AppColors.part(i), width: 5)),
+              ),
+              child: Row(children: [
+                Expanded(
+                  child: Text(
+                    h.count > 1 ? '${heirName(lang, h.heir, h.count)} (${h.count})' : heirName(lang, h.heir),
+                    style: const TextStyle(fontWeight: FontWeight.w700, color: ink, fontSize: 14),
+                  ),
+                ),
+                Text(fracText(h.share), textDirection: TextDirection.ltr, style: const TextStyle(fontWeight: FontWeight.w800, color: AppColors.indigo, fontSize: 15)),
+                SizedBox(width: 62, child: Text('${pct(h.share)}%', textAlign: TextAlign.end, style: const TextStyle(color: ink, fontSize: 12.5))),
+                if (hasMoney)
+                  SizedBox(
+                    width: 92,
+                    child: Text(money(estate.net * h.share.value), textAlign: TextAlign.end, style: const TextStyle(fontWeight: FontWeight.w700, color: ink, fontSize: 13)),
+                  ),
+              ]),
+            ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 10),
+            child: Text('${tx(lang, 'app')} · ${tx(lang, 'for_guidance')}',
+                textAlign: TextAlign.center, style: const TextStyle(fontSize: 11, color: Color(0xFF6B6B6B))),
+          ),
+        ]),
+      ),
+    );
+  }
 }

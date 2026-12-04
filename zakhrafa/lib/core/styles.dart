@@ -241,6 +241,68 @@ class Zk {
     return out.take(max).toList();
   }
 
+  // ------------------------------------------------------------ game names
+
+  /// Hangul filler: shows as blank in most games, used for "invisible" names.
+  static const invisible = '\u3164';
+
+  static const gameTemplates = <String>[
+    '꧁{n}꧂',
+    '亗{n}亗',
+    '乂{n}乂',
+    '×͜×{n}',
+    '『{n}』',
+    '☬{n}☬',
+    'ༀ{n}࿐',
+    '么{n}么',
+    '彡{n}彡',
+    '{n}ツ',
+    '⚡{n}⚡',
+    '♛{n}♛',
+    'ᴳᵒᵈ{n}',
+    'ᴷᴵᴺᴳ{n}',
+    'ᴾᴿᴼ×{n}',
+    'ᵛᶦᵖ{n}',
+    '•{n}•',
+    '✗{n}✗',
+    '★{n}★',
+    '{n}亗',
+    'ꔪ{n}ꔪ',
+    '☠{n}☠',
+    '⚔{n}⚔',
+    '𓆩{n}𓆪',
+  ];
+
+  static const tagTemplates = <String>['『{t}』{n}', '{t}×{n}', '{t}乂{n}', '【{t}】{n}', '{t}亗{n}', 'ᵀᴬᴳ{n}'];
+
+  /// Gamer-style names for [name], with an optional clan [tag]. Latin names also get
+  /// a small-caps and a bold variant.
+  static List<String> gameNames(String name, {String tag = ''}) {
+    final n = name.trim();
+    if (n.isEmpty) return const [];
+    final t = tag.trim();
+    final names = <String>[n];
+    if (RegExp('[A-Za-z]').hasMatch(n)) {
+      names.add(latin(n, latinStyles.firstWhere((s) => s.$1 == 'small_caps').$2));
+      names.add(latin(n, latinStyles.firstWhere((s) => s.$1 == 'bold').$2));
+    } else if (_arabic.hasMatch(n)) {
+      names.add(stretch(n, 'ـ'));
+    }
+    final out = <String>{};
+    if (t.isNotEmpty) {
+      for (final tpl in tagTemplates.where((x) => x.contains('{t}'))) {
+        out.add(tpl.replaceAll('{t}', t).replaceAll('{n}', names.first));
+      }
+    }
+    for (var i = 0; i < gameTemplates.length; i++) {
+      out.add(gameTemplates[i].replaceAll('{n}', names[i % names.length]));
+    }
+    for (final v in names.skip(1)) {
+      out.add(gameTemplates[(v.length * 3) % gameTemplates.length].replaceAll('{n}', v));
+    }
+    return out.toList();
+  }
+
   /// Visible length as games count it (user-perceived characters, roughly).
   static int visibleLength(String s) => chars(s).where((c) => !RegExp(r'[̀-ًͯ-ٰٟۖ-ۭ]').hasMatch(c)).length;
 }

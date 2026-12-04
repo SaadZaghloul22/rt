@@ -94,6 +94,11 @@ const Map<String, Map<String, String>> texts = {
     'update_ready': 'تم تنزيل تحديث جديد',
     'restart': 'إعادة التشغيل',
     'percent': '{p}%',
+    'share_image': 'مشاركة كصورة',
+    'share_text': 'مشاركة كنص',
+    'for_guidance': 'للاسترشاد',
+    'share_app': 'شارك التطبيق',
+    'share_app_text': 'حاسبة مواريث وفق النظام السعودي والقانون المصري، تبيّن نصيب كل وارث وسببه:\n{url}',
   },
   'en': {
     'app': 'Inheritance Calculator',
@@ -183,6 +188,11 @@ const Map<String, Map<String, String>> texts = {
     'update_ready': 'An update has been downloaded',
     'restart': 'Restart',
     'percent': '{p}%',
+    'share_image': 'Share as image',
+    'share_text': 'Share as text',
+    'for_guidance': 'for guidance',
+    'share_app': 'Share the app',
+    'share_app_text': 'An inheritance calculator under Saudi and Egyptian law that explains every heir\'s share:\n{url}',
   },
 };
 

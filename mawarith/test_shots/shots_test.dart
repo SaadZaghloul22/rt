@@ -9,6 +9,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:mawarith/engine/heirs.dart';
+import 'package:mawarith/engine/solver.dart';
 import 'package:mawarith/main.dart';
 import 'package:mawarith/screens/result_screen.dart';
 import 'package:mawarith/state/app_state.dart';
@@ -93,6 +94,12 @@ void main() {
       open(School.saudi, Gender.male, family, const Estate(total: 900000, funeral: 5000, debts: 20000));
       await settle(tester);
       await shot(tester, '${p}03_result');
+      showShareSheet(tester.element(find.byKey(const Key('result-list'))), Solver.solve(family, School.saudi),
+          const Estate(total: 900000, funeral: 5000, debts: 20000));
+      await settle(tester);
+      await shot(tester, '${p}08_share');
+      nav.pop();
+      await settle(tester);
       nav.pop();
       await settle(tester);
 

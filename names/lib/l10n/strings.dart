@@ -6,6 +6,8 @@ import '../state/app_state.dart';
 const Map<String, Map<String, String>> texts = {
   'ar': {
     'app': 'معاني الأسماء',
+    'share_app': 'شارك التطبيق',
+    'share_app_text': 'اعرف معنى أي اسم وأصله وهل ورد في القرآن:\n{url}',
     'tab_search': 'البحث',
     'tab_browse': 'الأسماء',
     'tab_suggest': 'اقترح لي',
@@ -95,6 +97,8 @@ const Map<String, Map<String, String>> texts = {
   },
   'en': {
     'app': 'Name Meanings',
+    'share_app': 'Share the app',
+    'share_app_text': 'Find the meaning and origin of Arabic and Muslim names:\n{url}',
     'tab_search': 'Search',
     'tab_browse': 'Names',
     'tab_suggest': 'Suggest',

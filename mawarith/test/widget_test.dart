@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:mawarith/engine/heirs.dart';
+import 'package:mawarith/engine/solver.dart';
+import 'package:mawarith/screens/result_screen.dart';
 import 'package:mawarith/main.dart';
 import 'package:mawarith/state/app_state.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -43,6 +45,14 @@ void main() {
     await tester.tap(find.byKey(const Key('save-case')));
     await tester.pump();
     expect(app.saved.length, 1);
+
+    // Share sheet shows the picture card.
+    showShareSheet(tester.element(find.byKey(const Key('result-list'))), Solver.solve(app.heirs, School.saudi), const Estate(total: 1000));
+    await tester.pumpAndSettle();
+    expect(find.byType(ShareCard), findsOneWidget);
+    expect(find.byKey(const Key('share-image')), findsOneWidget);
+    Navigator.of(tester.element(find.byType(ShareCard))).pop();
+    await tester.pumpAndSettle();
 
     // Women can have a husband, not wives.
     app.setGender(Gender.female);

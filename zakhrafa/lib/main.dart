@@ -10,6 +10,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'core/theme.dart';
 import 'l10n/strings.dart';
 import 'screens/decorate_screen.dart';
+import 'screens/games_screen.dart';
 import 'screens/saved_screen.dart';
 import 'screens/settings_screen.dart';
 import 'screens/symbols_screen.dart';
@@ -102,7 +103,7 @@ class HomeShellState extends State<HomeShell> {
 
   @override
   Widget build(BuildContext context) {
-    final titles = ['', context.t('symbols_title'), context.t('saved_title')];
+    final titles = ['', context.t('games_title'), context.t('symbols_title'), context.t('saved_title')];
     return Scaffold(
       appBar: tab == 0
           ? null
@@ -121,6 +122,7 @@ class HomeShellState extends State<HomeShell> {
         bottom: false,
         child: IndexedStack(index: tab, children: [
           DecorateScreen(key: decorateKey),
+          const GamesScreen(),
           SymbolsScreen(onAdd: (s) {
             final st = decorateKey.currentState;
             if (st == null) return;
@@ -135,6 +137,7 @@ class HomeShellState extends State<HomeShell> {
         onDestinationSelected: go,
         destinations: [
           NavigationDestination(icon: const Icon(Icons.auto_awesome_outlined), selectedIcon: const Icon(Icons.auto_awesome), label: context.t('tab_decorate')),
+          NavigationDestination(icon: const Icon(Icons.sports_esports_outlined), selectedIcon: const Icon(Icons.sports_esports), label: context.t('tab_games')),
           NavigationDestination(icon: const Icon(Icons.emoji_symbols_rounded), label: context.t('tab_symbols')),
           NavigationDestination(icon: const Icon(Icons.star_border_rounded), selectedIcon: const Icon(Icons.star_rounded), label: context.t('tab_saved')),
         ],

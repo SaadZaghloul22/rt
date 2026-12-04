@@ -6,6 +6,8 @@ import '../state/app_state.dart';
 const Map<String, Map<String, String>> texts = {
   'ar': {
     'app': 'تفسير الأحلام',
+    'share_app': 'شارك التطبيق',
+    'share_app_text': 'ابحث عن تفسير أحلامك في كتب ابن سيرين والنابلسي واحصل على قراءة مرتبة لحلمك:\n{url}',
     'tab_search': 'البحث',
     'tab_interpret': 'فسّر حلمي',
     'tab_browse': 'الفهرس',
@@ -66,6 +68,8 @@ const Map<String, Map<String, String>> texts = {
     'privacy_ai': 'يُرسل نص الحلم فقط إلى خدمة الذكاء الاصطناعي لكتابة القراءة، ولا نحفظه إلا على جهازك.',
     // adab
     'adab_title': 'إذا رأيت ما تكره',
+    'adab_guide': 'آداب الرؤيا في السنة',
+    'symbol_of_day': 'رمز اليوم',
     'adab_good_title': 'إذا رأيت ما تحب',
     'adab_1': 'تفل عن يسارك ثلاثاً، واستعذ بالله من الشيطان ومن شرها ثلاثاً.',
     'adab_2': 'تحوّل عن جنبك الذي كنت عليه، وإن شئت فقم فصلِّ.',
@@ -115,6 +119,8 @@ const Map<String, Map<String, String>> texts = {
   },
   'en': {
     'app': 'Dream Meanings',
+    'share_app': 'Share the app',
+    'share_app_text': 'Look up your dreams in the classic books of Ibn Sirin and al-Nabulsi:\n{url}',
     'tab_search': 'Search',
     'tab_interpret': 'My dream',
     'tab_browse': 'Index',
@@ -171,6 +177,8 @@ const Map<String, Map<String, String>> texts = {
         'Interpretation is a scholarly opinion based on classical books, not certainty; only Allah knows the unseen. Don\'t base major decisions on it.',
     'privacy_ai': 'Only the dream text is sent to the AI service to write the reading; it is stored on your device only.',
     'adab_title': 'If you saw something you dislike',
+    'adab_guide': 'Dream etiquette in the Sunnah',
+    'symbol_of_day': 'Symbol of the day',
     'adab_good_title': 'If you saw something you like',
     'adab_1': 'Spit lightly to your left three times and seek refuge in Allah from Satan and from its evil.',
     'adab_2': 'Turn over from the side you were sleeping on, or get up and pray.',

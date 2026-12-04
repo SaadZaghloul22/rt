@@ -128,6 +128,33 @@ void main() {
       expect(find.text('لمى♡'), findsOneWidget);
     });
 
+    testWidgets('gamer names, clan tag and invisible name', (tester) async {
+      final copied = <String>[];
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+        if (call.method == 'Clipboard.setData') copied.add((call.arguments as Map)['text'] as String);
+        return null;
+      });
+      await pump(tester);
+      await tester.tap(find.text('ألعاب').last);
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byKey(const Key('game-input')), 'Ali');
+      await tester.enterText(find.byKey(const Key('tag-input')), 'KSA');
+      await tester.pump();
+      expect(find.text('꧁Ali꧂'), findsOneWidget);
+      expect(find.text('『KSA』Ali'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('invisible-copy')));
+      await tester.pump();
+      expect(copied.last, '\u3164');
+    });
+
+    test('game names cover Arabic and Latin', () {
+      expect(Zk.gameNames(''), isEmpty);
+      final ar = Zk.gameNames('سلطان');
+      expect(ar.length, greaterThanOrEqualTo(Zk.gameTemplates.length));
+      expect(ar.toSet().length, ar.length);
+      expect(Zk.gameNames('Ali', tag: 'X').first, '『X』Ali');
+    });
+
     testWidgets('english interface', (tester) async {
       await pump(tester, lang: 'en');
       expect(find.text('Fancy Text & Name Styles'), findsOneWidget);
