@@ -60,7 +60,7 @@ def main():
         todo = [n for n in LIST[g] if n not in done]
         for i in range(0, len(todo), batch):
             part = todo[i:i + batch]
-            for attempt in range(4):
+            for attempt in range(6):
                 try:
                     res = call(part, g)
                     got = 0
@@ -73,8 +73,9 @@ def main():
                     break
                 except Exception as e:
                     print(f'{g} {i} attempt {attempt}: {e}', flush=True)
-                    time.sleep(8 + attempt * 10)
-            time.sleep(2)
+                    # 402/429 are rate limits for key-less use: back off longer.
+                    time.sleep(30 + attempt * 30 if ('402' in str(e) or '429' in str(e)) else 8 + attempt * 10)
+            time.sleep(12)
             json.dump(list(done.values()), open(OUT, 'w', encoding='utf-8'), ensure_ascii=False, indent=0)
     print('total', len(done), 'confident', sum(1 for x in done.values() if x.get('confident')))
 
