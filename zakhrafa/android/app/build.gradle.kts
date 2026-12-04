@@ -16,7 +16,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.zakhrafa.names"
+        applicationId = "com.zakhrafa.asmaa"
         minSdk = flutter.minSdkVersion
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode

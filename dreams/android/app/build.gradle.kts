@@ -16,7 +16,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.tafsir.ahlam"
+        applicationId = "com.ahlam.tafsir.dreams"
         minSdk = flutter.minSdkVersion
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode

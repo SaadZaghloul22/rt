@@ -9,7 +9,7 @@ import '../widgets/common.dart';
 
 const appVersion = '1.0.0';
 const privacyUrl = 'https://github.com/SaadZaghloul22/azkar/blob/main/docs/PRIVACY-DREAMS.md';
-const storeUrl = 'https://play.google.com/store/apps/details?id=com.tafsir.ahlam';
+const storeUrl = 'https://play.google.com/store/apps/details?id=com.ahlam.tafsir.dreams';
 const openItiUrl = 'https://github.com/OpenITI';
 const developerEmail = 'zmezo460@gmail.com';
 

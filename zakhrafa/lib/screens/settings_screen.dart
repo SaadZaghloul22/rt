@@ -9,7 +9,7 @@ import '../widgets/common.dart';
 
 const appVersion = '1.0.0';
 const privacyUrl = 'https://github.com/SaadZaghloul22/azkar/blob/main/docs/PRIVACY-ZAKHRAFA.md';
-const storeUrl = 'https://play.google.com/store/apps/details?id=com.zakhrafa.names';
+const storeUrl = 'https://play.google.com/store/apps/details?id=com.zakhrafa.asmaa';
 Future<void> openLink(String url) async {
   final uri = Uri.parse(url);
   try {
