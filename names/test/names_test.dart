@@ -187,7 +187,7 @@ void main() {
       await tester.tap(find.text('م'));
       await tester.pumpAndSettle();
       expect(find.text('محمود'), findsOneWidget);
-      await tester.pageBack();
+      await tester.tap(find.byType(BackButton));
       await tester.pumpAndSettle();
       await tester.tap(find.text('اقترح لي').last);
       await tester.pumpAndSettle();

@@ -108,7 +108,7 @@ void main() {
         if (n == null) continue;
         nav.push(MaterialPageRoute(builder: (_) => NameScreen(name: n)));
         await settle(tester);
-        await shot(tester, '$p0${i}_${n.en.isEmpty ? i : n.en.toLowerCase()}');
+        await shot(tester, '${p}0${i}_${n.en.isEmpty ? i : n.en.toLowerCase()}');
         nav.pop();
         await settle(tester);
       }
