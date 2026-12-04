@@ -96,6 +96,15 @@ Future<void> copyStyled(BuildContext context, String text) async {
   if (app.countCopy() >= 5) StorePrompts.maybeAskReview();
 }
 
+/// Paragraph direction from the first letter (Arabic → RTL, Latin → LTR), like most apps paste it.
+TextDirection directionOf(String text) {
+  for (final r in text.runes) {
+    if ((r >= 0x0600 && r <= 0x06FF) || (r >= 0x0750 && r <= 0x077F) || (r >= 0xFB50 && r <= 0xFEFF)) return TextDirection.rtl;
+    if ((r >= 0x41 && r <= 0x5A) || (r >= 0x61 && r <= 0x7A) || (r >= 0x1D400 && r <= 0x1D7FF)) return TextDirection.ltr;
+  }
+  return TextDirection.rtl;
+}
+
 /// One decorated result with copy, save and share.
 class StyleTile extends StatelessWidget {
   final String text;
@@ -115,7 +124,7 @@ class StyleTile extends StatelessWidget {
           child: Row(children: [
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(text, style: const TextStyle(fontSize: 21, height: 1.5)),
+                Text(text, textDirection: directionOf(text), style: const TextStyle(fontSize: 21, height: 1.5)),
                 Text(context.t('chars', {'n': '${Zk.visibleLength(text)}'}),
                     style: TextStyle(fontSize: 11, color: scheme.onSurface.withValues(alpha: .5))),
               ]),

@@ -78,6 +78,15 @@ void main() {
       expect(b.nextRate, .98);
     });
 
+    test('exactly at a slab edge the next unit is already pricier', () {
+      final b = bill('sa', 'sa-w-2027', 30, profile: 'ws', fixed: 'd20');
+      expect(b.toNext, 0);
+      expect(b.nextRate, 6);
+      final e = bill('eg', 'eg-2026-08', 650);
+      expect(e.toNext, 0);
+      expect(e.nextRepricesAll, isTrue);
+    });
+
     test('100 → 101 kWh re-prices', () {
       final b = bill('eg', 'eg-2026-08', 90);
       expect(b.nextRepricesAll, isTrue);

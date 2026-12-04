@@ -140,11 +140,15 @@ void main() {
       await tester.enterText(find.byKey(const Key('game-input')), 'Ali');
       await tester.enterText(find.byKey(const Key('tag-input')), 'KSA');
       await tester.pump();
-      expect(find.text('꧁Ali꧂'), findsOneWidget);
-      expect(find.text('『KSA』Ali'), findsOneWidget);
       await tester.tap(find.byKey(const Key('invisible-copy')));
       await tester.pump();
-      expect(copied.last, '\u3164');
+      final games = find.descendant(of: find.byKey(const Key('games-list')), matching: find.byType(Scrollable)).first;
+      await tester.scrollUntilVisible(find.text('『KSA』Ali'), 200, scrollable: games);
+      expect(find.text('『KSA』Ali'), findsOneWidget);
+      await tester.scrollUntilVisible(find.text('꧁Ali꧂'), 200, scrollable: games);
+      expect(find.text('꧁Ali꧂'), findsOneWidget);
+      await tester.pump();
+      expect(copied.first, '\u3164');
     });
 
     test('game names cover Arabic and Latin', () {

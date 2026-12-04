@@ -431,7 +431,8 @@ class BillCalculator {
     for (final s in group.slabs) {
       final top = s.limit(days);
       if (top.isInfinite) break;
-      if (kwh < top) {
+      // At exactly the top of a slab the next unit is already in the next one: toNext is 0.
+      if (kwh <= top) {
         toNext = top - kwh;
         final idx = group.slabs.indexOf(s);
         if (idx + 1 < group.slabs.length) nextRate = group.slabs[idx + 1].rate;

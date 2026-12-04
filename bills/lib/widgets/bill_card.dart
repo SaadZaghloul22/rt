@@ -107,13 +107,17 @@ class BillCard extends StatelessWidget {
           const SizedBox(height: 10),
           if (bill.toNext != null && bill.nextRepricesAll)
             NoteBox(
-              context.t('next_reprice', {'n': fmt(bill.toNext!), 'u': unit, 'j': m(bill.jump ?? 0)}),
+              bill.toNext! <= 0
+                  ? context.t('next_reprice_now', {'j': m(bill.jump ?? 0)})
+                  : context.t('next_reprice', {'n': fmt(bill.toNext!), 'u': unit, 'j': m(bill.jump ?? 0)}),
               icon: Icons.warning_amber_rounded,
               color: AppColors.warn,
             )
           else if (bill.toNext != null && bill.nextRate != null)
             NoteBox(
-              context.t('next_slab', {'n': fmt(bill.toNext!), 'u': unit, 'r': '${rateText(bill.nextRate!, cur)}/$unit'}),
+              bill.toNext! <= 0
+                  ? context.t('next_slab_now', {'r': '${rateText(bill.nextRate!, cur)}/$unit'})
+                  : context.t('next_slab', {'n': fmt(bill.toNext!), 'u': unit, 'r': '${rateText(bill.nextRate!, cur)}/$unit'}),
               icon: Icons.trending_up,
             )
           else if (bill.kwh > 0 && (profile == null ? bill.lines.length > 1 : {for (final g in profile!.groups) for (final x in g.slabs) x.rate}.length > 1))
