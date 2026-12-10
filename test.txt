@@ -1,0 +1,31 @@
+00:00 +0: loading /home/runner/work/rt/rt/zakat/test/format_test.dart
+00:00 +0: /home/runner/work/rt/rt/zakat/test/format_test.dart: parseNum reads common ways of typing numbers
+00:00 +1: /home/runner/work/rt/rt/zakat/test/format_test.dart: money and plain
+00:00 +2: /home/runner/work/rt/rt/zakat/test/format_test.dart: numbers follow the app language
+00:00 +3: loading /home/runner/work/rt/rt/zakat/test/widget_test.dart
+00:07 +3: /home/runner/work/rt/rt/zakat/test/widget_test.dart: (setUpAll)
+00:07 +3: /home/runner/work/rt/rt/zakat/test/widget_test.dart: enter wealth, get zakat, save it
+00:09 +4: /home/runner/work/rt/rt/zakat/test/widget_test.dart: gold by karat, jewelry view and silver nisab
+00:10 +5: /home/runner/work/rt/rt/zakat/test/widget_test.dart: prices typed by hand replace the live ones
+00:11 +6: /home/runner/work/rt/rt/zakat/test/widget_test.dart: zakat al-Fitr
+00:11 +7: /home/runner/work/rt/rt/zakat/test/widget_test.dart: every language: all screens lay out without overflow
+00:16 +8: /home/runner/work/rt/rt/zakat/test/widget_test.dart: every country has a currency the app can price
+00:16 +9: /home/runner/work/rt/rt/zakat/test/widget_test.dart: (tearDownAll)
+00:16 +9: loading /home/runner/work/rt/rt/zakat/test/zakat_test.dart
+00:17 +9: /home/runner/work/rt/rt/zakat/test/zakat_test.dart: nisab values
+00:17 +10: /home/runner/work/rt/rt/zakat/test/zakat_test.dart: below the gold nisab: nothing is due
+00:17 +11: /home/runner/work/rt/rt/zakat/test/zakat_test.dart: cash above the nisab: 2.5%
+00:17 +12: /home/runner/work/rt/rt/zakat/test/zakat_test.dart: silver basis reaches the nisab earlier
+00:17 +13: /home/runner/work/rt/rt/zakat/test/zakat_test.dart: gold by karat counts pure gold
+00:17 +14: /home/runner/work/rt/rt/zakat/test/zakat_test.dart: worn jewellery follows the chosen view
+00:17 +15: /home/runner/work/rt/rt/zakat/test/zakat_test.dart: debts due now are deducted and can drop below the nisab
+00:17 +16: /home/runner/work/rt/rt/zakat/test/zakat_test.dart: solar year rate
+00:17 +17: /home/runner/work/rt/rt/zakat/test/zakat_test.dart: all kinds are added together
+00:17 +18: /home/runner/work/rt/rt/zakat/test/zakat_test.dart: prices from spot
+00:17 +19: /home/runner/work/rt/rt/zakat/test/zakat_test.dart: json round trip ignores bad values
+00:17 +20: /home/runner/work/rt/rt/zakat/test/zakat_test.dart: zakat al-fitr
+00:17 +21: loading /home/runner/work/rt/rt/zakat/test/reminder_test.dart
+00:18 +21: /home/runner/work/rt/rt/zakat/test/reminder_test.dart: next hijri date lands on that hijri day, today or later, within a year
+00:18 +22: /home/runner/work/rt/rt/zakat/test/reminder_test.dart: day 30 falls back to the last day of a short month
+00:18 +23: /home/runner/work/rt/rt/zakat/test/reminder_test.dart: reminder never repeats on the same day after 10:00
+00:18 +24: All tests passed!
