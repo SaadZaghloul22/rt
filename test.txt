@@ -1,0 +1,13 @@
+00:00 +0: loading /home/runner/work/rt/rt/asma/test/widget_test.dart
+00:00 +0: /home/runner/work/rt/rt/asma/test/widget_test.dart: (setUpAll)
+00:00 +0: /home/runner/work/rt/rt/asma/test/widget_test.dart: browse, search, open a name, favorite and memorize it
+00:01 +1: /home/runner/work/rt/rt/asma/test/widget_test.dart: quiz: answer ten questions, see the score and the best one
+00:02 +2: /home/runner/work/rt/rt/asma/test/widget_test.dart: every language: all screens lay out without overflow
+00:04 +3: /home/runner/work/rt/rt/asma/test/widget_test.dart: (tearDownAll)
+00:04 +3: loading /home/runner/work/rt/rt/asma/test/names_test.dart
+00:05 +3: /home/runner/work/rt/rt/asma/test/names_test.dart: 99 names in order, each complete in every language
+00:05 +4: /home/runner/work/rt/rt/asma/test/names_test.dart: search by Arabic with or without marks and al-, by transliteration, meaning and number
+00:05 +5: /home/runner/work/rt/rt/asma/test/names_test.dart: name of the day moves by one each day and covers all 99
+00:05 +6: /home/runner/work/rt/rt/asma/test/names_test.dart: quiz: ten different names, four different options, one right answer, in every language
+00:05 +7: /home/runner/work/rt/rt/asma/test/names_test.dart: daily reminder: 30 days at the chosen time, starting tomorrow when the time has passed
+00:05 +8: All tests passed!
