@@ -112,7 +112,7 @@ class _ResultScreenState extends State<ResultScreen> {
                 if (r.parts.isEmpty) line(context.t('assets'), m(0)),
                 const Divider(height: 18),
                 line(context.t('assets'), m(r.assets), bold: true),
-                if (r.deductions > 0) line(context.t('deductions'), '− ${m(r.deductions)}', color: AppColors.warn),
+                if (r.deductions > 0) line(context.t('deductions'), m(-r.deductions), color: AppColors.warn),
                 line(context.t('net'), m(r.net), bold: true, key: const Key('net-value')),
                 line(context.t(app.basis == NisabBasis.gold ? 'nisab_gold' : 'nisab_silver'), m(r.nisab)),
                 line(context.t('rate_label'), pct),

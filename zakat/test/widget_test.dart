@@ -54,6 +54,11 @@ void main() {
     return app;
   }
 
+  Future<void> back(WidgetTester tester) async {
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+  }
+
   Finder scrollable(String key) => find.descendant(of: find.byKey(Key(key)), matching: find.byType(Scrollable)).first;
 
   testWidgets('enter wealth, get zakat, save it', (tester) async {
@@ -72,6 +77,9 @@ void main() {
     expect(app.holdings.cash, 40000);
     expect(app.result!.zakat, closeTo(1250, 1e-9));
 
+    // Close the keyboard first, or the focused field scrolls itself back into view.
+    FocusManager.instance.primaryFocus?.unfocus();
+    await tester.pumpAndSettle();
     await tester.scrollUntilVisible(find.byKey(const Key('calc-btn')), 300, scrollable: scrollable('calc-list'));
     await tester.tap(find.byKey(const Key('calc-btn')));
     await tester.pumpAndSettle();
@@ -86,8 +94,7 @@ void main() {
     expect(app.saved.first.zakat, closeTo(1250, 1e-9));
 
     // Saved list.
-    await tester.pageBack();
-    await tester.pumpAndSettle();
+    await back(tester);
     tester.state<HomeShellState>(find.byType(HomeShell)).go(2);
     await tester.pumpAndSettle();
     expect(find.text('1,250.00 SAR'), findsOneWidget);
@@ -177,8 +184,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(ResultScreen), findsOneWidget);
       app.save(app.result!);
-      await tester.pageBack();
-      await tester.pumpAndSettle();
+      await back(tester);
 
       final shell = tester.state<HomeShellState>(find.byType(HomeShell));
       for (final i in [1, 2, 3, 0]) {
@@ -189,8 +195,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(SettingsScreen), findsOneWidget);
       await tester.scrollUntilVisible(find.byKey(const Key('rate-app')), 400, scrollable: scrollable('settings-list'));
-      await tester.pageBack();
-      await tester.pumpAndSettle();
+      await back(tester);
 
       await tester.pumpWidget(const SizedBox());
       await tester.pump(const Duration(seconds: 1));

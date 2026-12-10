@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
 import '../core/format.dart';
@@ -150,7 +149,7 @@ class PricesCard extends StatelessWidget {
     final status = app.manual
         ? context.t('manual_prices')
         : app.quote != null
-            ? context.t('updated', {'t': DateFormat.MMMd(app.lang).add_jm().format(app.quote!.at)})
+            ? context.t('updated', {'t': dateText(app.quote!.at, year: false)})
             : '';
 
     return Container(

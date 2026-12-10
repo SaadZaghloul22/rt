@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
 import '../core/format.dart';
@@ -26,7 +25,6 @@ class HistoryScreen extends StatelessWidget {
         ),
       );
     }
-    final df = DateFormat.yMMMd(app.lang).add_jm();
     return ListView.separated(
       key: const Key('history-list'),
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
@@ -63,7 +61,7 @@ class HistoryScreen extends StatelessWidget {
               child: Icon(due ? Icons.volunteer_activism : Icons.remove_done, color: due ? cs.primary : cs.outline),
             ),
             title: Text(due ? m(s.zakat) : context.t('not_due_short'), style: const TextStyle(fontWeight: FontWeight.w800)),
-            subtitle: Text('${context.t('net')}: ${m(s.net)}\n${df.format(s.at)}', style: const TextStyle(height: 1.5)),
+            subtitle: Text('${context.t('net')}: ${m(s.net)}\n${dateText(s.at)}', style: const TextStyle(height: 1.5)),
             isThreeLine: true,
             trailing: IconButton(
               tooltip: context.t('delete'),

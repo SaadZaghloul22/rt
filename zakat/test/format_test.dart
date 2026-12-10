@@ -37,6 +37,8 @@ void main() {
     expect(pctText(0.025), '2.5%');
     expect(pctText(0.025 * 365.2422 / 354.3671), '2.577%');
     expect(gramsText(117.5), '117.5');
+    expect(moneyCur(5, 2, 'SAR'), '\u20665.00 SAR\u2069'); // stays "5.00 SAR" in right-to-left text
+    expect(westernDigits('١٠ ديسمبر ٨:٢٨'), '10 ديسمبر 8:28');
     setNumberLang('tr');
     expect(money(1234.5, 2), '1.234,50');
     expect(pctText(0.025), '%2,5');
@@ -47,5 +49,6 @@ void main() {
     expect(money(1234.5, 2).replaceAll(RegExp(r'\s'), ' '), '1 234,50');
     expect(pctText(0.025), '2,5\u00a0%');
     expect(gramsText(2.5), '2,5');
+    expect(moneyCur(5, 2, 'EUR').replaceAll(RegExp(r'\s'), ' '), '5,00 EUR');
   });
 }

@@ -3,8 +3,14 @@ import 'package:intl/intl.dart';
 /// Number style follows the app language: "1,234.50" for ar/en/ur, "1.234,50" for id/tr,
 /// "1 234,50" for fr. Digits are always Western.
 String _locale = 'en_US';
+String _lang = 'en';
 
-void setNumberLang(String lang) => _locale = const {'id', 'tr', 'fr'}.contains(lang) ? lang : 'en_US';
+void setNumberLang(String lang) {
+  _lang = lang;
+  _locale = const {'id', 'tr', 'fr'}.contains(lang) ? lang : 'en_US';
+}
+
+bool get _rtl => _lang == 'ar' || _lang == 'ur';
 
 final _cache = <String, NumberFormat>{};
 
@@ -13,7 +19,28 @@ NumberFormat _fmt(String pattern) => _cache.putIfAbsent('$_locale|$pattern', () 
 /// Amount with thousands separators.
 String money(double v, int decimals) => _fmt(decimals == 0 ? '#,##0' : '#,##0.${'0' * decimals}').format(v);
 
-String moneyCur(double v, int decimals, String currency) => '${money(v, decimals)} $currency';
+/// Amount and currency code; kept left-to-right inside Arabic and Urdu text ("1,250.00 SAR").
+String moneyCur(double v, int decimals, String currency) {
+  final s = '${money(v, decimals)} $currency';
+  return _rtl ? '\u2066$s\u2069' : s;
+}
+
+/// Date (and time) in the app language with Western digits; 24-hour time for Urdu.
+String dateText(DateTime d, {bool year = true, bool time = true}) {
+  var f = year ? DateFormat.yMMMd(_lang) : DateFormat.MMMd(_lang);
+  if (time) f = _lang == 'ur' ? f.add_Hm() : f.add_jm();
+  return westernDigits(f.format(d));
+}
+
+String westernDigits(String s) {
+  const ar = '٠١٢٣٤٥٦٧٨٩', fa = '۰۱۲۳۴۵۶۷۸۹';
+  final b = StringBuffer();
+  for (final ch in s.split('')) {
+    final i = ar.indexOf(ch), j = fa.indexOf(ch);
+    b.write(i >= 0 ? '$i' : (j >= 0 ? '$j' : ch));
+  }
+  return b.toString();
+}
 
 /// Grams or kilograms, at most two decimals.
 String gramsText(double g) => _fmt('#,##0.##').format(g);
