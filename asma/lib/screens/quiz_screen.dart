@@ -151,7 +151,7 @@ class QuizScreenState extends State<QuizScreen> {
         const SizedBox(height: 20),
         FilledButton.icon(
           key: const Key('quiz-go'),
-          style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52), textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
+          style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52), textStyle: const TextStyle(fontFamily: 'Cairo', fontSize: 16, fontWeight: FontWeight.w800)),
           onPressed: start,
           icon: const Icon(Icons.play_arrow_rounded),
           label: Text(context.t('quiz_start')),
@@ -170,7 +170,9 @@ class QuizScreenState extends State<QuizScreen> {
       children: [
         Row(children: [
           Expanded(child: Text(context.t('quiz_q', {'i': '${at + 1}', 'n': '${q.length}'}), style: const TextStyle(fontWeight: FontWeight.w800))),
-          Text('$score ✓', style: TextStyle(fontWeight: FontWeight.w800, color: cs.primary)),
+          Icon(Icons.check_circle, size: 18, color: cs.primary),
+          const SizedBox(width: 4),
+          Text('$score', key: const Key('live-score'), style: TextStyle(fontWeight: FontWeight.w800, color: cs.primary)),
         ]),
         const SizedBox(height: 8),
         ClipRRect(

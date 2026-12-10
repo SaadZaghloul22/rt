@@ -132,8 +132,6 @@ class _NamePage extends StatelessWidget {
             gradient: const LinearGradient(colors: [AppColors.indigo, AppColors.indigoDeep], begin: Alignment.topLeft, end: Alignment.bottomRight),
           ),
           child: Column(children: [
-            NumberBadge(name.n, size: 46, done: learned),
-            const SizedBox(height: 4),
             FittedBox(child: Text(name.ar, style: nameStyle(60, color: Colors.white))),
             Text(name.lat, style: const TextStyle(color: AppColors.gold, fontSize: 18, fontWeight: FontWeight.w800)),
           ]),

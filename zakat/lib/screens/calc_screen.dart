@@ -91,7 +91,7 @@ class CalcScreen extends StatelessWidget {
         const SizedBox(height: 18),
         FilledButton.icon(
           key: const Key('calc-btn'),
-          style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52), textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
+          style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52), textStyle: const TextStyle(fontFamily: 'Cairo', fontSize: 16, fontWeight: FontWeight.w800)),
           icon: const Icon(Icons.calculate),
           label: Text(context.t('calculate')),
           onPressed: () {
