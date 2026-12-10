@@ -6,13 +6,13 @@ class HDate implements Comparable<HDate> {
   final int y, m, d;
 
   @override
-  bool operator ==(Object o) => o is HDate && o.y == y && o.m == m && o.d == d;
+  bool operator ==(Object other) => other is HDate && other.y == y && other.m == m && other.d == d;
 
   @override
   int get hashCode => Object.hash(y, m, d);
 
   @override
-  int compareTo(HDate o) => y != o.y ? y.compareTo(o.y) : (m != o.m ? m.compareTo(o.m) : d.compareTo(o.d));
+  int compareTo(HDate other) => y != other.y ? y.compareTo(other.y) : (m != other.m ? m.compareTo(other.m) : d.compareTo(other.d));
 
   @override
   String toString() => '$y-$m-$d';
@@ -41,7 +41,8 @@ bool inRange(DateTime d) {
   return !x.isBefore(minGregorian) && !x.isAfter(maxGregorian);
 }
 
-/// Days in a hijri month (29 or 30).
+/// Days in a hijri month: 29 or 30 (a few months of the older, reconstructed tables
+/// before 1420 AH differ).
 int hijriMonthLength(int y, int m) {
   if (y == maxHijriYear && m == 12) {
     // no next month in the tables: the 30th exists if it maps back to Dhu al-Hijjah
@@ -64,7 +65,7 @@ HDate toHijri(DateTime g) {
 
 /// Null when the day does not exist (a 30th in a 29-day month) or is out of the tables.
 DateTime? toGregorian(HDate h) {
-  if (h.y < minHijriYear || h.y > maxHijriYear || h.m < 1 || h.m > 12 || h.d < 1 || h.d > 30) return null;
+  if (h.y < minHijriYear || h.y > maxHijriYear || h.m < 1 || h.m > 12 || h.d < 1 || h.d > 31) return null;
   if (h.d > hijriMonthLength(h.y, h.m)) return null;
   return _g(h.y, h.m, 1).add(Duration(days: h.d - 1));
 }
@@ -75,7 +76,7 @@ class Span {
   final int years, months, days;
 
   @override
-  bool operator ==(Object o) => o is Span && o.years == years && o.months == months && o.days == days;
+  bool operator ==(Object other) => other is Span && other.years == years && other.months == months && other.days == days;
 
   @override
   int get hashCode => Object.hash(years, months, days);

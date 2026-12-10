@@ -3,7 +3,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hijri_age/core/format.dart';
 import 'package:hijri_age/engine/calendar.dart';
-import 'package:hijri_age/l10n/strings.dart';
 import 'package:hijri_age/main.dart';
 import 'package:hijri_age/screens/convert_screen.dart';
 import 'package:hijri_age/screens/settings_screen.dart';
@@ -53,7 +52,7 @@ void main() {
     await tester.pump();
     expect(find.text('1 Ramadan 1446 AH'), findsOneWidget);
 
-    await tester.tap(find.text('Hijri → Gregorian'));
+    await tester.tap(find.byKey(const Key('mode-h2g')));
     await tester.pumpAndSettle();
     convert.setHijri(const HDate(1447, 1, 1));
     await tester.pump();
@@ -107,7 +106,7 @@ void main() {
       await start(tester, lang, {'birth': '1988-02-29'});
       expect(Directionality.of(tester.element(find.byType(HomeShell))), lang == 'ar' || lang == 'ur' ? TextDirection.rtl : TextDirection.ltr);
       tester.state<ConvertScreenState>(find.byType(ConvertScreen)).setHijri(const HDate(1447, 9, 1));
-      await tester.tap(find.text(tx(lang, 'h2g')));
+      await tester.tap(find.byKey(const Key('mode-h2g')));
       await tester.pumpAndSettle();
       final shell = tester.state<HomeShellState>(find.byType(HomeShell));
       for (final i in [1, 2, 3, 0]) {

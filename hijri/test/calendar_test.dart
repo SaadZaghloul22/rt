@@ -16,11 +16,18 @@ void main() {
     for (var d = DateTime(1990, 1, 1); d.isBefore(DateTime(2040, 1, 1)); d = DateTime(d.year, d.month, d.day + 1)) {
       expect(toGregorian(toHijri(d)), d, reason: '$d');
     }
+    final odd = <String>[];
     for (var y = minHijriYear; y <= maxHijriYear; y++) {
       for (var m = 1; m <= 12; m++) {
-        expect(hijriMonthLength(y, m), anyOf(29, 30), reason: '$y-$m');
+        final len = hijriMonthLength(y, m);
+        expect(len, inInclusiveRange(28, 31), reason: '$y-$m');
+        if (len < 29 || len > 30) odd.add('$y-$m: $len');
       }
     }
+    // ignore: avoid_print
+    print('months outside 29-30 days: $odd');
+    // the official Umm al-Qura era is regular
+    expect(odd.where((s) => int.parse(s.split('-').first) >= 1420), isEmpty);
     expect(inRange(DateTime(1930)), isFalse);
     expect(inRange(DateTime(2026, 12, 10)), isTrue);
     expect(inRange(DateTime(2080)), isFalse);
@@ -30,6 +37,7 @@ void main() {
     for (var m = 1; m <= 12; m++) {
       final len = hijriMonthLength(1448, m);
       expect(toGregorian(HDate(1448, m, 30)) == null, len == 29);
+      expect(toGregorian(HDate(1448, m, 31)), isNull);
     }
     expect(toGregorian(const HDate(1300, 1, 1)), isNull);
     expect(toGregorian(const HDate(1448, 13, 1)), isNull);

@@ -51,7 +51,10 @@ class ConvertScreenState extends State<ConvertScreen> {
     }
     final r = toGregorian(h);
     if (r != null) return (gregText(lang, r), r, null);
-    return (null, null, tx(lang, h.d == 30 && h.y >= minHijriYear && h.y <= maxHijriYear ? 'invalid_day' : 'out_of_range'));
+    if (h.y >= minHijriYear && h.y <= maxHijriYear) {
+      return (null, null, tx(lang, 'invalid_day', {'n': '${hijriMonthLength(h.y, h.m)}'}));
+    }
+    return (null, null, tx(lang, 'out_of_range'));
   }
 
   @override
@@ -80,8 +83,8 @@ class ConvertScreenState extends State<ConvertScreen> {
             key: const Key('mode'),
             showSelectedIcon: false,
             segments: [
-              ButtonSegment(value: true, label: Text(context.t('g2h'))),
-              ButtonSegment(value: false, label: Text(context.t('h2g'))),
+              ButtonSegment(value: true, label: _Dir(key: const Key('mode-g2h'), from: context.t('birth_g'), to: context.t('birth_h'))),
+              ButtonSegment(value: false, label: _Dir(key: const Key('mode-h2g'), from: context.t('birth_h'), to: context.t('birth_g'))),
             ],
             selected: {toHijriMode},
             onSelectionChanged: (s) => setMode(s.first),
@@ -135,4 +138,17 @@ class ConvertScreenState extends State<ConvertScreen> {
       ],
     );
   }
+}
+
+/// "Gregorian → Hijri" with an arrow that follows the reading direction.
+class _Dir extends StatelessWidget {
+  final String from, to;
+  const _Dir({super.key, required this.from, required this.to});
+
+  @override
+  Widget build(BuildContext context) => Row(mainAxisSize: MainAxisSize.min, children: [
+        Flexible(child: Text(from, overflow: TextOverflow.ellipsis)),
+        const Padding(padding: EdgeInsets.symmetric(horizontal: 4), child: Icon(Icons.arrow_forward, size: 16)),
+        Flexible(child: Text(to, overflow: TextOverflow.ellipsis)),
+      ]);
 }
