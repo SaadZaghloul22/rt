@@ -59,6 +59,17 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  /// Scrolls [key] into the middle of the list, lets the scroll finish, then taps it.
+  Future<void> tapInList(WidgetTester tester, String key, String list) async {
+    final f = find.byKey(Key(key));
+    await tester.scrollUntilVisible(f, 300, scrollable: find.descendant(of: find.byKey(Key(list)), matching: find.byType(Scrollable)).first);
+    await tester.pumpAndSettle();
+    await Scrollable.ensureVisible(tester.element(f), alignment: .5);
+    await tester.pumpAndSettle();
+    await tester.tap(f);
+    await tester.pumpAndSettle();
+  }
+
   Finder scrollable(String key) => find.descendant(of: find.byKey(Key(key)), matching: find.byType(Scrollable)).first;
 
   testWidgets('enter wealth, get zakat, save it', (tester) async {
@@ -80,16 +91,12 @@ void main() {
     // Close the keyboard first, or the focused field scrolls itself back into view.
     FocusManager.instance.primaryFocus?.unfocus();
     await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(find.byKey(const Key('calc-btn')), 300, scrollable: scrollable('calc-list'));
-    await tester.tap(find.byKey(const Key('calc-btn')));
-    await tester.pumpAndSettle();
+    await tapInList(tester, 'calc-btn', 'calc-list');
     expect(find.byType(ResultScreen), findsOneWidget);
     expect(find.text('1,250.00 SAR'), findsOneWidget);
     expect(find.text('50,000.00 SAR'), findsWidgets);
 
-    await tester.scrollUntilVisible(find.byKey(const Key('save-btn')), 300, scrollable: scrollable('result-list'));
-    await tester.tap(find.byKey(const Key('save-btn')));
-    await tester.pump();
+    await tapInList(tester, 'save-btn', 'result-list');
     expect(app.saved.length, 1);
     expect(app.saved.first.zakat, closeTo(1250, 1e-9));
 
@@ -179,9 +186,7 @@ void main() {
       await tester.pump();
       expect(app.result, isNotNull, reason: lang);
 
-      await tester.scrollUntilVisible(find.byKey(const Key('calc-btn')), 400, scrollable: scrollable('calc-list'));
-      await tester.tap(find.byKey(const Key('calc-btn')));
-      await tester.pumpAndSettle();
+      await tapInList(tester, 'calc-btn', 'calc-list');
       expect(find.byType(ResultScreen), findsOneWidget);
       app.save(app.result!);
       await back(tester);
@@ -194,7 +199,8 @@ void main() {
       await tester.tap(find.byKey(const Key('settings-btn')));
       await tester.pumpAndSettle();
       expect(find.byType(SettingsScreen), findsOneWidget);
-      await tester.scrollUntilVisible(find.byKey(const Key('rate-app')), 400, scrollable: scrollable('settings-list'));
+      await tester.scrollUntilVisible(find.byKey(const Key('rate-app')), 300, scrollable: scrollable('settings-list'));
+      await tester.pumpAndSettle();
       await back(tester);
 
       await tester.pumpWidget(const SizedBox());
