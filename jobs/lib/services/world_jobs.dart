@@ -58,7 +58,10 @@ class WorldJobsService {
   Future<List<Job>> country(String cc, {bool force = false}) async {
     final hit = _shards[cc];
     if (!force && hit != null && DateTime.now().difference(hit.at) < ttl) return hit.jobs;
-    final f = _inflight[cc] ??= _loadShard(cc, force).whenComplete(() => _inflight.remove(cc));
+    final f = _inflight[cc] ??= _loadShard(cc, force).whenComplete(() {
+      // block body: returning the removed future here would make it wait on itself
+      _inflight.remove(cc);
+    });
     return (await f).jobs;
   }
 
