@@ -15,7 +15,7 @@ jobs:
       fail-fast: false
       matrix:
         # Released apps (eos, fx, jobs) are unchanged; add them back when touching them.
-        app: [jobs]
+        app: [daftar]
     defaults:
       run:
         working-directory: ${{ matrix.app }}
@@ -28,6 +28,7 @@ jobs:
         with: { channel: stable, flutter-version: '3.47.9', cache: true }
       - name: Analyze and test
         run: |
+          sudo apt-get install -y -qq libsqlite3-dev >/dev/null 2>&1 || true
           mkdir -p out
           flutter pub get
           set +e
@@ -59,7 +60,7 @@ jobs:
       fail-fast: false
       matrix:
         # Released apps (eos, fx, jobs) are unchanged; add them back when touching them.
-        app: [jobs]
+        app: [daftar]
     defaults:
       run:
         working-directory: ${{ matrix.app }}
@@ -73,6 +74,7 @@ jobs:
         run: |
           ls /usr/share/fonts/truetype/noto/NotoColorEmoji.ttf 2>/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-color-emoji)
           if [ "${{ matrix.app }}" = "zakhrafa" ]; then sudo apt-get install -y -qq fonts-noto-core fonts-noto-extra fonts-noto-cjk >/dev/null 2>&1 || true; fi
+          sudo apt-get install -y -qq libsqlite3-dev >/dev/null 2>&1 || true
           flutter pub get
           mkdir -p screenshots
           set +e

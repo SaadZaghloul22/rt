@@ -1,0 +1,500 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
+import '../core/theme.dart';
+import '../data/ledger_db.dart';
+import '../data/models.dart';
+import '../l10n/strings.dart';
+import '../services/backup.dart';
+import '../services/store_prompts.dart';
+import '../state/app_state.dart';
+import '../state/ledger.dart';
+import '../widgets/common.dart';
+import 'customer_form.dart';
+import 'customer_screen.dart';
+import 'reports_screen.dart';
+import 'settings_screen.dart';
+
+class HomeScreen extends StatefulWidget {
+  const HomeScreen({super.key});
+
+  @override
+  State<HomeScreen> createState() => HomeScreenState();
+}
+
+class HomeScreenState extends State<HomeScreen> {
+  final _search = TextEditingController();
+  final _scroll = ScrollController();
+  Timer? _debounce;
+  CustomerFilter filter = CustomerFilter.all;
+  CustomerSort sort = CustomerSort.recent;
+  List<Customer> _items = [];
+  bool _loading = false;
+  bool _more = true;
+  bool _loaded = false;
+  int _seen = -1;
+  int _token = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _scroll.addListener(() {
+      if (_scroll.position.extentAfter < 600) _loadMore();
+    });
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final rev = Provider.of<Ledger>(context).revision;
+    if (rev != _seen) {
+      _seen = rev;
+      _reload();
+    }
+  }
+
+  @override
+  void dispose() {
+    _debounce?.cancel();
+    _search.dispose();
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  /// Reloads from the top, keeping as many rows as were already shown.
+  Future<void> _reload() async {
+    final token = ++_token;
+    final db = context.read<Ledger>().db;
+    final want = _items.length < LedgerDb.pageSize ? LedgerDb.pageSize : _items.length;
+    final rows = await db.customers(filter: filter, sort: sort, query: _search.text, limit: want);
+    if (!mounted || token != _token) return;
+    setState(() {
+      _items = rows;
+      _more = rows.length >= want;
+      _loaded = true;
+    });
+  }
+
+  Future<void> _loadMore() async {
+    if (_loading || !_more || !_loaded) return;
+    _loading = true;
+    final token = _token;
+    final rows = await context.read<Ledger>().db.customers(filter: filter, sort: sort, query: _search.text, offset: _items.length);
+    _loading = false;
+    if (!mounted || token != _token) return;
+    setState(() {
+      _items = [..._items, ...rows];
+      _more = rows.length >= LedgerDb.pageSize;
+    });
+  }
+
+  void setFilter(CustomerFilter f) {
+    setState(() {
+      filter = f;
+      _items = [];
+    });
+    _reload();
+  }
+
+  void _onSearch(String _) {
+    _debounce?.cancel();
+    _debounce = Timer(const Duration(milliseconds: 250), () {
+      _items = [];
+      _reload();
+    });
+  }
+
+  Future<void> addCustomer() async {
+    final id = await Navigator.of(context).push<int>(MaterialPageRoute(builder: (_) => const CustomerForm()));
+    if (id != null && mounted) openCustomer(id);
+  }
+
+  void openCustomer(int id) => Navigator.of(context).push(MaterialPageRoute(builder: (_) => CustomerScreen(id: id)));
+
+  @override
+  Widget build(BuildContext context) {
+    final app = context.watch<AppState>();
+    final ledger = context.watch<Ledger>();
+    final s = ledger.summary;
+    final empty = s.customers == 0;
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(app.shop.isEmpty ? context.t('app') : app.shop, maxLines: 1, overflow: TextOverflow.ellipsis),
+        actions: [
+          IconButton(
+            key: const Key('reports-btn'),
+            tooltip: context.t('reports'),
+            icon: const Icon(Icons.insights_outlined),
+            onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ReportsScreen())),
+          ),
+          IconButton(
+            key: const Key('settings-btn'),
+            tooltip: context.t('settings'),
+            icon: const Icon(Icons.settings_outlined),
+            onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const SettingsScreen())),
+          ),
+        ],
+      ),
+      floatingActionButton: empty
+          ? null
+          : FloatingActionButton.extended(
+              key: const Key('add-customer'),
+              onPressed: addCustomer,
+              icon: const Icon(Icons.person_add_alt_1_rounded),
+              label: Text(context.t('new_customer')),
+            ),
+      body: !_loaded
+          ? const SizedBox.shrink()
+          : empty
+              ? _Empty(onAdd: addCustomer)
+              : RefreshIndicator(
+                  onRefresh: () => context.read<Ledger>().refresh(),
+                  child: CustomScrollView(
+                    key: const Key('home-list'),
+                    controller: _scroll,
+                    slivers: [
+                      SliverToBoxAdapter(child: _SummaryCard(summary: s, onTap: setFilter)),
+                      const SliverToBoxAdapter(child: _BackupNudge()),
+                      SliverToBoxAdapter(
+                        child: ValueListenableBuilder<bool>(
+                          valueListenable: StorePrompts.card,
+                          builder: (_, show, _) => show ? const _RateCard() : const SizedBox.shrink(),
+                        ),
+                      ),
+                      SliverToBoxAdapter(child: _searchBar(context)),
+                      SliverToBoxAdapter(child: _filters(context, s)),
+                      if (_items.isEmpty)
+                        SliverToBoxAdapter(
+                          child: Padding(
+                            padding: const EdgeInsets.all(40),
+                            child: Text(context.t('no_results'), textAlign: TextAlign.center, style: TextStyle(color: Theme.of(context).hintColor)),
+                          ),
+                        )
+                      else
+                        SliverList.separated(
+                          itemCount: _items.length,
+                          separatorBuilder: (_, _) => const Divider(indent: 76, endIndent: 16),
+                          itemBuilder: (c, i) => CustomerTile(customer: _items[i], onTap: () => openCustomer(_items[i].id)),
+                        ),
+                      const SliverToBoxAdapter(child: SizedBox(height: 96)),
+                    ],
+                  ),
+                ),
+    );
+  }
+
+  Widget _searchBar(BuildContext context) => Padding(
+        padding: const EdgeInsets.fromLTRB(16, 14, 16, 4),
+        child: Row(children: [
+          Expanded(
+            child: TextField(
+              key: const Key('search'),
+              controller: _search,
+              onChanged: _onSearch,
+              textInputAction: TextInputAction.search,
+              decoration: InputDecoration(
+                hintText: context.t('search'),
+                prefixIcon: const Icon(Icons.search_rounded),
+                isDense: true,
+                suffixIcon: _search.text.isEmpty
+                    ? null
+                    : IconButton(
+                        icon: const Icon(Icons.close_rounded),
+                        onPressed: () {
+                          _search.clear();
+                          _onSearch('');
+                          setState(() {});
+                        },
+                      ),
+              ),
+            ),
+          ),
+          const SizedBox(width: 6),
+          PopupMenuButton<CustomerSort>(
+            key: const Key('sort'),
+            tooltip: context.t('sort'),
+            icon: const Icon(Icons.sort_rounded),
+            initialValue: sort,
+            onSelected: (v) {
+              setState(() {
+                sort = v;
+                _items = [];
+              });
+              _reload();
+            },
+            itemBuilder: (c) => [
+              for (final (v, k) in [(CustomerSort.recent, 's_recent'), (CustomerSort.highest, 's_highest'), (CustomerSort.name, 's_name')])
+                CheckedPopupMenuItem(value: v, checked: sort == v, child: Text(c.tr(k))),
+            ],
+          ),
+        ]),
+      );
+
+  Widget _filters(BuildContext context, Summary s) {
+    final items = [
+      (CustomerFilter.all, 'f_all', s.customers),
+      (CustomerFilter.owing, 'f_owing', s.owing),
+      (CustomerFilter.overdue, 'f_overdue', s.overdue),
+      (CustomerFilter.settled, 'f_settled', s.customers - s.owing),
+    ];
+    return SizedBox(
+      height: 52,
+      child: ListView(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+        children: [
+          for (final (f, k, n) in items)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 4),
+              child: ChoiceChip(
+                key: Key('filter-${f.name}'),
+                label: Text('${context.t(k)}  $n'),
+                selected: filter == f,
+                onSelected: (_) => setFilter(f),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SummaryCard extends StatelessWidget {
+  final Summary summary;
+  final ValueChanged<CustomerFilter> onTap;
+  const _SummaryCard({required this.summary, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    final s = summary;
+    final white70 = Colors.white.withValues(alpha: .78);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
+      child: Container(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(22),
+          gradient: const LinearGradient(
+            begin: AlignmentDirectional.topStart,
+            end: AlignmentDirectional.bottomEnd,
+            colors: [Color(0xFF2A63A8), AppColors.inkDeep],
+          ),
+        ),
+        padding: const EdgeInsets.fromLTRB(20, 18, 20, 16),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(context.t('home_owed'), style: TextStyle(color: white70, fontSize: 14, fontWeight: FontWeight.w600)),
+          const SizedBox(height: 2),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: AlignmentDirectional.centerStart,
+            child: Money(s.owed, key: const Key('total-owed'), size: 34, weight: FontWeight.w800, color: Colors.white),
+          ),
+          const SizedBox(height: 10),
+          Wrap(spacing: 8, runSpacing: 8, children: [
+            _Pill(
+              icon: Icons.people_alt_rounded,
+              text: context.t('home_owing', {'n': s.owing}),
+              onTap: () => onTap(CustomerFilter.owing),
+            ),
+            if (s.overdue > 0)
+              _Pill(
+                icon: Icons.schedule_rounded,
+                text: context.t('home_overdue', {'n': s.overdue}),
+                color: const Color(0xFFFFC9BE),
+                onTap: () => onTap(CustomerFilter.overdue),
+              ),
+          ]),
+          const SizedBox(height: 14),
+          Container(height: 1, color: Colors.white.withValues(alpha: .16)),
+          const SizedBox(height: 10),
+          Row(children: [
+            Icon(Icons.south_west_rounded, size: 18, color: AppColors.amber.withValues(alpha: .95)),
+            const SizedBox(width: 6),
+            Expanded(child: Text(context.t('home_month'), style: TextStyle(color: white70, fontSize: 13.5))),
+            Money(s.monthCollected, size: 15, color: Colors.white),
+          ]),
+          if (s.advance > 0) ...[
+            const SizedBox(height: 4),
+            Text(context.t('home_advance', {'v': moneyOf(context, s.advance)}), style: TextStyle(color: white70, fontSize: 12.5)),
+          ],
+        ]),
+      ),
+    );
+  }
+}
+
+class _Pill extends StatelessWidget {
+  final IconData icon;
+  final String text;
+  final Color? color;
+  final VoidCallback onTap;
+  const _Pill({required this.icon, required this.text, required this.onTap, this.color});
+
+  @override
+  Widget build(BuildContext context) => Material(
+        color: Colors.white.withValues(alpha: .14),
+        borderRadius: BorderRadius.circular(20),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(20),
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+            child: Row(mainAxisSize: MainAxisSize.min, children: [
+              Icon(icon, size: 16, color: color ?? Colors.white),
+              const SizedBox(width: 6),
+              Text(text, style: TextStyle(color: color ?? Colors.white, fontSize: 13, fontWeight: FontWeight.w600)),
+            ]),
+          ),
+        ),
+      );
+}
+
+class CustomerTile extends StatelessWidget {
+  final Customer customer;
+  final VoidCallback onTap;
+  const CustomerTile({super.key, required this.customer, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    final c = customer;
+    final isLate = c.overdue(DateTime.now());
+    final label = c.balance > 0 ? context.t('owes') : (c.balance < 0 ? context.t('advance') : context.t('settled'));
+    final hint = Theme.of(context).hintColor;
+    return InkWell(
+      key: Key('customer-${c.id}'),
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+        child: Row(children: [
+          Avatar(c.name),
+          const SizedBox(width: 16),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(c.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+              Row(children: [
+                Flexible(
+                  child: Text(dayLabel(context, DateTime.fromMillisecondsSinceEpoch(c.lastAt)),
+                      maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12.5, color: hint)),
+                ),
+                if (isLate) ...[
+                  const SizedBox(width: 8),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 1),
+                    decoration: BoxDecoration(color: AppColors.debt(context).withValues(alpha: .12), borderRadius: BorderRadius.circular(8)),
+                    child: Text(context.t('overdue_badge'),
+                        style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: AppColors.debt(context))),
+                  ),
+                ],
+              ]),
+            ]),
+          ),
+          const SizedBox(width: 8),
+          Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
+            Money(c.balance, size: 16),
+            Text(label, style: TextStyle(fontSize: 12, color: hint)),
+          ]),
+        ]),
+      ),
+    );
+  }
+}
+
+class _Empty extends StatelessWidget {
+  final VoidCallback onAdd;
+  const _Empty({required this.onAdd});
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Center(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(32),
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          Container(
+            width: 112,
+            height: 112,
+            decoration: BoxDecoration(color: scheme.primary.withValues(alpha: .1), shape: BoxShape.circle),
+            child: Icon(Icons.menu_book_rounded, size: 56, color: scheme.primary),
+          ),
+          const SizedBox(height: 22),
+          Text(context.t('empty_title'), style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800)),
+          const SizedBox(height: 8),
+          Text(context.t('empty_body'), textAlign: TextAlign.center, style: TextStyle(fontSize: 15, color: Theme.of(context).hintColor, height: 1.6)),
+          const SizedBox(height: 24),
+          FilledButton.icon(
+            key: const Key('add-first'),
+            onPressed: onAdd,
+            icon: const Icon(Icons.person_add_alt_1_rounded),
+            label: Text(context.t('new_customer')),
+          ),
+          const SizedBox(height: 12),
+          Text(context.t('privacy_note'), textAlign: TextAlign.center, style: TextStyle(fontSize: 12.5, color: Theme.of(context).hintColor)),
+        ]),
+      ),
+    );
+  }
+}
+
+class _BackupNudge extends StatelessWidget {
+  const _BackupNudge();
+
+  @override
+  Widget build(BuildContext context) {
+    final app = context.watch<AppState>();
+    final s = context.watch<Ledger>().summary;
+    final age = app.backupAge();
+    // Ask once there is something worth keeping: a few customers, and no backup in a week.
+    if (s.customers < 3 || (age != null && age < 7)) return const SizedBox.shrink();
+    final text = age == null ? context.t('backup_nudge_never') : context.t('backup_nudge', {'n': age});
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
+      child: Card(
+        color: AppColors.amberSoft.withValues(alpha: Theme.of(context).brightness == Brightness.dark ? .15 : 1),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(14, 10, 8, 10),
+          child: Row(children: [
+            const Icon(Icons.cloud_upload_outlined, color: AppColors.amber),
+            const SizedBox(width: 12),
+            Expanded(child: Text(text, style: const TextStyle(fontSize: 13.5, height: 1.5))),
+            TextButton(
+              key: const Key('nudge-backup'),
+              onPressed: () => Backup.export(context),
+              child: Text(context.t('backup_now'), textAlign: TextAlign.center),
+            ),
+          ]),
+        ),
+      ),
+    );
+  }
+}
+
+class _RateCard extends StatelessWidget {
+  const _RateCard();
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
+        child: Card(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 12, 8, 8),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(context.t('rate_title'), style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w700)),
+              const SizedBox(height: 4),
+              Text(context.t('rate_body'), style: TextStyle(fontSize: 13.5, color: Theme.of(context).hintColor, height: 1.5)),
+              Row(mainAxisAlignment: MainAxisAlignment.end, children: [
+                TextButton(onPressed: StorePrompts.closeCard, child: Text(context.t('later'))),
+                FilledButton.tonal(
+                  style: FilledButton.styleFrom(minimumSize: const Size(64, 40)),
+                  onPressed: () async {
+                    await StorePrompts.closeCard();
+                    await StorePrompts.openStore();
+                  },
+                  child: Text(context.t('rate_now')),
+                ),
+              ]),
+            ]),
+          ),
+        ),
+      );
+}

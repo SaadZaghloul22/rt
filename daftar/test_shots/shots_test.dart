@@ -1,0 +1,206 @@
+// ignore_for_file: invalid_use_of_visible_for_testing_member
+import 'dart:io';
+import 'dart:ui' as ui;
+
+import 'package:daftar/core/format.dart';
+import 'package:daftar/data/ledger_db.dart';
+import 'package:daftar/data/models.dart';
+import 'package:daftar/l10n/strings.dart' show appLangs;
+import 'package:daftar/main.dart';
+import 'package:daftar/screens/customer_form.dart';
+import 'package:daftar/screens/customer_screen.dart';
+import 'package:daftar/screens/entry_sheet.dart';
+import 'package:daftar/screens/reports_screen.dart';
+import 'package:daftar/screens/settings_screen.dart';
+import 'package:daftar/state/app_state.dart';
+import 'package:daftar/state/ledger.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/date_symbol_data_local.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:sqflite_common_ffi/sqflite_ffi.dart';
+
+Future<void> loadFonts() async {
+  final cairo = FontLoader('Cairo');
+  for (final w in ['400Regular', '600SemiBold', '700Bold', '800ExtraBold']) {
+    cairo.addFont(rootBundle.load('assets/fonts/Cairo_$w.ttf'));
+  }
+  await cairo.load();
+  await (FontLoader('MaterialIcons')..addFont(rootBundle.load('fonts/MaterialIcons-Regular.otf'))).load();
+}
+
+const countryOf = {'ar': 'SA', 'en': 'AE', 'ur': 'PK'};
+const noteOf = {'ar': 'كرتون ماء وخبز', 'en': 'Water carton and bread', 'ur': 'پانی کا کارٹن اور ڈبل روٹی'};
+const shopOf = {'ar': 'بقالة الخير', 'en': 'Al Noor Grocery', 'ur': 'مدینہ جنرل اسٹور'};
+
+/// Amounts are written in riyals and scaled for rupees.
+const scale = {'ar': 1, 'en': 1, 'ur': 75};
+
+/// (name, phone, entries as (days ago, credit?, amount, note), due in days or null)
+const people = {
+  'ar': [
+    ('أبو فهد العتيبي', '0551234567', [(40, true, 320.0, 'مقاضي الشهر'), (21, false, 200.0, 'نقدًا'), (9, true, 185.5, 'أرز وزيت وسكر'), (2, true, 64.0, 'خبز وحليب')], 7),
+    ('مطعم الريان', '0503344556', [(30, true, 1450.0, 'خضار وبيض'), (12, false, 1000.0, 'تحويل بنكي'), (4, true, 620.0, 'دجاج مجمد')], -3),
+    ('أم خالد', '0569876543', [(15, true, 96.0, 'مستلزمات مدرسة'), (1, true, 38.0, 'فواكه')], null),
+    ('سالم الدوسري', '0541112233', [(25, true, 210.0, 'كرتون ماء وعصير'), (6, false, 210.0, 'سداد كامل')], null),
+    ('محمد القحطاني', '0598765432', [(18, true, 455.0, 'مقاضي'), (3, false, 150.0, 'نقدًا')], 10),
+    ('عبدالله الشهري', '0532223344', [(50, true, 130.0, ''), (8, true, 75.0, 'غاز')], -6),
+    ('فيصل الحربي', '', [(11, true, 52.0, 'سجائر ومشروبات'), (10, false, 80.0, 'مقدمًا')], null),
+  ],
+  'en': [
+    ('Ahmed Khan', '0501234567', [(40, true, 320.0, 'Monthly groceries'), (21, false, 200.0, 'Cash'), (9, true, 185.5, 'Rice, oil, sugar'), (2, true, 64.0, 'Bread and milk')], 7),
+    ('Grand Café', '0553344556', [(30, true, 1450.0, 'Vegetables and eggs'), (12, false, 1000.0, 'Bank transfer'), (4, true, 620.0, 'Frozen chicken')], -3),
+    ('Maria Santos', '0529876543', [(15, true, 96.0, 'School supplies'), (1, true, 38.0, 'Fruit')], null),
+    ('Ravi Kumar', '0561112233', [(25, true, 210.0, 'Water cartons'), (6, false, 210.0, 'Paid in full')], null),
+    ('Fatima Ali', '0548765432', [(18, true, 455.0, 'Groceries'), (3, false, 150.0, 'Cash')], 10),
+    ('John Peter', '0582223344', [(50, true, 130.0, ''), (8, true, 75.0, 'Gas cylinder')], -6),
+    ('Hassan Yousef', '', [(11, true, 52.0, 'Drinks'), (10, false, 80.0, 'Advance')], null),
+  ],
+  'ur': [
+    ('محمد اسلم', '03001234567', [(40, true, 320.0, 'مہینے کا سودا'), (21, false, 200.0, 'نقد'), (9, true, 185.5, 'چاول، تیل، چینی'), (2, true, 64.0, 'ڈبل روٹی اور دودھ')], 7),
+    ('بلال ٹی اسٹال', '03213344556', [(30, true, 1450.0, 'دودھ اور چینی'), (12, false, 1000.0, 'بینک ٹرانسفر'), (4, true, 620.0, 'پتی اور بسکٹ')], -3),
+    ('ثناء بی بی', '03339876543', [(15, true, 96.0, 'اسکول کا سامان'), (1, true, 38.0, 'پھل')], null),
+    ('راشد محمود', '03451112233', [(25, true, 210.0, 'پانی کے کارٹن'), (6, false, 210.0, 'پوری ادائیگی')], null),
+    ('شاہد اقبال', '03128765432', [(18, true, 455.0, 'سودا'), (3, false, 150.0, 'نقد')], 10),
+    ('عمران خان', '03012223344', [(50, true, 130.0, ''), (8, true, 75.0, 'گیس')], -6),
+    ('نعیم احمد', '', [(11, true, 52.0, 'مشروبات'), (10, false, 80.0, 'پیشگی')], null),
+  ],
+};
+
+Future<void> fill(LedgerDb db, String lang) async {
+  final now = DateTime.now();
+  final today = DateTime(now.year, now.month, now.day, 18);
+  for (final (name, phone, entries, due) in people[lang]!) {
+    final first = today.subtract(Duration(days: entries.first.$1 + 1)).millisecondsSinceEpoch;
+    final id = await db.addCustomer(name: name, phone: phone, now: first);
+    for (final (days, credit, amount, note) in entries) {
+      await db.addEntry(
+        customerId: id,
+        kind: credit ? EntryKind.credit : EntryKind.payment,
+        amount: (amount * scale[lang]! * unit).round(),
+        note: note,
+        at: today.subtract(Duration(days: days, hours: days % 5)).millisecondsSinceEpoch,
+      );
+    }
+    final c = (await db.customer(id))!;
+    if (due != null && c.owes) await db.setDue(id, dayStart(now).add(Duration(days: due)).millisecondsSinceEpoch);
+  }
+}
+
+void main() {
+  const size = Size(412, 915);
+  const ratio = 2.625;
+  final shotKey = GlobalKey();
+
+  Future<void> settle(WidgetTester t, [int ms = 900]) async {
+    for (var i = 0; i < ms ~/ 100; i++) {
+      await t.pump(const Duration(milliseconds: 100));
+    }
+  }
+
+  Future<void> shot(WidgetTester t, String name) async {
+    await settle(t, 500);
+    await t.runAsync(() async {
+      final ro = shotKey.currentContext!.findRenderObject() as RenderRepaintBoundary;
+      final img = await ro.toImage(pixelRatio: ratio);
+      final png = await img.toByteData(format: ui.ImageByteFormat.png);
+      File('screenshots/$name.png')
+        ..createSync(recursive: true)
+        ..writeAsBytesSync(png!.buffer.asUint8List());
+    });
+  }
+
+  testWidgets('screenshots', (tester) async {
+    for (final l in appLangs) {
+      await initializeDateFormatting(l);
+    }
+    await loadFonts();
+    sqfliteFfiInit();
+    tester.view.physicalSize = size * ratio;
+    tester.view.devicePixelRatio = ratio;
+    addTearDown(tester.view.reset);
+
+    for (final lang in appLangs) {
+      SharedPreferences.setMockInitialValues({
+        'lang': lang,
+        'country': countryOf[lang]!,
+        'shop': shopOf[lang]!,
+        'theme': 1,
+        'backup_at': DateTime.now().subtract(const Duration(days: 1)).toIso8601String(),
+      });
+      final app = AppState(await SharedPreferences.getInstance());
+      final db = await LedgerDb.open(factory: databaseFactoryFfiNoIsolate, path: inMemoryDatabasePath);
+      await fill(db, lang);
+      final ledger = Ledger(db);
+      await ledger.refresh();
+      await tester.pumpWidget(RepaintBoundary(key: shotKey, child: DaftarRoot(app: app, ledger: ledger, checkUpdates: false)));
+      await settle(tester);
+      final p = '${lang}_';
+      await shot(tester, '${p}01_home');
+
+      final nav = tester.state<NavigatorState>(find.byType(Navigator).first);
+      final top = (await db.customers(sort: CustomerSort.recent)).firstWhere((c) => c.balance > 300 * scale[lang]! * unit);
+      nav.push(MaterialPageRoute(builder: (_) => CustomerScreen(id: top.id)));
+      await settle(tester);
+      await shot(tester, '${p}02_customer');
+
+      final ctx = tester.element(find.byType(CustomerScreen));
+      final fresh = (await db.customer(top.id))!;
+      showEntrySheet(ctx, customer: fresh, kind: EntryKind.credit);
+      await settle(tester);
+      await tester.enterText(find.byKey(const Key('amount')), lang == 'ur' ? '2450' : '42.75');
+      await tester.enterText(find.byKey(const Key('note')), noteOf[lang]!);
+      await tester.tap(find.byKey(const Key('due-week')));
+      FocusManager.instance.primaryFocus?.unfocus();
+      await settle(tester);
+      await shot(tester, '${p}03_credit');
+      nav.pop();
+      await settle(tester);
+
+      final ctx2 = tester.element(find.byType(CustomerScreen));
+      showEntrySheet(ctx2, customer: fresh, kind: EntryKind.payment);
+      await settle(tester);
+      await tester.tap(find.byKey(const Key('pay-all')));
+      FocusManager.instance.primaryFocus?.unfocus();
+      await settle(tester);
+      await shot(tester, '${p}04_payment');
+      nav.pop();
+      await settle(tester);
+      nav.pop();
+      await settle(tester);
+
+      nav.push(MaterialPageRoute(builder: (_) => const ReportsScreen()));
+      await settle(tester);
+      await shot(tester, '${p}05_reports');
+      nav.pop();
+      await settle(tester);
+
+      nav.push(MaterialPageRoute(builder: (_) => const CustomerForm()));
+      await settle(tester);
+      await tester.enterText(find.byKey(const Key('name')), people[lang]![2].$1);
+      await tester.enterText(find.byKey(const Key('phone')), people[lang]![2].$2);
+      await tester.enterText(find.byKey(const Key('opening')), lang == 'ur' ? '7500' : '150');
+      FocusManager.instance.primaryFocus?.unfocus();
+      await settle(tester);
+      await shot(tester, '${p}06_new_customer');
+      nav.pop();
+      await settle(tester);
+
+      nav.push(MaterialPageRoute(builder: (_) => const SettingsScreen()));
+      await settle(tester);
+      await shot(tester, '${p}07_settings');
+      nav.pop();
+      await settle(tester);
+
+      await app.setTheme(2);
+      await settle(tester);
+      await shot(tester, '${p}08_home_dark');
+
+      await tester.pumpWidget(const SizedBox());
+      await settle(tester, 300);
+      await db.close();
+    }
+  });
+}
