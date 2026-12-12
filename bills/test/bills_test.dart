@@ -233,6 +233,8 @@ void main() {
     await tester.pumpWidget(BillsRoot(app: app, tariffs: TariffStore.ready(book), checkUpdates: false));
     await tester.pump();
     final list = find.descendant(of: find.byKey(const Key('calc-list')), matching: find.byType(Scrollable)).first;
+    expect(find.byKey(const Key('official-note')), findsOneWidget);
+    await tester.scrollUntilVisible(find.byKey(const Key('kwh-field')), 200, scrollable: list);
     await tester.enterText(find.byKey(const Key('kwh-field')), '٧٠٠٠');
     await tester.pump();
     await tester.scrollUntilVisible(find.byKey(const Key('bill-card')), 300, scrollable: list);
