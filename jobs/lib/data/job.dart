@@ -15,6 +15,19 @@ class Job {
   final String salary;
   final String logo;
 
+  /// World index only: country code (ISO, or REMOTE), field key, the
+  /// employer board and its job id (to read the description live), whether the
+  /// job is remote, and which country's description files hold its text.
+  final String country;
+  final String category;
+  final String board;
+  final String boardJobId;
+  final bool remote;
+  final String descIn;
+
+  /// Normalised search text, built when the index is parsed (not stored).
+  final String hay;
+
   const Job({
     required this.id,
     required this.title,
@@ -29,9 +42,47 @@ class Job {
     this.type = '',
     this.salary = '',
     this.logo = '',
+    this.country = '',
+    this.category = '',
+    this.board = '',
+    this.boardJobId = '',
+    this.remote = false,
+    this.descIn = '',
+    this.hay = '',
   });
 
-  String get plainDescription => htmlToText(description);
+  /// Jobs from the world index (jobs.maelumatii.com/api) carry this id prefix.
+  static const worldPrefix = 'w:';
+  bool get isWorld => id.startsWith(worldPrefix);
+
+  /// Jobs whose page is on jobs.maelumatii.com (Arabic summary, share link).
+  bool get isSite => url.startsWith('https://jobs.maelumatii.com/');
+
+  /// Where "apply" goes: the original ad (site jobs keep it in [sourceUrl]).
+  String get applyUrl => isSite && sourceUrl.startsWith('http') ? sourceUrl : url;
+
+  Job copyWith({String? description}) => Job(
+        id: id,
+        title: title,
+        company: company,
+        url: url,
+        source: source,
+        sourceUrl: sourceUrl,
+        location: location,
+        description: description ?? this.description,
+        posted: posted,
+        tags: tags,
+        type: type,
+        salary: salary,
+        logo: logo,
+        country: country,
+        category: category,
+        board: board,
+        boardJobId: boardJobId,
+        remote: remote,
+        descIn: descIn,
+        hay: hay,
+      );
 
   Map<String, dynamic> toJson() => {
         'id': id,
@@ -47,6 +98,12 @@ class Job {
         'type': type,
         'salary': salary,
         'logo': logo,
+        if (country.isNotEmpty) 'country': country,
+        if (category.isNotEmpty) 'category': category,
+        if (board.isNotEmpty) 'board': board,
+        if (boardJobId.isNotEmpty) 'boardJobId': boardJobId,
+        if (remote) 'remote': true,
+        if (descIn.isNotEmpty) 'descIn': descIn,
       };
 
   factory Job.fromJson(Map<String, dynamic> j) => Job(
@@ -63,6 +120,12 @@ class Job {
         type: '${j['type'] ?? ''}',
         salary: '${j['salary'] ?? ''}',
         logo: '${j['logo'] ?? ''}',
+        country: '${j['country'] ?? ''}',
+        category: '${j['category'] ?? ''}',
+        board: '${j['board'] ?? ''}',
+        boardJobId: '${j['boardJobId'] ?? ''}',
+        remote: j['remote'] == true,
+        descIn: '${j['descIn'] ?? ''}',
       );
 }
 

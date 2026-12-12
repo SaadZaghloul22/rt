@@ -1,14 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:workmanager/workmanager.dart';
 
 import '../l10n/strings.dart';
 import 'jobs_service.dart';
+import 'world_jobs.dart';
 
 const jobsTask = 'jobs.daily';
 const alertOnKey = 'ja_on';
 const alertQueryKey = 'ja_q';
+
+/// Country code of the alert, or REMOTE_FEEDS for the remote feeds.
+const alertCountryKey = 'ja_c';
 const seenKey = 'ja_seen';
 
 /// New job ids since the last check. The first check only records what exists,
@@ -65,7 +70,7 @@ class JobNotifier {
   }
 }
 
-/// Daily background check for new remote jobs matching the saved search.
+/// Daily background check for new jobs matching the saved search.
 @pragma('vm:entry-point')
 void jobsDispatcher() {
   Workmanager().executeTask((task, input) async {
@@ -74,8 +79,14 @@ void jobsDispatcher() {
       await prefs.reload();
       if (!(prefs.getBool(alertOnKey) ?? false)) return true;
       final q = prefs.getString(alertQueryKey) ?? '';
+      final cc = prefs.getString(alertCountryKey) ?? 'REMOTE_FEEDS';
       final lang = prefs.getString('lang') ?? 'ar';
-      final jobs = await JobsService().search(q);
+      final jobs = cc == 'REMOTE_FEEDS'
+          ? await JobsService().search(q)
+          : WorldJobsService.search(
+              await WorldJobsService(cacheDir: getApplicationSupportDirectory).country(cc, force: true),
+              query: q,
+            ).jobs;
       final r = newJobs(jobs.map((j) => j.id).toList(), prefs.getStringList(seenKey) ?? const []);
       await prefs.setStringList(seenKey, r.seen);
       if (r.fresh.isNotEmpty) await JobNotifier.instance.showNew(r.fresh.length, q.isEmpty ? '—' : q, lang);
@@ -88,11 +99,14 @@ void jobsDispatcher() {
 }
 
 /// Turns the daily check on (for [query]) or off.
-Future<void> setJobAlert(SharedPreferences prefs, {required bool on, String query = ''}) async {
+Future<void> setJobAlert(SharedPreferences prefs, {required bool on, String query = '', String country = 'REMOTE_FEEDS'}) async {
   await prefs.setBool(alertOnKey, on);
   if (on) {
-    if (prefs.getString(alertQueryKey) != query) await prefs.remove(seenKey);
+    if (prefs.getString(alertQueryKey) != query || (prefs.getString(alertCountryKey) ?? 'REMOTE_FEEDS') != country) {
+      await prefs.remove(seenKey);
+    }
     await prefs.setString(alertQueryKey, query);
+    await prefs.setString(alertCountryKey, country);
   }
   try {
     await Workmanager().initialize(jobsDispatcher);

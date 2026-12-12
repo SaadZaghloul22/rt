@@ -5,6 +5,7 @@ import '../core/theme.dart';
 import '../data/sites.dart';
 import '../l10n/strings.dart';
 import '../main.dart';
+import '../services/world_jobs.dart';
 import '../state/app_state.dart';
 import '../widgets/common.dart';
 
@@ -26,6 +27,25 @@ class SearchScreenState extends State<SearchScreen> {
     super.initState();
     final app = context.read<AppState>();
     _target = TextEditingController(text: app.target.isNotEmpty ? app.target : app.cv.title);
+    _target.addListener(_onTarget);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _prefetch(app.country));
+  }
+
+  void _onTarget() {
+    if (mounted) setState(() {});
+  }
+
+  /// Loads the country's jobs in the background so the count shows here.
+  void _prefetch(String cc) {
+    if (!mounted) return;
+    context.read<WorldJobsService>().country(cc).then((_) {
+      if (mounted) setState(() {});
+    }).catchError((_) {});
+  }
+
+  void _showJobs(String cc) {
+    FocusScope.of(context).unfocus();
+    HomeShell.of(context)?.openJobs(_query, country: cc);
   }
 
   @override
@@ -96,12 +116,35 @@ class SearchScreenState extends State<SearchScreen> {
                     key: Key('country-${x.code}'),
                     label: Text('${x.flag} ${x.name(app.lang)}'),
                     selected: x.code == app.country,
-                    onSelected: (_) => app.setCountry(x.code),
+                    onSelected: (_) {
+                      app.setCountry(x.code);
+                      _prefetch(x.code);
+                    },
                   );
                 },
               ),
             ),
             const SizedBox(height: 14),
+            FilledButton.icon(
+              key: const Key('show-jobs'),
+              onPressed: () => _showJobs(c.code),
+              icon: const Icon(Icons.work_outline),
+              label: Text(context.t('show_jobs', {'c': c.name(app.lang)})),
+              style: FilledButton.styleFrom(padding: const EdgeInsets.symmetric(vertical: 14)),
+            ),
+            Builder(builder: (context) {
+              final all = context.read<WorldJobsService>().cached(c.code);
+              if (all == null) return const SizedBox(height: 4);
+              final n = WorldJobsService.search(all, query: _query).jobs.length;
+              return Padding(
+                padding: const EdgeInsets.only(top: 6, bottom: 2),
+                child: Text(context.t('jobs_now', {'n': '$n'}),
+                    key: const Key('jobs-now'),
+                    textAlign: TextAlign.center,
+                    style: TextStyle(fontSize: 12.5, color: scheme.onSurfaceVariant, fontWeight: FontWeight.w600)),
+              );
+            }),
+            const SizedBox(height: 8),
             AiButton(key: const Key('plan'), label: context.t('make_plan'), loading: _loading, onPressed: makePlan),
             if (!app.cv.isEmpty)
               Padding(
@@ -138,7 +181,8 @@ class SearchScreenState extends State<SearchScreen> {
               if (plan.titlesEn.isNotEmpty) ...[
                 const SizedBox(height: 10),
                 OutlinedButton.icon(
-                  onPressed: () => HomeShell.of(context)?.openJobs(_active ?? plan.titlesEn.first),
+                  key: const Key('title-jobs'),
+                  onPressed: () => HomeShell.of(context)?.openJobs(_active ?? plan.titlesEn.first, country: c.code),
                   icon: const Icon(Icons.public),
                   label: Text(context.t('remote_cta')),
                 ),

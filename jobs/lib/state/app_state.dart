@@ -19,6 +19,9 @@ class AppState extends ChangeNotifier {
   String lang = 'ar';
   int themeMode = 0;
   String country = 'SA';
+
+  /// Country shown in the jobs tab (ISO code or REMOTE).
+  String jobsCountry = 'SA';
   String target = '';
   Cv cv = Cv();
   Cv? _undo;
@@ -30,6 +33,7 @@ class AppState extends ChangeNotifier {
     lang = prefs.getString('lang') ?? 'ar';
     themeMode = prefs.getInt('theme') ?? 0;
     country = prefs.getString('country') ?? 'SA';
+    jobsCountry = prefs.getString('jobs_country') ?? country;
     target = prefs.getString('target') ?? '';
     final c = prefs.getString('cv');
     if (c != null) {
@@ -78,6 +82,12 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
+  void setJobsCountry(String v) {
+    jobsCountry = v;
+    prefs.setString('jobs_country', v);
+    notifyListeners();
+  }
+
   void setTarget(String v) {
     target = v;
     prefs.setString('target', v);
@@ -117,6 +127,14 @@ class AppState extends ChangeNotifier {
     }
     prefs.setStringList('saved', saved.map((s) => jsonEncode(s.toJson())).toList());
     notifyListeners();
+  }
+
+  /// Replaces a saved job with a fuller copy (same id), e.g. after its description loads.
+  void updateSaved(Job j) {
+    final i = saved.indexWhere((s) => s.id == j.id);
+    if (i < 0) return;
+    saved[i] = j;
+    prefs.setStringList('saved', saved.map((s) => jsonEncode(s.toJson())).toList());
   }
 
   void setPlan(SearchPlan p, String forTarget) {

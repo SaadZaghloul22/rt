@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:intl/date_symbol_data_local.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -16,6 +17,7 @@ import 'services/ai_service.dart';
 import 'services/career_ai.dart';
 import 'services/jobs_service.dart';
 import 'services/store_prompts.dart';
+import 'services/world_jobs.dart';
 import 'state/app_state.dart';
 
 Future<void> main() async {
@@ -30,15 +32,17 @@ Future<void> main() async {
     app: AppState(prefs),
     ai: CareerAi(PollinationsBackend()),
     jobs: JobsService(),
+    world: WorldJobsService(cacheDir: getApplicationSupportDirectory),
   ));
 }
 
-/// Providers for the app; tests pass fakes for the AI and the jobs feed.
+/// Providers for the app; tests pass fakes for the AI and the jobs feeds.
 class JobsRoot extends StatelessWidget {
   final AppState app;
   final CareerAi ai;
   final JobsService jobs;
-  const JobsRoot({super.key, required this.app, required this.ai, required this.jobs});
+  final WorldJobsService world;
+  const JobsRoot({super.key, required this.app, required this.ai, required this.jobs, required this.world});
 
   @override
   Widget build(BuildContext context) => MultiProvider(
@@ -46,6 +50,7 @@ class JobsRoot extends StatelessWidget {
           ChangeNotifierProvider.value(value: app),
           Provider.value(value: ai),
           Provider.value(value: jobs),
+          Provider.value(value: world),
         ],
         child: const JobsApp(),
       );
@@ -112,11 +117,11 @@ class HomeShellState extends State<HomeShell> {
     if (i == 1) WidgetsBinding.instance.addPostFrameCallback((_) => jobsKey.currentState?.ensureLoaded());
   }
 
-  /// Opens the jobs tab already searching for [query].
-  void openJobs(String query) {
+  /// Opens the jobs tab already searching for [query] in [country].
+  void openJobs(String query, {String? country}) {
     ScaffoldMessenger.of(context).hideCurrentSnackBar();
     setState(() => tab = 1);
-    WidgetsBinding.instance.addPostFrameCallback((_) => jobsKey.currentState?.searchFor(query));
+    WidgetsBinding.instance.addPostFrameCallback((_) => jobsKey.currentState?.searchFor(query, country: country));
   }
 
   @override

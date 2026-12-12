@@ -1,7 +1,13 @@
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'dart:convert';
+
 import 'package:ai_jobs/data/cv.dart';
+import 'package:ai_jobs/data/terms.dart';
+import 'package:ai_jobs/services/world_jobs.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:ai_jobs/data/job.dart';
 import 'package:ai_jobs/data/sites.dart';
 import 'package:ai_jobs/main.dart';
@@ -39,6 +45,34 @@ class FakeJobs extends JobsService {
   Future<List<Job>> search(String keyword) async =>
       keyword.trim().isEmpty ? jobs : jobs.where((j) => JobsService.matches(j, keyword)).toList();
 }
+
+class FakeWorld extends WorldJobsService {
+  final List<Job> jobs;
+  FakeWorld(this.jobs);
+  @override
+  Future<WorldMeta> loadMeta({bool force = false}) async => const WorldMeta(total: 2, countries: {'SA': 2, 'AE': 1});
+  @override
+  Future<List<Job>> country(String cc, {bool force = false}) async => jobs;
+  @override
+  List<Job>? cached(String cc) => jobs;
+  @override
+  Future<String> description(Job j) async => 'Full description for ${j.title}';
+}
+
+Job wj(String id, String title, String company, {String cc = 'SA', String cat = 'other', String loc = 'Riyadh'}) => Job(
+      id: '${Job.worldPrefix}$id',
+      title: title,
+      company: company,
+      url: 'https://jobs.example/$id',
+      source: 'gh',
+      sourceUrl: '',
+      location: loc,
+      country: cc,
+      category: cat,
+      type: 'F',
+      posted: DateTime.now(),
+      hay: buildHay(title, company, loc, cat, cc),
+    );
 
 ByteData font(String name) => ByteData.sublistView(Uint8List.fromList(File('assets/fonts/$name').readAsBytesSync()));
 
@@ -259,6 +293,82 @@ void main() {
     });
   });
 
+  group('world index', () {
+    test('crc32 matches Python zlib.crc32', () {
+      expect(crc32(utf8.encode('hello')), 907060870);
+      expect(crc32(utf8.encode('fursa-gh-namaa-8866688002')), crc32(utf8.encode('fursa-gh-namaa-8866688002')));
+    });
+
+    test('parses a country file', () {
+      final body = jsonEncode({
+        'n': 3,
+        'total': 2,
+        'jobs': [
+          {'i': 'gh-acme-1', 't': 'Senior Accountant', 'c': 'Acme', 'l': 'Riyadh', 'y': 'F', 'p': '2026-12-10', 'u': 'https://boards.greenhouse.io/acme/jobs/1', 'g': 'finance', 's': 'gh', 'b': 'acme', 'x': '1'},
+          {'i': 'fursa-x', 't': 'مهندس مدني', 'c': 'شركة', 'l': 'جدة', 'p': '2026-12-11', 'u': 'https://jobs.maelumatii.com/jobs/x', 'a': 'https://apply.example/x', 'g': 'engineering', 's': 'fursa', 'd': 1, 'r': 1},
+          {'i': 'bad', 't': '', 'u': 'https://x'},
+        ]
+      });
+      final jobs = WorldJobsService.parseShard(body, 'SA');
+      expect(jobs.length, 2);
+      expect(jobs.first.id, 'w:gh-acme-1');
+      expect(jobs.first.board, 'acme');
+      expect(jobs.first.boardJobId, '1');
+      expect(jobs.first.descIn, '');
+      expect(jobs.last.descIn, 'SA');
+      expect(jobs.last.remote, isTrue);
+      expect(jobs.last.isSite, isTrue);
+      expect(jobs.last.applyUrl, 'https://apply.example/x');
+      expect(jobs.first.applyUrl, 'https://boards.greenhouse.io/acme/jobs/1');
+      expect(jobs.first.hay, contains('saudi'));
+      expect(jobs.first.hay, contains('السعوديه'));
+    });
+
+    test('Arabic queries find English ads; short words are whole words', () {
+      final all = [
+        wj('1', 'Senior Accountant', 'Acme', cat: 'finance'),
+        wj('2', 'Registered Nurse', 'Clinic', cat: 'healthcare'),
+        wj('3', 'Sales Manager', 'Shop', cat: 'sales'),
+        wj('4', 'Three Point Lead', 'Co'),
+        wj('5', 'HR Generalist', 'People', cat: 'hr', cc: 'AE', loc: 'Dubai'),
+      ];
+      List<String> ids(String q) => WorldJobsService.search(all, query: q).jobs.map((j) => j.id.substring(2)).toList();
+      expect(ids('محاسب'), ['1']);
+      expect(ids('ممرضة'), ['2']);
+      expect(ids('مدير مبيعات'), ['3']);
+      expect(ids('hr'), ['5']);
+      expect(ids('Dubai hr'), ['5']);
+      expect(ids('الإمارات'), ['5']);
+      final near = WorldJobsService.search(all, query: 'Senior Accountant Cairo');
+      expect(near.exact, isFalse);
+      expect(near.jobs.first.id, 'w:1');
+      expect(WorldJobsService.search(all, category: 'sales').jobs.single.id, 'w:3');
+    });
+
+    test('descriptions come from the bucket files', () async {
+      final raw = 'fursa-x';
+      final b = crc32(utf8.encode(raw)) % 3;
+      final client = MockClient((r) async {
+        if (r.url.path.endsWith('/c/SA.json')) {
+          return http.Response.bytes(utf8.encode(jsonEncode({'n': 3, 'jobs': [{'i': raw, 't': 'T', 'u': 'https://jobs.maelumatii.com/jobs/x', 'd': 1}]})), 200);
+        }
+        if (r.url.path.endsWith('/d/SA/$b.json')) {
+          return http.Response.bytes(utf8.encode(jsonEncode({raw: 'نص الوظيفة'})), 200);
+        }
+        return http.Response('no', 404);
+      });
+      final w = WorldJobsService(client: client);
+      final jobs = await w.country('SA');
+      expect(await w.description(jobs.single), 'نص الوظيفة');
+    });
+
+    test('meta lists countries', () {
+      final m = WorldMeta.parse({'updated': '2026-12-12T01:56Z', 'total': 5, 'countries': {'US': 3, 'SA': 2, 'XX': 0}});
+      expect(m.countries.keys, ['US', 'SA']);
+      expect(m.updated, isNotNull);
+    });
+  });
+
   group('app', () {
     setUpAll(() async {
       await initializeDateFormatting('ar');
@@ -277,6 +387,10 @@ void main() {
           Job(id: 'a', title: 'Senior Accountant', company: 'Acme', url: 'https://x', source: 'Jobicy', sourceUrl: 'https://jobicy.com'),
           Job(id: 'b', title: 'UX Designer', company: 'Studio', url: 'https://y', source: 'Remote OK', sourceUrl: 'https://remoteok.com'),
         ]),
+        world: FakeWorld([
+          wj('a', 'Senior Accountant', 'Acme', cat: 'finance'),
+          wj('b', 'UX Designer', 'Studio', cat: 'design'),
+        ]),
       ));
       await tester.pumpAndSettle();
       return app;
@@ -294,14 +408,30 @@ void main() {
       expect(app.plan?.titlesEn, ['Senior Accountant']);
       expect(app.target, 'محاسب');
 
-      await tester.scrollUntilVisible(find.byIcon(Icons.public), 200, scrollable: find.byType(Scrollable).first);
-      await tester.tap(find.byIcon(Icons.public));
+      await tester.scrollUntilVisible(find.byKey(const Key('title-jobs')), 200, scrollable: find.byType(Scrollable).first);
+      await tester.tap(find.byKey(const Key('title-jobs')));
       await tester.pumpAndSettle();
       expect(find.text('Senior Accountant'), findsWidgets);
       expect(find.text('UX Designer'), findsNothing);
-      await tester.tap(find.byIcon(Icons.bookmark_border).first);
+      await tester.tap(find.byIcon(Icons.bookmark_border).last);
       await tester.pumpAndSettle();
-      expect(app.saved.single.id, 'a');
+      expect(app.saved.single.id, 'w:a');
+
+      // Arabic search finds English ads
+      await tester.enterText(find.byKey(const Key('jobs-q')), 'مصمم');
+      await tester.pump(const Duration(milliseconds: 400));
+      await tester.pumpAndSettle();
+      expect(find.text('UX Designer'), findsOneWidget);
+      expect(find.text('Senior Accountant'), findsNothing);
+
+      // details load inside the app; saved copy gets the description
+      await tester.enterText(find.byKey(const Key('jobs-q')), '');
+      await tester.pump(const Duration(milliseconds: 400));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Senior Accountant').first);
+      await tester.pumpAndSettle();
+      expect(find.text('Full description for Senior Accountant'), findsOneWidget);
+      expect(app.saved.single.description, 'Full description for Senior Accountant');
     });
 
     testWidgets('CV: AI summary, export button, language switch', (tester) async {
@@ -348,7 +478,8 @@ void main() {
     test('alert switch stores the query and resets seen ids for a new one', () async {
       SharedPreferences.setMockInitialValues({'ja_seen': ['a'], 'ja_q': 'old'});
       final prefs = await SharedPreferences.getInstance();
-      await setJobAlert(prefs, on: true, query: 'designer');
+      await setJobAlert(prefs, on: true, query: 'designer', country: 'AE');
+      expect(prefs.getString(alertCountryKey), 'AE');
       expect(prefs.getBool('ja_on'), isTrue);
       expect(prefs.getString('ja_q'), 'designer');
       expect(prefs.getStringList('ja_seen'), isNull);

@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:share_plus/share_plus.dart';
 
 import '../data/job.dart';
+import '../data/terms.dart';
 import '../l10n/strings.dart';
 import '../services/career_ai.dart';
 import '../state/app_state.dart';
 import '../services/letter_export.dart';
+import '../services/world_jobs.dart';
 import '../widgets/common.dart';
 import '../widgets/ai_results.dart';
 import 'jobs_screen.dart';
@@ -27,13 +30,40 @@ class _JobDetailScreenState extends State<JobDetailScreen> {
   List<QA>? _qa;
   final _scroll = ScrollController();
 
+  /// The job with its description once loaded (world jobs load it on open).
+  late Job _job = widget.job;
+  Future<void>? _descLoad;
+  bool _descFailed = false;
+
+  @override
+  void initState() {
+    super.initState();
+    if (_job.isWorld && _job.description.isEmpty) _descLoad = _loadDescription();
+  }
+
+  Future<void> _loadDescription() async {
+    final text = await context.read<WorldJobsService>().description(_job);
+    if (!mounted) return;
+    setState(() {
+      if (text.isNotEmpty) {
+        _job = _job.copyWith(description: text);
+        // keep the saved copy complete
+        final app = context.read<AppState>();
+        if (app.isSaved(_job)) app.updateSaved(_job);
+      } else {
+        _descFailed = true;
+      }
+      _descLoad = null;
+    });
+  }
+
   @override
   void dispose() {
     _scroll.dispose();
     super.dispose();
   }
 
-  String get _text => CareerAi.jobText(widget.job);
+  String get _text => CareerAi.jobText(_job);
 
   bool _cvReady(AppState app) => app.cv.title.trim().isNotEmpty || app.cv.experience.any((e) => !e.isEmpty);
 
@@ -44,6 +74,8 @@ class _JobDetailScreenState extends State<JobDetailScreen> {
       return;
     }
     setState(() => _loading = act);
+    if (_descLoad != null) await _descLoad;
+    if (!mounted) return;
     switch (act) {
       case _Act.digest:
         final r = await runAi(context, (ai) => ai.digest(_text, app.lang));
@@ -55,7 +87,7 @@ class _JobDetailScreenState extends State<JobDetailScreen> {
         final r = await runAi(context, (ai) => ai.coverLetter(app.cv, _text, app.cv.lang));
         if (r != null) _cover = r;
       case _Act.prep:
-        final r = await runAi(context, (ai) => ai.interview(widget.job.title, app.lang, jobText: _text));
+        final r = await runAi(context, (ai) => ai.interview(_job.title, app.lang, jobText: _text));
         if (r != null) _qa = r;
     }
     if (!mounted) return;
@@ -74,7 +106,7 @@ class _JobDetailScreenState extends State<JobDetailScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final job = widget.job;
+    final job = _job;
     final app = context.watch<AppState>();
     final scheme = Theme.of(context).colorScheme;
     final saved = app.isSaved(job);
@@ -82,6 +114,11 @@ class _JobDetailScreenState extends State<JobDetailScreen> {
     return Scaffold(
       appBar: AppBar(
         actions: [
+          IconButton(
+            tooltip: context.t('share'),
+            icon: const Icon(Icons.share_outlined),
+            onPressed: () => SharePlus.instance.share(ShareParams(text: '${job.title} — ${job.company}\n${job.url}')),
+          ),
           IconButton(
             tooltip: context.t(saved ? 'unsave' : 'save'),
             icon: Icon(saved ? Icons.bookmark : Icons.bookmark_border, color: saved ? scheme.secondary : null),
@@ -98,31 +135,38 @@ class _JobDetailScreenState extends State<JobDetailScreen> {
             const SizedBox(width: 12),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(job.title, textDirection: TextDirection.ltr, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800, height: 1.35)),
-                Text(job.company, textDirection: TextDirection.ltr, style: TextStyle(color: scheme.primary, fontWeight: FontWeight.w700)),
+                Text(job.title, textDirection: textDir(job.title), style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800, height: 1.35)),
+                Text(job.company, textDirection: textDir(job.company), style: TextStyle(color: scheme.primary, fontWeight: FontWeight.w700)),
               ]),
             ),
           ]),
           const SizedBox(height: 10),
           Wrap(spacing: 8, runSpacing: 8, children: [
-            _pill(context, Icons.place_outlined, job.location),
-            if (job.type.isNotEmpty) _pill(context, Icons.badge_outlined, job.type),
+            if (placeOf(job, app.lang).isNotEmpty) _pill(context, Icons.place_outlined, placeOf(job, app.lang)),
+            if (job.isWorld && typeName(job.type, app.lang).isNotEmpty) _pill(context, Icons.badge_outlined, typeName(job.type, app.lang)),
+            if (!job.isWorld && job.type.isNotEmpty) _pill(context, Icons.badge_outlined, job.type),
+            if (job.isWorld && categoryName(job.category, app.lang).isNotEmpty) _pill(context, Icons.category_outlined, categoryName(job.category, app.lang)),
             if (job.salary.isNotEmpty) _pill(context, Icons.payments_outlined, job.salary),
             if (job.posted != null) _pill(context, Icons.schedule, context.t('posted', {'d': relativeDate(job.posted!, app.lang)})),
           ]),
           const SizedBox(height: 14),
           FilledButton.icon(
             key: const Key('apply'),
-            onPressed: () => openLink(job.url),
+            onPressed: () => openLink(job.applyUrl),
             icon: const Icon(Icons.open_in_new),
             label: Text(context.t('apply')),
             style: FilledButton.styleFrom(padding: const EdgeInsets.symmetric(vertical: 14)),
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: 6),
+          Text(context.t('apply_note'), textAlign: TextAlign.center, style: TextStyle(fontSize: 11.5, color: scheme.onSurfaceVariant, height: 1.5)),
           Center(
             child: TextButton(
-              onPressed: () => openLink(job.sourceUrl),
-              child: Text(context.t('via', {'s': job.source}), style: TextStyle(fontSize: 12, color: scheme.onSurfaceVariant)),
+              onPressed: () => openLink(job.isWorld ? job.url : job.sourceUrl),
+              child: Text(
+                  job.isSite
+                      ? context.t('site_page')
+                      : context.t('via', {'s': job.isWorld ? sourceName(job.source, app.lang) : job.source}),
+                  style: TextStyle(fontSize: 12, color: scheme.onSurfaceVariant)),
             ),
           ),
           Wrap(spacing: 8, runSpacing: 8, alignment: WrapAlignment.center, children: [
@@ -150,8 +194,12 @@ class _JobDetailScreenState extends State<JobDetailScreen> {
           Card(
             child: Padding(
               padding: const EdgeInsets.all(16),
-              child: SelectableText(desc.isEmpty ? '—' : desc,
-                  textDirection: TextDirection.ltr, style: const TextStyle(fontSize: 14, height: 1.65)),
+              child: _descLoad != null
+                  ? const Padding(padding: EdgeInsets.all(20), child: Center(child: CircularProgressIndicator()))
+                  : SelectableText(desc.isEmpty ? (_descFailed ? context.t('desc_error') : '—') : desc,
+                      key: const Key('job-desc'),
+                      textDirection: desc.isEmpty ? null : textDir(desc.substring(0, desc.length.clamp(0, 300))),
+                      style: const TextStyle(fontSize: 14, height: 1.65)),
             ),
           ),
         ],

@@ -9,6 +9,8 @@ import 'package:ai_jobs/screens/job_detail_screen.dart';
 import 'package:ai_jobs/services/ai_service.dart';
 import 'package:ai_jobs/services/career_ai.dart';
 import 'package:ai_jobs/services/jobs_service.dart';
+import 'package:ai_jobs/services/world_jobs.dart';
+import 'package:ai_jobs/screens/jobs_screen.dart' show JobCard;
 import 'package:ai_jobs/state/app_state.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
@@ -180,6 +182,18 @@ void main() {
       }
     });
     debugPrint('LIVE JOBS ${jobs.length}');
+
+    // Live world index from jobs.maelumatii.com: the shots also check it end to end.
+    // Loaded here (real async); the screens then read it from memory.
+    final world = WorldJobsService();
+    await tester.runAsync(() async {
+      final meta = await world.loadMeta();
+      final sa = await world.country('SA');
+      final desc = await world.description(sa.first);
+      debugPrint('WORLD ${meta.total} jobs, ${meta.countries.length} countries; SA ${sa.length}; first desc ${desc.length} chars');
+      expect(sa, isNotEmpty);
+      expect(desc, isNotEmpty);
+    });
     if (jobs.isEmpty) {
       jobs = [
         Job(id: '1', title: 'Senior Accountant', company: 'Finly', location: 'EMEA', url: 'https://jobicy.com', source: 'Jobicy', sourceUrl: 'https://jobicy.com', posted: DateTime.now(), salary: '50k–70k USD', description: 'We are hiring a senior accountant to own month-end close, IFRS reporting and VAT.'),
@@ -226,7 +240,7 @@ void main() {
       final app = AppState(await SharedPreferences.getInstance());
       await tester.pumpWidget(RepaintBoundary(
         key: shotKey,
-        child: JobsRoot(app: app, ai: CareerAi(Replay(answers)), jobs: FixedJobs(jobs)),
+        child: JobsRoot(app: app, ai: CareerAi(Replay(answers)), jobs: FixedJobs(jobs), world: world),
       ));
       await settle(tester, 1200);
       await shot(tester, '${lang}_00_empty');
@@ -241,10 +255,13 @@ void main() {
 
       final shell = tester.state<HomeShellState>(find.byType(HomeShell));
       shell.go(1);
-      await settle(tester, 1500);
+      await settle(tester, 4000);
+      expect(find.byType(JobCard), findsWidgets);
       await shot(tester, '${lang}_03_jobs');
-      await tester.tap(find.text(jobs.first.title).first);
-      await settle(tester, 1200);
+      await tester.tap(find.byType(JobCard).first);
+      await settle(tester, 4000);
+      expect(find.byKey(const Key('job-desc')), findsOneWidget);
+      await shot(tester, '${lang}_03b_job');
       await tester.tap(find.text(lang == 'ar' ? 'مدى توافقي' : 'My match'));
       await settle(tester, 1500);
       await tester.drag(find.byType(ListView).last, const Offset(0, -330));
