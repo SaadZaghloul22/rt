@@ -84,6 +84,8 @@ class Job {
         hay: hay,
       );
 
+  String get plainDescription => htmlToText(description);
+
   Map<String, dynamic> toJson() => {
         'id': id,
         'title': title,

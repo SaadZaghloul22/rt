@@ -153,7 +153,8 @@ class WorldJobsService {
 
   Future<String> _fromBuckets(Job j) async {
     final cc = j.descIn;
-    final n = _shards[cc]?.buckets ?? (await country(cc).then((_) => _shards[cc]?.buckets ?? 1));
+    if (_shards[cc] == null) await country(cc);
+    final n = _shards[cc]?.buckets ?? 1;
     final raw = j.id.substring(Job.worldPrefix.length);
     final b = crc32(utf8.encode(raw)) % (n < 1 ? 1 : n);
     final body = await _get('$base/d/$cc/$b.json', cacheName: 'd_${cc}_$b.json');
