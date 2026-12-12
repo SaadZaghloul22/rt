@@ -263,7 +263,7 @@ class LedgerDb {
     return MonthTotals((r.first['g'] as int?) ?? 0, (r.first['c'] as int?) ?? 0, (r.first['n'] as int?) ?? 0);
   }
 
-  Future<Summary> summary({DateTime? now}) async {
+  Future<LedgerSummary> summary({DateTime? now}) async {
     final t = now ?? DateTime.now();
     final today = dayStart(t).millisecondsSinceEpoch;
     final r = await db.rawQuery('''SELECT
@@ -275,7 +275,7 @@ class LedgerDb {
       FROM customers''', [today]);
     final m = await monthTotals(t);
     final x = r.first;
-    return Summary(
+    return LedgerSummary(
       owed: (x['owed'] as int?) ?? 0,
       advance: (x['adv'] as int?) ?? 0,
       customers: (x['n'] as int?) ?? 0,

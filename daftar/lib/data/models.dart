@@ -112,7 +112,7 @@ enum CustomerFilter { all, owing, overdue, settled }
 
 enum CustomerSort { recent, highest, name }
 
-class Summary {
+class LedgerSummary {
   final int owed;
   final int advance;
   final int customers;
@@ -120,7 +120,7 @@ class Summary {
   final int overdue;
   final int monthGiven;
   final int monthCollected;
-  const Summary({
+  const LedgerSummary({
     this.owed = 0,
     this.advance = 0,
     this.customers = 0,

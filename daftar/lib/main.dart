@@ -117,7 +117,7 @@ class DaftarAppState extends State<DaftarApp> with WidgetsBindingObserver {
       ],
       home: const HomeScreen(),
       builder: (context, child) => Stack(children: [
-        if (child != null) child,
+        ?child,
         if (locked) Positioned.fill(child: LockScreen(onUnlocked: () => setState(() => locked = false))),
       ]),
     );

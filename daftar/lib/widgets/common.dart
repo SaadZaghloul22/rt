@@ -110,7 +110,7 @@ class SectionTitle extends StatelessWidget {
             child: Text(text,
                 style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Theme.of(context).colorScheme.primary)),
           ),
-          if (trailing != null) trailing!,
+          ?trailing,
         ]),
       );
 }

@@ -9,7 +9,7 @@ class Ledger extends ChangeNotifier {
   Ledger(this.db);
 
   int revision = 0;
-  Summary summary = const Summary();
+  LedgerSummary summary = const LedgerSummary();
 
   Future<void> refresh() async {
     summary = await db.summary();

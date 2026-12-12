@@ -232,7 +232,7 @@ class HomeScreenState extends State<HomeScreen> {
         ]),
       );
 
-  Widget _filters(BuildContext context, Summary s) {
+  Widget _filters(BuildContext context, LedgerSummary s) {
     final items = [
       (CustomerFilter.all, 'f_all', s.customers),
       (CustomerFilter.owing, 'f_owing', s.owing),
@@ -262,7 +262,7 @@ class HomeScreenState extends State<HomeScreen> {
 }
 
 class _SummaryCard extends StatelessWidget {
-  final Summary summary;
+  final LedgerSummary summary;
   final ValueChanged<CustomerFilter> onTap;
   const _SummaryCard({required this.summary, required this.onTap});
 
