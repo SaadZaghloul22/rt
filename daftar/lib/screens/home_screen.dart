@@ -343,7 +343,7 @@ class _Pill extends StatelessWidget {
             child: Row(mainAxisSize: MainAxisSize.min, children: [
               Icon(icon, size: 16, color: color ?? Colors.white),
               const SizedBox(width: 6),
-              Text(text, style: TextStyle(color: color ?? Colors.white, fontSize: 13, fontWeight: FontWeight.w600)),
+              Flexible(child: Text(text, style: TextStyle(color: color ?? Colors.white, fontSize: 13, fontWeight: FontWeight.w600))),
             ]),
           ),
         ),

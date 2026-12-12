@@ -102,7 +102,8 @@ class AppTheme {
       ),
       chipTheme: base.chipTheme.copyWith(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        labelStyle: const TextStyle(fontFamily: 'Cairo', fontSize: 13.5, fontWeight: FontWeight.w600),
+        labelStyle: TextStyle(fontFamily: 'Cairo', fontSize: 13.5, fontWeight: FontWeight.w600, color: scheme.onSurface),
+        secondaryLabelStyle: TextStyle(fontFamily: 'Cairo', fontSize: 13.5, fontWeight: FontWeight.w700, color: scheme.onSecondaryContainer),
         side: BorderSide(color: scheme.outlineVariant),
       ),
       floatingActionButtonTheme: FloatingActionButtonThemeData(

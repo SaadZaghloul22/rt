@@ -288,9 +288,11 @@ class _Header extends StatelessWidget {
                 child: Row(mainAxisSize: MainAxisSize.min, children: [
                   Icon(Icons.event_rounded, size: 16, color: isLate ? AppColors.debt(context) : const Color(0xFFB57A1E)),
                   const SizedBox(width: 6),
-                  Text(
-                    context.t(isLate ? 'due_late' : 'due_on', {'d': dateText(due, lang)}),
-                    style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: isLate ? AppColors.debt(context) : const Color(0xFFB57A1E)),
+                  Flexible(
+                    child: Text(
+                      context.t(isLate ? 'due_late' : 'due_on', {'d': dateText(due, lang)}),
+                      style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: isLate ? AppColors.debt(context) : const Color(0xFFB57A1E)),
+                    ),
                   ),
                 ]),
               ),

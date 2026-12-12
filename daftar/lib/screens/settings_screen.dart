@@ -148,7 +148,11 @@ class SettingsScreen extends StatelessWidget {
             leading: const Icon(Icons.chat_outlined),
             title: Text(context.t('template')),
             subtitle: Text(
-              (app.template.isEmpty ? context.t('msg_default') : app.template).replaceAll('\n', ' '),
+              (app.template.isEmpty ? context.t('msg_default') : app.template)
+                  .replaceAll('{name}', '«${context.t('customer_name')}»')
+                  .replaceAll('{amount}', money(125 * unit, symbol: app.symbol, lang: app.lang, decimals: app.decimals))
+                  .replaceAll('{shop}', app.shop.isEmpty ? context.t('msg_shop_fallback') : app.shop)
+                  .replaceAll('\n', ' '),
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
             ),

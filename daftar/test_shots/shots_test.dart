@@ -79,7 +79,7 @@ Future<void> fill(LedgerDb db, String lang) async {
       await db.addEntry(
         customerId: id,
         kind: credit ? EntryKind.credit : EntryKind.payment,
-        amount: (amount * scale[lang]! * unit).round(),
+        amount: scale[lang]! == 1 ? (amount * unit).round() : (amount * scale[lang]!).round() * unit,
         note: note,
         at: today.subtract(Duration(days: days, hours: days % 5)).millisecondsSinceEpoch,
       );
@@ -118,6 +118,9 @@ void main() {
     }
     await loadFonts();
     sqfliteFfiInit();
+    // Real shadows, not the solid outlines tests draw by default.
+    debugDisableShadows = false;
+    addTearDown(() => debugDisableShadows = true);
     tester.view.physicalSize = size * ratio;
     tester.view.devicePixelRatio = ratio;
     addTearDown(tester.view.reset);
