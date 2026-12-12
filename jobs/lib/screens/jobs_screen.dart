@@ -474,7 +474,17 @@ String placeOf(Job j, String lang) {
   final loc = j.location.trim();
   final remote = j.remote ? (lang == 'ar' ? 'عن بُعد' : 'Remote') : '';
   if (loc.isEmpty) return [cn, remote].where((s) => s.isNotEmpty).join(' · ');
-  final hasCountry = cn.isEmpty || normalize(loc).contains(normalize(countryName(j.country, 'en'))) || loc.contains(cn);
+  const alias = {
+    'SA': ['ksa', 'saudi'],
+    'AE': ['uae', 'emirates', 'dubai', 'abu dhabi'],
+    'US': ['usa', 'united states'],
+    'GB': ['uk', 'united kingdom', 'england', 'london'],
+  };
+  final low = ' ${normalize(loc)} ';
+  final hasCountry = cn.isEmpty ||
+      low.contains(normalize(countryName(j.country, 'en'))) ||
+      loc.contains(cn) ||
+      (alias[j.country] ?? const []).any((a) => low.contains(' $a ') || low.contains(' $a,'));
   return hasCountry ? loc : '$loc، $cn';
 }
 
