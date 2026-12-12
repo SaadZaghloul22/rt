@@ -59,14 +59,16 @@ class Progress extends ChangeNotifier {
     return m;
   }
 
-  Future<void> _save() async {
-    await prefs.setInt('level', level);
-    await prefs.setInt('coins', coins);
-    await prefs.setStringList('found', found);
-    await prefs.setStringList('bonus', bonus.toList());
-    await prefs.setStringList('revealed', [for (final e in revealed.entries) for (final p in e.value) '${e.key}:$p']);
-    await prefs.setInt('bonus_total', bonusTotal);
-  }
+  /// Writes everything at once: each setter updates the in-memory copy immediately,
+  /// so nothing is lost if the app closes before the disk write ends.
+  Future<void> _save() => Future.wait([
+        prefs.setInt('level', level),
+        prefs.setInt('coins', coins),
+        prefs.setStringList('found', found),
+        prefs.setStringList('bonus', bonus.toList()),
+        prefs.setStringList('revealed', [for (final e in revealed.entries) for (final p in e.value) '${e.key}:$p']),
+        prefs.setInt('bonus_total', bonusTotal),
+      ]);
 
   /// Checks a word spelled on the wheel.
   Outcome submit(String word) {

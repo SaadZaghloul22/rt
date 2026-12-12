@@ -31,7 +31,7 @@ class Board extends StatelessWidget {
                 if (k > 0) const SizedBox(width: colGap),
                 Column(
                   mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                  crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
                     for (final w in columns[k])
                       Padding(

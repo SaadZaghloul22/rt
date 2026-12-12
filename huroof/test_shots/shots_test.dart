@@ -1,3 +1,4 @@
+// ignore_for_file: invalid_use_of_visible_for_testing_member
 import 'dart:io';
 import 'dart:ui' as ui;
 
@@ -81,7 +82,7 @@ void main() {
     Future<Progress> open(int level, {int coins = 340}) async {
       SharedPreferences.setMockInitialValues({'level': level, 'coins': coins, 'gift_day': ''});
       final p = Progress(await SharedPreferences.getInstance(), data);
-      await tester.pumpWidget(RepaintBoundary(key: shotKey, child: HuroofApp(progress: p, checkUpdates: false)));
+      await tester.pumpWidget(RepaintBoundary(key: shotKey, child: HuroofApp(key: ValueKey('app-$level'), progress: p, checkUpdates: false)));
       await settle(tester);
       return p;
     }
