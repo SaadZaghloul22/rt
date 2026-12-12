@@ -120,7 +120,6 @@ void main() {
     sqfliteFfiInit();
     // Real shadows, not the solid outlines tests draw by default.
     debugDisableShadows = false;
-    addTearDown(() => debugDisableShadows = true);
     tester.view.physicalSize = size * ratio;
     tester.view.devicePixelRatio = ratio;
     addTearDown(tester.view.reset);
@@ -205,5 +204,7 @@ void main() {
       await settle(tester, 300);
       await db.close();
     }
+    // The test binding checks that debug paint flags are back to their defaults.
+    debugDisableShadows = true;
   });
 }
