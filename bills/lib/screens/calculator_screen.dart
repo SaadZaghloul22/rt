@@ -12,6 +12,7 @@ import '../state/bill_input.dart';
 import '../widgets/bill_card.dart';
 import '../widgets/common.dart';
 import '../widgets/region_picker.dart';
+import 'settings_screen.dart';
 
 class CalculatorScreen extends StatefulWidget {
   const CalculatorScreen({super.key});
@@ -144,6 +145,8 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
       children: [
         ...header,
+        const SizedBox(height: 8),
+        _OfficialNote(),
         if (ordered.length > 1) ...[
           SectionTitle(context.t('tariff')),
           Wrap(spacing: 8, runSpacing: 8, children: [
@@ -598,6 +601,36 @@ class _CompareNext extends StatelessWidget {
           ),
         ]),
       ),
+    );
+  }
+}
+
+
+/// Says plainly that the app is independent, and leads to the official sources behind every price.
+class _OfficialNote extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    final c = Theme.of(context).colorScheme;
+    return Container(
+      key: const Key('official-note'),
+      padding: const EdgeInsets.fromLTRB(12, 10, 6, 6),
+      decoration: BoxDecoration(color: c.primary.withValues(alpha: .07), borderRadius: BorderRadius.circular(14)),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Icon(Icons.gavel_outlined, size: 18, color: c.primary),
+          const SizedBox(width: 8),
+          Expanded(child: Text(context.t('disclaimer'), style: const TextStyle(fontSize: 12.5, height: 1.55))),
+        ]),
+        Align(
+          alignment: AlignmentDirectional.centerEnd,
+          child: TextButton.icon(
+            key: const Key('official-sources'),
+            onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const SettingsScreen())),
+            icon: const Icon(Icons.verified_outlined, size: 18),
+            label: Text(context.t('official_sources')),
+          ),
+        ),
+      ]),
     );
   }
 }

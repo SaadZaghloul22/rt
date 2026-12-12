@@ -8,7 +8,7 @@ import '../l10n/strings.dart';
 import '../state/app_state.dart';
 import '../widgets/common.dart';
 
-const appVersion = '1.0.0';
+const appVersion = '1.0.1';
 const privacyUrl = 'https://github.com/SaadZaghloul22/azkar/blob/main/docs/PRIVACY-BILLS.md';
 const storeUrl = 'https://play.google.com/store/apps/details?id=com.fatoora.kahraba';
 const developerEmail = 'zmezo460@gmail.com';
@@ -79,7 +79,7 @@ class SettingsScreen extends StatelessWidget {
               dense: true,
               leading: const Icon(Icons.verified_outlined),
               title: Text(e.value),
-              subtitle: Text(Uri.parse(e.key).host, textDirection: TextDirection.ltr),
+              subtitle: Text(e.key, textDirection: TextDirection.ltr, style: const TextStyle(fontSize: 12.5)),
               trailing: const Icon(Icons.open_in_new, size: 18),
               onTap: () => openLink(e.key),
             ),
