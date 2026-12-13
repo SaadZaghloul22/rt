@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -17,6 +19,16 @@ class GamesScreen extends StatefulWidget {
 class GamesScreenState extends State<GamesScreen> {
   final name = TextEditingController();
   final tag = TextEditingController();
+  final _rand = Random();
+
+  /// Fills the name field with a random English nickname.
+  void randomName([Random? r]) {
+    final v = Zk.randomNick(r ?? _rand);
+    setState(() {
+      name.text = v;
+      name.selection = TextSelection.collapsed(offset: v.length);
+    });
+  }
 
   @override
   void dispose() {
@@ -67,7 +79,17 @@ class GamesScreenState extends State<GamesScreen> {
             ),
           ),
         ]),
-        const SizedBox(height: 12),
+        const SizedBox(height: 8),
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: TextButton.icon(
+            key: const Key('random-name'),
+            onPressed: randomName,
+            icon: const Icon(Icons.casino_outlined),
+            label: Text(context.t('random_name')),
+          ),
+        ),
+        const SizedBox(height: 4),
         Card(
           color: AppColors.gold.withValues(alpha: .14),
           child: Padding(

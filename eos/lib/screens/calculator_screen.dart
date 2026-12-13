@@ -83,10 +83,19 @@ class CalculatorScreenState extends State<CalculatorScreen> with AutomaticKeepAl
       );
     });
     FocusManager.instance.primaryFocus?.unfocus();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      final ctx = _resultKey.currentContext;
-      if (ctx != null) Scrollable.ensureVisible(ctx, duration: const Duration(milliseconds: 350), curve: Curves.easeOut);
-    });
+    WidgetsBinding.instance.addPostFrameCallback((_) => _showResult());
+  }
+
+  /// Scrolls the result into view; when it is still below the built area, jumps down first.
+  void _showResult([int tries = 0]) {
+    if (!mounted) return;
+    final ctx = _resultKey.currentContext;
+    if (ctx != null) {
+      Scrollable.ensureVisible(ctx, duration: const Duration(milliseconds: 350), curve: Curves.easeOut);
+    } else if (_scroll.hasClients && tries < 4) {
+      _scroll.jumpTo(_scroll.position.maxScrollExtent);
+      WidgetsBinding.instance.addPostFrameCallback((_) => _showResult(tries + 1));
+    }
   }
 
   Future<void> _pickDate(bool isStart) async {

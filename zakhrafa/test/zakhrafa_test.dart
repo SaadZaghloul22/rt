@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -39,6 +41,34 @@ void main() {
       expect(style('circled', 'a1'), 'ⓐ①');
       expect(style('wide', 'Hi'), 'Ｈｉ');
       expect(style('small_caps', 'abc'), 'ᴀʙᴄ');
+    });
+    test('English fonts added in 1.1', () {
+      expect(style('currency', 'Ab'), '₳฿');
+      expect(style('asian', 'abc'), '卂乃匚');
+      expect(style('magic', 'a'), 'ꍏ');
+      expect(style('regional', 'ab c'), '🇦\u200B🇧 🇨');
+      expect(style('hearts_between', 'Sara'), 'S♥a♥r♥a');
+      expect(style('spaced', 'Hi you'), 'H i   y o u');
+      expect(style('vapor', 'ok'), 'Ｏ Ｋ');
+      expect(style('parenthesized', 'A1'), '⒜⑴');
+      expect(Zk.latinStyles.length, greaterThanOrEqualTo(43));
+    });
+    test('text art wraps Latin names in a font and Arabic names as typed', () {
+      final en = Zk.generate('Sara');
+      expect(en.length, greaterThan(90));
+      expect(en.toSet().length, en.length);
+      expect(en, contains('░▒▓█ 𝗦𝗮𝗿𝗮 █▓▒░'));
+      final ar = Zk.generate('نورة');
+      expect(ar, contains('░▒▓█ نورة █▓▒░'));
+    });
+    test('random nicknames are short, Latin and varied', () {
+      final r = Random(7);
+      final names = {for (var i = 0; i < 60; i++) Zk.randomNick(r)};
+      expect(names.length, greaterThan(40));
+      for (final n in names) {
+        expect(n.length, inInclusiveRange(4, 18), reason: n);
+        expect(RegExp(r'^[A-Za-z0-9_.]+$').hasMatch(n), isTrue, reason: n);
+      }
     });
     test('upside down reverses', () {
       expect(style('upside', 'ab'), 'qɐ');
@@ -163,6 +193,14 @@ void main() {
       await pump(tester, lang: 'en');
       expect(find.text('Fancy Text & Name Styles'), findsOneWidget);
       expect(find.text('Symbols'), findsOneWidget);
+      expect(find.widgetWithText(ActionChip, 'Shadow'), findsOneWidget);
+      await tester.tap(find.text('Games').last);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('random-name')));
+      await tester.pumpAndSettle();
+      final field = tester.widget<TextField>(find.byKey(const Key('game-input')));
+      expect(field.controller!.text, isNotEmpty);
+      expect(find.textContaining(field.controller!.text), findsWidgets);
     });
   });
 }

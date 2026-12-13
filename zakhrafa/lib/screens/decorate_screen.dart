@@ -55,7 +55,7 @@ class DecorateScreenState extends State<DecorateScreen> {
   Widget build(BuildContext context) {
     final app = context.watch<AppState>();
     final scheme = Theme.of(context).colorScheme;
-    final chips = {...app.recent, ...sampleNames}.take(8).toList();
+    final chips = {...app.recent, ...(app.lang == 'ar' ? sampleNames : sampleNamesEn)}.take(8).toList();
     return CustomScrollView(
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
       slivers: [

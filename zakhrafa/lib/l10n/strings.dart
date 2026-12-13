@@ -15,6 +15,7 @@ const Map<String, Map<String, String>> texts = {
     'clan_tag': 'الكلان (اختياري)',
     'games_empty': 'اكتب اسمك لتظهر أسماء الألعاب المزخرفة.',
     'games_note': 'تختلف الألعاب في عدد الحروف المسموح ونوع الرموز المقبولة، فراجع عدد الحروف قبل النسخ.',
+    'random_name': 'اقترح اسماً إنجليزياً عشوائياً',
     'invisible_title': 'اسم مخفي',
     'invisible_sub': 'حرف فارغ يظهر كاسم بلا كتابة في كثير من الألعاب. انسخه والصقه مكان الاسم.',
     'invisible_one': 'نسخ الحرف المخفي',
@@ -70,21 +71,22 @@ const Map<String, Map<String, String>> texts = {
     'tab_symbols': 'Symbols',
     'tab_games': 'Games',
     'games_title': 'Gamer names',
-    'games_sub': 'Styled names for PUBG, Free Fire and more, with an optional clan tag.',
+    'games_sub': 'Styled names for PUBG, Free Fire, Fortnite and more, with an optional clan tag — or tap for a random nickname.',
     'game_name': 'Your in-game name',
     'clan_tag': 'Clan (optional)',
     'games_empty': 'Type your name to see styled gamer names.',
     'games_note': 'Games differ in how many characters and which symbols they accept, so check the length before copying.',
+    'random_name': 'Random nickname',
     'invisible_title': 'Invisible name',
     'invisible_sub': 'A blank character that shows as an empty name in many games. Copy it and paste it as your name.',
     'invisible_one': 'Copy invisible character',
     'invisible_three': 'Copy 3 characters',
     'invisible_copied': 'Invisible character copied — paste it as your name',
     'share_app': 'Share the app',
-    'share_app_text': 'Style your name in Arabic and English, plus gamer names, in one tap:\n{url}',
+    'share_app_text': 'Cool fonts, fancy text and gamer nicknames in one tap:\n{url}',
     'tab_saved': 'Saved',
     'hero_title': 'Fancy Text & Name Styles',
-    'hero_sub': 'Type a name in English or Arabic, pick a style and copy it for games, Instagram or WhatsApp.',
+    'hero_sub': 'Type any name or text, pick one of 100+ fonts and styles, and copy it for Instagram, TikTok, games or WhatsApp.',
     'input_hint': 'Type a name…',
     'try': 'Try:',
     'results': '{n} styles',
@@ -127,6 +129,9 @@ const Map<String, Map<String, String>> texts = {
 };
 
 const sampleNames = ['محمد', 'نورة', 'سلطان', 'لمى', 'Ahmed', 'Sara'];
+
+/// Chips shown first when the interface is in English.
+const sampleNamesEn = ['Shadow', 'Queen', 'Ahmed', 'Sara', 'King', 'Luna'];
 
 String tx(String lang, String key, [Map<String, String> args = const {}]) {
   var s = texts[lang]?[key] ?? texts['ar']![key] ?? key;

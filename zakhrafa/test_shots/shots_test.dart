@@ -92,6 +92,11 @@ void main() {
       await tester.drag(find.byType(CustomScrollView), const Offset(0, -700));
       await settle(tester);
       await shot(tester, '${p}02_more');
+      await tester.drag(find.byType(CustomScrollView), const Offset(0, -9000));
+      await settle(tester);
+      await tester.drag(find.byType(CustomScrollView), const Offset(0, 500));
+      await settle(tester);
+      await shot(tester, '${p}07_art');
       final shell = tester.state<HomeShellState>(find.byType(HomeShell));
       shell.go(1);
       await settle(tester);
@@ -107,14 +112,20 @@ void main() {
         app.toggleFavorite('꧁ سـلـطـان ꧂');
         app.toggleFavorite('★彡 لـمـى 彡★');
         app.toggleFavorite('𝑺𝒂𝒓𝒂');
-        shell.go(3);
-        await settle(tester);
-        await shot(tester, '04_saved');
-        app.setTheme(2);
-        shell.go(0);
-        await settle(tester);
-        await shot(tester, '05_dark');
+      } else {
+        app.toggleFavorite('꧁ 𝓢𝓪𝓻𝓪 ꧂');
+        app.toggleFavorite('░▒▓█ 𝗦𝗵𝗮𝗱𝗼𝘄 █▓▒░');
+        app.toggleFavorite('xXNeonWolfXx');
+        app.toggleFavorite('卂乚乇乂');
       }
+      shell.go(3);
+      await settle(tester);
+      await shot(tester, '${p}04_saved');
+      app.setTheme(2);
+      shell.go(0);
+      await settle(tester);
+      await shot(tester, '${p}05_dark');
+      app.setTheme(1);
       await tester.pumpWidget(const SizedBox());
       await settle(tester);
     }
