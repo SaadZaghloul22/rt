@@ -15,7 +15,7 @@ jobs:
       fail-fast: false
       matrix:
         # Released apps (eos, fx, jobs) are unchanged; add them back when touching them.
-        app: [eos]
+        app: [eos, zakhrafa]
     defaults:
       run:
         working-directory: ${{ matrix.app }}
@@ -60,7 +60,7 @@ jobs:
       fail-fast: false
       matrix:
         # Released apps (eos, fx, jobs) are unchanged; add them back when touching them.
-        app: [eos]
+        app: [eos, zakhrafa]
     defaults:
       run:
         working-directory: ${{ matrix.app }}
