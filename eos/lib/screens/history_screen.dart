@@ -31,15 +31,15 @@ class HistoryScreen extends StatelessWidget {
               separatorBuilder: (_, _) => const SizedBox(height: 10),
               itemBuilder: (context, i) {
                 final x = list[i];
-                final cur = context.t(x.country == Country.sa ? 'sar' : 'aed');
+                final cur = context.t(countryInfo[x.country]!.currency);
                 return Card(
                   child: ListTile(
                     contentPadding: const EdgeInsetsDirectional.fromSTEB(16, 6, 4, 6),
-                    leading: Text(x.country == Country.sa ? '🇸🇦' : '🇦🇪', style: const TextStyle(fontSize: 26)),
-                    title: Text('${money(x.total)} $cur', textDirection: TextDirection.ltr, textAlign: TextAlign.start,
+                    leading: Text(countryInfo[x.country]!.flag, style: const TextStyle(fontSize: 26)),
+                    title: Text('${moneyIn(x.country, x.total)} $cur', textDirection: TextDirection.ltr, textAlign: TextAlign.start,
                         style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 17)),
                     subtitle: Text(
-                      '${date(x.start, s.lang)} - ${date(x.end, s.lang)}\n${serviceText(context, x.gratuity.service)} · ${context.t('r_${x.reason.name}').split('(').first.trim()}',
+                      '${date(x.start, s.lang)} - ${date(x.end, s.lang)}\n${serviceText(context, x.gratuity.service)} · ${context.t(reasonKey(x.country, x.reason)).split('(').first.trim()}',
                       style: const TextStyle(height: 1.5),
                     ),
                     isThreeLine: true,

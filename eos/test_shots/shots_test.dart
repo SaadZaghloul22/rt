@@ -78,9 +78,9 @@ void main() {
       calc.compute();
       await settle(tester, 1200);
       await shot(tester, '${lang}_02_result_sa');
-      calc.fill(country: Country.sa, w: 9000, s: DateTime(2022, 6, 1), e: DateTime(2026, 11, 30), r: Reason.resignation);
+      calc.fill(country: Country.kw, w: 650, s: DateTime(2016, 9, 1), e: DateTime(2026, 11, 30), lv: 10);
       await settle(tester, 1200);
-      await shot(tester, '${lang}_03_resign_sa');
+      await shot(tester, '${lang}_03_result_kw');
       calc.fill(country: Country.ae, w: 8000, s: DateTime(2018, 1, 15), e: DateTime(2026, 11, 30), lv: 12);
       await settle(tester, 1200);
       await shot(tester, '${lang}_04_result_ae');
@@ -97,8 +97,8 @@ void main() {
       await app.setThemeMode(2);
       shell.go(0);
       await settle(tester);
-      await tester.drag(find.byType(ListView).first, const Offset(0, 3000));
-      await settle(tester);
+      calc.fill(country: Country.qa, w: 9500, s: DateTime(2019, 2, 10), e: DateTime(2026, 11, 30));
+      await settle(tester, 1200);
       await shot(tester, '${lang}_07_dark');
       await tester.pumpWidget(const SizedBox());
       await settle(tester);

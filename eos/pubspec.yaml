@@ -1,7 +1,7 @@
 name: eos_calc
-description: "End of service gratuity calculator for Saudi Arabia and the UAE — Arabic & English."
+description: "End of service gratuity calculator for the Gulf: Saudi Arabia, UAE, Kuwait, Qatar, Bahrain and Oman — Arabic & English."
 publish_to: 'none'
-version: 1.1.0+3
+version: 1.2.0+4
 
 environment:
   sdk: ^3.13.7

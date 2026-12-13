@@ -32,7 +32,7 @@ class Saved {
 
   Gratuity get gratuity =>
       calculate(country: country, wage: wage, start: start, end: end, reason: reason, excludedDays: excluded);
-  double get leave => leavePay(wage, leaveDays);
+  double get leave => leavePay(wage, leaveDays, country: country);
   double get total => gratuity.amount + leave;
 
   Map<String, dynamic> toJson() => {
@@ -108,11 +108,12 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Last chosen country; first run guesses from the phone region (UAE → ae).
+  /// Last chosen country; first run guesses from the phone region.
   Country get country {
     final c = _prefs.getString(_countryKey);
     if (c != null) return Country.values.firstWhere((x) => x.name == c, orElse: () => Country.sa);
-    return PlatformDispatcher.instance.locale.countryCode == 'AE' ? Country.ae : Country.sa;
+    final region = (PlatformDispatcher.instance.locale.countryCode ?? '').toLowerCase();
+    return Country.values.firstWhere((x) => x.name == region, orElse: () => Country.sa);
   }
 
   Future<void> setCountry(Country c) async {

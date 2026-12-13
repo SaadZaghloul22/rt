@@ -19,25 +19,27 @@ String factorText(double f) {
   if (f == 0) return '0%';
   if ((f - 1 / 3).abs() < 1e-9) return '1/3 (33.3%)';
   if ((f - 2 / 3).abs() < 1e-9) return '2/3 (66.7%)';
+  if ((f - 1 / 2).abs() < 1e-9) return '1/2 (50%)';
   return '${(f * 100).toStringAsFixed(0)}%';
 }
 
 /// Plain-text summary for sharing.
 String shareText(BuildContext context, Saved s) {
   final g = s.gratuity;
-  final cur = context.tr(s.country == Country.sa ? 'sar' : 'aed');
+  final cur = context.tr(countryInfo[s.country]!.currency);
   final lang = context.read<AppState>().lang;
+  String m(double v) => moneyIn(s.country, v);
   final b = StringBuffer()
     ..writeln('${context.tr('app')} — ${context.tr(s.country.name)}')
     ..writeln('${context.tr('start')}: ${date(s.start, lang)}')
     ..writeln('${context.tr('end')}: ${date(s.end, lang)}')
     ..writeln('${context.tr('service')}: ${serviceText(context, g.service)}')
-    ..writeln('${context.tr(s.country == Country.sa ? 'wage_sa' : 'wage_ae')}: ${money(s.wage)} $cur')
-    ..writeln('${context.tr('reason')}: ${context.tr('r_${s.reason.name}')}')
-    ..writeln('${context.tr('gratuity')}: ${money(g.amount)} $cur');
-  if (s.leaveDays > 0) b.writeln('${context.tr('leave_pay')}: ${money(s.leave)} $cur');
+    ..writeln('${context.tr('wage_${s.country.name}')}: ${m(s.wage)} $cur')
+    ..writeln('${context.tr('reason')}: ${context.tr(reasonKey(s.country, s.reason))}')
+    ..writeln('${context.tr('gratuity')}: ${m(g.amount)} $cur');
+  if (s.leaveDays > 0) b.writeln('${context.tr('leave_pay')}: ${m(s.leave)} $cur');
   b
-    ..writeln('${context.tr('total')}: ${money(s.total)} $cur')
+    ..writeln('${context.tr('total')}: ${m(s.total)} $cur')
     ..writeln()
     ..write(context.tr('disclaimer'));
   return b.toString();
@@ -65,8 +67,9 @@ class ResultCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final g = saved.gratuity;
     final scheme = Theme.of(context).colorScheme;
-    final cur = context.t(saved.country == Country.sa ? 'sar' : 'aed');
+    final cur = context.t(countryInfo[saved.country]!.currency);
     final muted = Colors.white.withValues(alpha: .78);
+    String money(double v) => moneyIn(saved.country, v);
 
     Widget line(String label, String value, {bool strong = false, Color? color}) => Padding(
           padding: const EdgeInsets.symmetric(vertical: 4),
@@ -120,6 +123,20 @@ class ResultCard extends StatelessWidget {
                 ),
               ]),
             ),
+          if (g.noteKey != null)
+            Container(
+              key: const Key('result-extra-note'),
+              margin: const EdgeInsets.only(top: 10),
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(color: Colors.white.withValues(alpha: .12), borderRadius: BorderRadius.circular(12)),
+              child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                const Icon(Icons.lightbulb_outline, color: Colors.white, size: 18),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(context.t(g.noteKey!), style: const TextStyle(color: Colors.white, fontSize: 12.5, height: 1.5)),
+                ),
+              ]),
+            ),
         ]),
       ),
       const SizedBox(height: 10),
@@ -127,12 +144,12 @@ class ResultCard extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
           child: Column(children: [
-            line(context.t('first5'), '${money(g.firstPart)} $cur'),
-            if (g.secondPart > 0) line(context.t('after5'), '${money(g.secondPart)} $cur'),
+            line(context.t(g.firstKey), '${money(g.firstPart)} $cur'),
+            if (g.secondPart > 0) line(context.t(g.secondKey), '${money(g.secondPart)} $cur'),
             line(context.t('full_award'), '${money(g.full)} $cur'),
             if (g.factor != 1) line(context.t('factor'), factorText(g.factor), color: AppColors.warn),
-            if (g.capped) line(context.t('capped'), '${money(saved.wage * 24)} $cur', color: AppColors.warn),
-            line(context.t('daily_wage'), '${money(saved.wage / 30)} $cur'),
+            if (g.capped && g.cap != null) line(context.t('capped'), '${money(g.cap!)} $cur', color: AppColors.warn),
+            line(context.t('daily_wage'), '${money(dailyWage(saved.country, saved.wage))} $cur'),
             if (saved.leaveDays > 0) ...[
               Divider(height: 18, color: scheme.outlineVariant),
               line(context.t('gratuity'), '${money(g.amount)} $cur'),

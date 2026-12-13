@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../core/eos_math.dart';
 import '../l10n/strings.dart';
 import '../state/app_state.dart';
 
@@ -24,7 +25,7 @@ class AboutScreen extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(20, 4, 20, 32),
         children: [
           Text(context.t('app'), style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800)),
-          Text('${context.t('version')} 1.1.0', style: body()),
+          Text('${context.t('version')} 1.2.0', style: body()),
           title('language'),
           SegmentedButton<String>(
             segments: const [ButtonSegment(value: 'ar', label: Text('العربية')), ButtonSegment(value: 'en', label: Text('English'))],
@@ -43,10 +44,18 @@ class AboutScreen extends StatelessWidget {
             showSelectedIcon: false,
             onSelectionChanged: (v) => s.setThemeMode(v.first),
           ),
-          title('sa'),
-          Text(context.t('rule_sa'), style: body()),
-          title('ae'),
-          Text(context.t('rule_ae'), style: body()),
+          title('gulf_rules'),
+          for (final c in Country.values)
+            Card(
+              margin: const EdgeInsets.only(bottom: 8),
+              child: ExpansionTile(
+                key: Key('rule-${c.name}'),
+                leading: Text(countryInfo[c]!.flag, style: const TextStyle(fontSize: 22)),
+                title: Text(context.t(c.name), style: const TextStyle(fontWeight: FontWeight.w800)),
+                childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
+                children: [Text(context.t('rule_${c.name}'), style: body())],
+              ),
+            ),
           title('official_sources'),
           for (final (key, url) in officialSources)
             Card(

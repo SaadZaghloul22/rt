@@ -52,9 +52,7 @@ class CalculatorScreenState extends State<CalculatorScreen> with AutomaticKeepAl
     compute();
   }
 
-  List<Reason> _reasons(Country c) => c == Country.sa
-      ? const [Reason.employer, Reason.resignation, Reason.article87, Reason.article80, Reason.probation]
-      : const [Reason.employer, Reason.resignation, Reason.probation];
+  List<Reason> _reasons(Country c) => reasonsFor(c);
 
   String? _error;
 
@@ -113,7 +111,7 @@ class CalculatorScreenState extends State<CalculatorScreen> with AutomaticKeepAl
     final scheme = Theme.of(context).colorScheme;
     final reasons = _reasons(c);
     if (!reasons.contains(reason)) reason = Reason.employer;
-    final cur = context.t(c == Country.sa ? 'sar' : 'aed');
+    final cur = context.t(countryInfo[c]!.currency);
 
     return Scaffold(
       appBar: AppBar(
@@ -130,17 +128,23 @@ class CalculatorScreenState extends State<CalculatorScreen> with AutomaticKeepAl
         controller: _scroll,
         padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
         children: [
-          SegmentedButton<Country>(
-            segments: [
-              ButtonSegment(value: Country.sa, label: Text(context.t('sa'))),
-              ButtonSegment(value: Country.ae, label: Text(context.t('ae'))),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final x in Country.values)
+                ChoiceChip(
+                  key: Key('country-${x.name}'),
+                  avatar: Text(countryInfo[x]!.flag, style: const TextStyle(fontSize: 16)),
+                  label: Text(context.t(x.name)),
+                  selected: x == c,
+                  showCheckmark: false,
+                  onSelected: (_) {
+                    s.setCountry(x);
+                    setState(() => result = null);
+                  },
+                ),
             ],
-            selected: {c},
-            showSelectedIcon: false,
-            onSelectionChanged: (v) {
-              s.setCountry(v.first);
-              setState(() => result = null);
-            },
           ),
           const SizedBox(height: 14),
           Row(children: [
@@ -154,8 +158,8 @@ class CalculatorScreenState extends State<CalculatorScreen> with AutomaticKeepAl
             controller: wage,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
             decoration: InputDecoration(
-              labelText: context.t(c == Country.sa ? 'wage_sa' : 'wage_ae'),
-              helperText: context.t(c == Country.sa ? 'wage_sa_hint' : 'wage_ae_hint'),
+              labelText: context.t('wage_${c.name}'),
+              helperText: context.t('wage_${c.name}_hint'),
               helperMaxLines: 2,
               suffixText: cur,
             ),
@@ -176,7 +180,7 @@ class CalculatorScreenState extends State<CalculatorScreen> with AutomaticKeepAl
                     key: Key('reason-${r.name}'),
                     value: r,
                     dense: true,
-                    title: Text(context.t('r_${r.name}'), style: const TextStyle(fontSize: 14)),
+                    title: Text(context.t(reasonKey(c, r)), style: const TextStyle(fontSize: 14)),
                   ),
               ]),
             ),
@@ -193,7 +197,7 @@ class CalculatorScreenState extends State<CalculatorScreen> with AutomaticKeepAl
                 keyboardType: TextInputType.number,
                 decoration: InputDecoration(
                   labelText: context.t('excluded'),
-                  helperText: context.t(c == Country.sa ? 'excluded_hint_sa' : 'excluded_hint_ae'),
+                  helperText: context.t(switch (c) { Country.sa => 'excluded_hint_sa', Country.ae => 'excluded_hint_ae', _ => 'excluded_hint_other' }),
                   suffixText: context.t('days'),
                 ),
               ),
@@ -244,7 +248,7 @@ class CalculatorScreenState extends State<CalculatorScreen> with AutomaticKeepAl
             ]),
           ],
           const SizedBox(height: 16),
-          Text(context.t(c == Country.sa ? 'rule_sa' : 'rule_ae'),
+          Text(context.t('rule_${c.name}'),
               style: TextStyle(fontSize: 12.5, height: 1.65, color: scheme.onSurface.withValues(alpha: .7))),
           const SizedBox(height: 8),
           Text(context.t('disclaimer'),
