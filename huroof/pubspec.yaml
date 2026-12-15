@@ -1,7 +1,7 @@
 name: huroof
 description: "Huroof: an Arabic word-connect puzzle. Swipe across the letters to find every word."
 publish_to: 'none'
-version: 1.0.0+1
+version: 1.1.0+2
 
 environment:
   sdk: ^3.13.7
@@ -9,6 +9,7 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  google_mobile_ads: '>=5.3.0 <8.0.0'
   flutter_localizations:
     sdk: flutter
   provider: ^6.1.5+1

@@ -18,6 +18,7 @@ import 'screens/settings_screen.dart';
 import 'services/store_prompts.dart';
 import 'state/app_state.dart';
 import 'state/bill_input.dart';
+import 'ads/ads.dart';
 
 final messengerKey = GlobalKey<ScaffoldMessengerState>();
 
@@ -32,6 +33,7 @@ Future<void> main() async {
   SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
   final prefs = await SharedPreferences.getInstance();
   await StorePrompts.init(prefs);
+  Ads.init(const AdIds('ca-app-pub-1982414703735990/8837418588', 'ca-app-pub-1982414703735990/4547508145'));
   runApp(BillsRoot(
     app: AppState(prefs, defaultLang: guessLang(), defaultRegion: regionForCountry(ui.PlatformDispatcher.instance.locale.countryCode)),
     tariffs: TariffStore(prefs),
@@ -64,6 +66,8 @@ class BillsApp extends StatelessWidget {
     final lang = context.select<AppState, String>((s) => s.lang);
     final mode = context.select<AppState, int>((s) => s.themeMode);
     return MaterialApp(
+      navigatorObservers: [Ads.observer],
+      builder: (context, child) => AdsFrame(child: child!),
       title: tx(lang, 'app'),
       debugShowCheckedModeBanner: false,
       scaffoldMessengerKey: messengerKey,

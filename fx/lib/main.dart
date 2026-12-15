@@ -17,6 +17,7 @@ import 'services/store_prompts.dart';
 import 'services/widget_sync.dart';
 import 'state/alerts.dart';
 import 'state/app_state.dart';
+import 'ads/ads.dart';
 
 final navigatorKey = GlobalKey<NavigatorState>();
 final messengerKey = GlobalKey<ScaffoldMessengerState>();
@@ -30,6 +31,7 @@ Future<void> main() async {
   final prefs = await SharedPreferences.getInstance();
   await StorePrompts.init(prefs);
   final alerts = AlertController(prefs);
+  Ads.init(const AdIds('ca-app-pub-1982414703735990/3585091909', 'ca-app-pub-1982414703735990/4103966656'));
   runApp(MultiProvider(
     providers: [
       ChangeNotifierProvider(create: (_) => AppState(prefs, RatesService(prefs))),
@@ -51,6 +53,8 @@ class FxApp extends StatelessWidget {
     final lang = context.select<AppState, String>((s) => s.lang);
     final mode = context.select<AppState, int>((s) => s.themeMode);
     return MaterialApp(
+      navigatorObservers: [Ads.observer],
+      builder: (context, child) => AdsFrame(child: child!),
       navigatorKey: navigatorKey,
       scaffoldMessengerKey: messengerKey,
       title: texts[lang]!['app']!,

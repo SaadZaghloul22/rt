@@ -19,6 +19,7 @@ import 'services/jobs_service.dart';
 import 'services/store_prompts.dart';
 import 'services/world_jobs.dart';
 import 'state/app_state.dart';
+import 'ads/ads.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -28,6 +29,7 @@ Future<void> main() async {
   SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
   final prefs = await SharedPreferences.getInstance();
   await StorePrompts.init(prefs);
+  Ads.init(const AdIds('ca-app-pub-1982414703735990/6019683557', 'ca-app-pub-1982414703735990/3055618022'));
   runApp(JobsRoot(
     app: AppState(prefs),
     ai: CareerAi(PollinationsBackend()),
@@ -64,6 +66,8 @@ class JobsApp extends StatelessWidget {
     final lang = context.select<AppState, String>((s) => s.lang);
     final mode = context.select<AppState, int>((s) => s.themeMode);
     return MaterialApp(
+      navigatorObservers: [Ads.observer],
+      builder: (context, child) => AdsFrame(child: child!),
       scaffoldMessengerKey: messengerKey,
       title: texts[lang]!['app']!,
       debugShowCheckedModeBanner: false,

@@ -12,6 +12,7 @@ import 'screens/about_screen.dart';
 import 'screens/calculator_screen.dart';
 import 'screens/history_screen.dart';
 import 'state/app_state.dart';
+import 'ads/ads.dart';
 
 final navigatorKey = GlobalKey<NavigatorState>();
 final messengerKey = GlobalKey<ScaffoldMessengerState>();
@@ -24,6 +25,7 @@ Future<void> main() async {
   SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
   final prefs = await SharedPreferences.getInstance();
   await StorePrompts.init(prefs);
+  Ads.init(const AdIds('ca-app-pub-1982414703735990/6064924747', 'ca-app-pub-1982414703735990/4295538348'));
   runApp(ChangeNotifierProvider(create: (_) => AppState(prefs), child: const EosApp()));
   WidgetsBinding.instance.addPostFrameCallback((_) {
     final ar = (prefs.getString('lang') ?? 'ar') == 'ar';
@@ -39,6 +41,8 @@ class EosApp extends StatelessWidget {
   Widget build(BuildContext context) {
     final s = context.watch<AppState>();
     return MaterialApp(
+      navigatorObservers: [Ads.observer],
+      builder: (context, child) => AdsFrame(child: child!),
       navigatorKey: navigatorKey,
       scaffoldMessengerKey: messengerKey,
       title: texts[s.lang]!['app']!,

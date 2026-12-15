@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../l10n/strings.dart';
 import '../state/app_state.dart';
 import '../widgets/common.dart';
+import '../ads/ads.dart';
 
 class MoreScreen extends StatelessWidget {
   const MoreScreen({super.key});
@@ -41,6 +42,7 @@ class MoreScreen extends StatelessWidget {
             ),
             SectionTitle(context.t('about')),
             para(context.t('about_text')),
+            const AdsPrivacyTile(),
             SectionTitle(context.t('privacy_title')),
             para(context.t('privacy_text')),
             Align(

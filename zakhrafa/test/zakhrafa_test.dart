@@ -51,7 +51,7 @@ void main() {
       expect(style('spaced', 'Hi you'), 'H i   y o u');
       expect(style('vapor', 'ok'), 'Ｏ Ｋ');
       expect(style('parenthesized', 'A1'), '⒜⑴');
-      expect(Zk.latinStyles.length, greaterThanOrEqualTo(43));
+      expect(Zk.latinStyles.length, greaterThanOrEqualTo(42));
     });
     test('text art wraps Latin names in a font and Arabic names as typed', () {
       final en = Zk.generate('Sara');

@@ -9,6 +9,7 @@ import 'game/progress.dart';
 import 'screens/home_screen.dart';
 import 'services/store_prompts.dart';
 import 'widgets/backdrop.dart';
+import 'ads/ads.dart';
 
 final messengerKey = GlobalKey<ScaffoldMessengerState>();
 
@@ -19,6 +20,7 @@ Future<void> main() async {
   final prefs = await SharedPreferences.getInstance();
   await StorePrompts.init(prefs);
   final data = await GameData.load();
+  Ads.init(const AdIds('ca-app-pub-1982414703735990/6402826939', 'ca-app-pub-1982414703735990/3533809378'));
   runApp(HuroofApp(progress: Progress(prefs, data)));
 }
 
@@ -46,6 +48,8 @@ class _HuroofAppState extends State<HuroofApp> {
   Widget build(BuildContext context) => ChangeNotifierProvider.value(
         value: widget.progress,
         child: MaterialApp(
+      navigatorObservers: [Ads.observer],
+      builder: (context, child) => AdsFrame(child: child!),
           title: 'توصيل حروف',
           debugShowCheckedModeBanner: false,
           scaffoldMessengerKey: messengerKey,

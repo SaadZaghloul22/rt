@@ -11,6 +11,7 @@ import '../services/store_prompts.dart';
 import '../state/app_state.dart';
 import '../widgets/common.dart';
 import 'lock_screen.dart';
+import '../ads/ads.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
@@ -208,6 +209,7 @@ class SettingsScreen extends StatelessWidget {
             title: Text(context.t('share_app')),
             onTap: () => SharePlus.instance.share(ShareParams(text: context.tr('share_app_text', {'url': storeUrl}))),
           ),
+          const AdsPrivacyTile(),
           ListTile(
             leading: const Icon(Icons.privacy_tip_outlined),
             title: Text(context.t('privacy')),

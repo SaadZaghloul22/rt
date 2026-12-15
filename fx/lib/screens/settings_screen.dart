@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../l10n/strings.dart';
 import '../state/app_state.dart';
+import '../ads/ads.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
@@ -40,12 +41,13 @@ class SettingsScreen extends StatelessWidget {
             onSelectionChanged: (v) => s.setThemeMode(v.first),
           ),
           title('about'),
-          Text('${context.t('app')} — ${context.t('version')} 1.1.0', style: body()),
+          Text('${context.t('app')} — ${context.t('version')} 1.2.0', style: body()),
           const SizedBox(height: 8),
           Text(context.t('sources'), style: body()),
           const SizedBox(height: 8),
           Text(context.t('disclaimer'), style: body()),
           const SizedBox(height: 8),
+          const AdsPrivacyTile(),
           Text(context.t('privacy'), style: body()),
         ],
       ),

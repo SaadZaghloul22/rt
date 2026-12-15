@@ -7,8 +7,9 @@ import '../data/tariff_store.dart';
 import '../l10n/strings.dart';
 import '../state/app_state.dart';
 import '../widgets/common.dart';
+import '../ads/ads.dart';
 
-const appVersion = '1.0.1';
+const appVersion = '1.1.0';
 const privacyUrl = 'https://github.com/SaadZaghloul22/azkar/blob/main/docs/PRIVACY-BILLS.md';
 const storeUrl = 'https://play.google.com/store/apps/details?id=com.fatoora.kahraba';
 const developerEmail = 'zmezo460@gmail.com';
@@ -90,6 +91,7 @@ class SettingsScreen extends StatelessWidget {
             title: Text(context.t('report')),
             onTap: () => reportPrice(context, book?.region(app.regionId).name(lang) ?? ''),
           ),
+          const AdsPrivacyTile(),
           ListTile(
             contentPadding: EdgeInsets.zero,
             leading: const Icon(Icons.privacy_tip_outlined),

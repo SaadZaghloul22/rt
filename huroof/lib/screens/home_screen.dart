@@ -8,8 +8,9 @@ import '../game/progress.dart';
 import '../services/store_prompts.dart';
 import '../widgets/backdrop.dart';
 import 'game_screen.dart';
+import '../ads/ads.dart';
 
-const appVersion = '1.0.0';
+const appVersion = '1.1.0';
 const storeUrl = 'https://play.google.com/store/apps/details?id=com.tawsil.huroof';
 const privacyUrl = 'https://github.com/SaadZaghloul22/azkar/blob/main/docs/PRIVACY-HUROOF.md';
 
@@ -231,6 +232,7 @@ void showSettings(BuildContext context) => showModalBottomSheet<void>(
               title: const Text('شارك اللعبة مع أصدقائك'),
               onTap: () => SharePlus.instance.share(ShareParams(text: 'جرّب لعبة توصيل حروف: صِل الحروف واكتشف الكلمات\n$storeUrl')),
             ),
+            const AdsPrivacyTile(),
             ListTile(
               leading: const Icon(Icons.privacy_tip_outlined),
               title: const Text('سياسة الخصوصية'),

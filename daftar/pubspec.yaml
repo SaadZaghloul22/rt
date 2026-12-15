@@ -1,7 +1,7 @@
 name: daftar
 description: "Debt Book: a customer credit ledger for shops — who owes what, payments, WhatsApp reminders and backups. Arabic, English and Urdu."
 publish_to: 'none'
-version: 1.0.0+1
+version: 1.1.0+2
 
 environment:
   sdk: ^3.13.7
@@ -9,6 +9,7 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  google_mobile_ads: '>=5.3.0 <8.0.0'
   flutter_localizations:
     sdk: flutter
   provider: ^6.1.5+1

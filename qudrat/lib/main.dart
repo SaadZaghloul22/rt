@@ -16,6 +16,7 @@ import 'screens/stats_screen.dart';
 import 'services/reminder.dart';
 import 'services/store_prompts.dart';
 import 'state/app_state.dart';
+import 'ads/ads.dart';
 
 final messengerKey = GlobalKey<ScaffoldMessengerState>();
 
@@ -31,6 +32,7 @@ Future<void> main() async {
   final prefs = await SharedPreferences.getInstance();
   await StorePrompts.init(prefs);
   final app = AppState(prefs, defaultLang: guessLang());
+  Ads.init(const AdIds('ca-app-pub-1982414703735990/5873353057', 'ca-app-pub-1982414703735990/1934108040'));
   runApp(QudratRoot(app: app));
   // Re-arm the reminder (time zone or texts may have changed).
   if (app.reminderOn) {
@@ -61,6 +63,8 @@ class QudratApp extends StatelessWidget {
     final lang = context.select<AppState, String>((s) => s.lang);
     final mode = context.select<AppState, int>((s) => s.themeMode);
     return MaterialApp(
+      navigatorObservers: [Ads.observer],
+      builder: (context, child) => AdsFrame(child: child!),
       title: tx(lang, 'app'),
       debugShowCheckedModeBanner: false,
       scaffoldMessengerKey: messengerKey,

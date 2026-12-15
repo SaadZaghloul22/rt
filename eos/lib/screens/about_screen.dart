@@ -6,6 +6,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../core/eos_math.dart';
 import '../l10n/strings.dart';
 import '../state/app_state.dart';
+import '../ads/ads.dart';
 
 class AboutScreen extends StatelessWidget {
   const AboutScreen({super.key});
@@ -87,6 +88,7 @@ class AboutScreen extends StatelessWidget {
           const SizedBox(height: 10),
           Text(context.t('disclaimer'), style: body()),
           const SizedBox(height: 10),
+          const AdsPrivacyTile(),
           Text(context.t('privacy'), style: body()),
         ],
       ),

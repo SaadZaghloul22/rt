@@ -6,8 +6,9 @@ import 'package:url_launcher/url_launcher.dart';
 import '../l10n/strings.dart';
 import '../state/app_state.dart';
 import '../widgets/common.dart';
+import '../ads/ads.dart';
 
-const appVersion = '1.0.0';
+const appVersion = '1.1.0';
 const privacyUrl = 'https://github.com/SaadZaghloul22/azkar/blob/main/docs/PRIVACY-MAWARITH.md';
 const storeUrl = 'https://play.google.com/store/apps/details?id=com.mawarith.calc';
 const developerEmail = 'zmezo460@gmail.com';
@@ -87,6 +88,7 @@ class SettingsScreen extends StatelessWidget {
             title: Text(context.t('report')),
             onTap: () => reportResult(context, app.heirs.entries.map((e) => '${heirName(lang, e.key)}: ${e.value}').join('\n')),
           ),
+          const AdsPrivacyTile(),
           ListTile(
             contentPadding: EdgeInsets.zero,
             leading: const Icon(Icons.privacy_tip_outlined),

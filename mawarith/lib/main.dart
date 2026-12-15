@@ -16,6 +16,7 @@ import 'screens/saved_screen.dart';
 import 'screens/settings_screen.dart';
 import 'services/store_prompts.dart';
 import 'state/app_state.dart';
+import 'ads/ads.dart';
 
 final messengerKey = GlobalKey<ScaffoldMessengerState>();
 
@@ -31,6 +32,7 @@ Future<void> main() async {
   final prefs = await SharedPreferences.getInstance();
   await StorePrompts.init(prefs);
   final country = ui.PlatformDispatcher.instance.locale.countryCode?.toUpperCase();
+  Ads.init(const AdIds('ca-app-pub-1982414703735990/3776663597', 'ca-app-pub-1982414703735990/8486753155'));
   runApp(MawarithRoot(
     app: AppState(prefs, defaultLang: guessLang(), defaultSchool: country == 'EG' ? School.egypt : School.saudi),
   ));
@@ -54,6 +56,8 @@ class MawarithApp extends StatelessWidget {
     final lang = context.select<AppState, String>((s) => s.lang);
     final mode = context.select<AppState, int>((s) => s.themeMode);
     return MaterialApp(
+      navigatorObservers: [Ads.observer],
+      builder: (context, child) => AdsFrame(child: child!),
       title: tx(lang, 'app'),
       debugShowCheckedModeBanner: false,
       scaffoldMessengerKey: messengerKey,

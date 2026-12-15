@@ -8,8 +8,9 @@ import '../quiz/question.dart';
 import '../services/reminder.dart';
 import '../state/app_state.dart';
 import '../widgets/common.dart';
+import '../ads/ads.dart';
 
-const appVersion = '1.0.0';
+const appVersion = '1.1.0';
 const privacyUrl = 'https://github.com/SaadZaghloul22/azkar/blob/main/docs/PRIVACY-QUDRAT.md';
 const storeUrl = 'https://play.google.com/store/apps/details?id=com.qudrat.kammi';
 const officialUrl = 'https://www.etec.gov.sa';
@@ -136,6 +137,7 @@ class SettingsScreen extends StatelessWidget {
             trailing: const Icon(Icons.open_in_new, size: 18),
             onTap: () => openLink(officialUrl),
           ),
+          const AdsPrivacyTile(),
           ListTile(
             contentPadding: EdgeInsets.zero,
             leading: const Icon(Icons.privacy_tip_outlined),

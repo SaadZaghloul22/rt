@@ -11,6 +11,7 @@ import '../services/store_prompts.dart';
 import '../widgets/backdrop.dart';
 import '../widgets/board.dart';
 import '../widgets/wheel.dart';
+import '../ads/ads.dart';
 
 class GameScreen extends StatefulWidget {
   const GameScreen({super.key});
@@ -317,7 +318,10 @@ class _Done extends StatelessWidget {
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                     textStyle: const TextStyle(fontFamily: 'Cairo', fontSize: 18, fontWeight: FontWeight.w800),
                   ),
-                  onPressed: onNext,
+                  onPressed: () {
+                    Ads.onBreak();
+                    onNext();
+                  },
                   child: const Text('المستوى التالي'),
                 ),
               ),

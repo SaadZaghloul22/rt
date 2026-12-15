@@ -17,6 +17,7 @@ import 'services/store_prompts.dart';
 import 'state/app_state.dart';
 import 'state/ledger.dart';
 import 'widgets/common.dart';
+import 'ads/ads.dart';
 
 /// Arabic phones get Arabic, Urdu phones Urdu, everyone else English.
 String guessLang() {
@@ -37,6 +38,7 @@ Future<void> main() async {
   final app = AppState(prefs, defaultLang: guessLang(), defaultCountry: hasCountry(cc) ? cc : null);
   final ledger = Ledger(await LedgerDb.open());
   await ledger.refresh();
+  Ads.init(const AdIds('ca-app-pub-1982414703735990/5669018129', 'ca-app-pub-1982414703735990/3957636158'));
   runApp(DaftarRoot(app: app, ledger: ledger));
 }
 
@@ -102,6 +104,7 @@ class DaftarAppState extends State<DaftarApp> with WidgetsBindingObserver {
     final lang = context.select<AppState, String>((s) => s.lang);
     final mode = context.select<AppState, int>((s) => s.themeMode);
     return MaterialApp(
+      navigatorObservers: [Ads.observer],
       title: tx(lang, 'app'),
       debugShowCheckedModeBanner: false,
       scaffoldMessengerKey: messengerKey,
@@ -117,7 +120,7 @@ class DaftarAppState extends State<DaftarApp> with WidgetsBindingObserver {
       ],
       home: const HomeScreen(),
       builder: (context, child) => Stack(children: [
-        ?child,
+        if (child != null) AdsFrame(child: child),
         if (locked) Positioned.fill(child: LockScreen(onUnlocked: () => setState(() => locked = false))),
       ]),
     );

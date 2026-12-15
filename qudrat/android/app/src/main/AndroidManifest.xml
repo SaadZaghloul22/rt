@@ -8,6 +8,7 @@
         android:roundIcon="@mipmap/ic_launcher"
         android:enableOnBackInvokedCallback="true"
         android:supportsRtl="true">
+        <meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="ca-app-pub-1982414703735990~5960982961"/>
         <activity
             android:name=".MainActivity"
             android:exported="true"

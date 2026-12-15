@@ -19,6 +19,7 @@ import 'services/ai_service.dart';
 import 'services/name_ai.dart';
 import 'services/store_prompts.dart';
 import 'state/app_state.dart';
+import 'ads/ads.dart';
 
 final messengerKey = GlobalKey<ScaffoldMessengerState>();
 
@@ -33,6 +34,7 @@ Future<void> main() async {
   SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
   final prefs = await SharedPreferences.getInstance();
   await StorePrompts.init(prefs);
+  Ads.init(const AdIds('ca-app-pub-1982414703735990/4463747666', 'ca-app-pub-1982414703735990/5681781369'));
   runApp(NamesRoot(
     app: AppState(prefs, defaultLang: guessLang()),
     names: NamesStore(),
@@ -68,6 +70,8 @@ class NamesApp extends StatelessWidget {
     final lang = context.select<AppState, String>((s) => s.lang);
     final mode = context.select<AppState, int>((s) => s.themeMode);
     return MaterialApp(
+      navigatorObservers: [Ads.observer],
+      builder: (context, child) => AdsFrame(child: child!),
       title: tx(lang, 'app'),
       debugShowCheckedModeBanner: false,
       scaffoldMessengerKey: messengerKey,
