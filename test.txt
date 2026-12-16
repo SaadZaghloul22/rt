@@ -1,0 +1,39 @@
+00:00 +0: loading /home/runner/work/rt/rt/bills/test/bills_test.dart
+00:00 +0: tariff book parses every region with sources
+00:00 +1: tariff book rejects an empty book
+00:00 +2: tariff book picks the tariff in force by date
+00:00 +3: Egypt matches the regulator sample bills 50 kWh
+00:00 +4: Egypt matches the regulator sample bills 100 kWh
+00:00 +5: Egypt matches the regulator sample bills 200 kWh
+00:00 +6: Egypt matches the regulator sample bills 300 kWh
+00:00 +7: Egypt matches the regulator sample bills 400 kWh
+00:00 +8: Egypt matches the regulator sample bills 1000 kWh
+00:00 +9: Egypt matches the regulator sample bills 2000 kWh
+00:00 +10: Egypt matches the regulator sample bills warns before the whole bill is re-priced at 650
+00:00 +11: Egypt matches the regulator sample bills 50 → 51 kWh only prices the extra unit higher
+00:00 +12: Egypt matches the regulator sample bills exactly at a slab edge the next unit is already pricier
+00:00 +13: Egypt matches the regulator sample bills 100 → 101 kWh re-prices
+00:00 +14: Saudi Arabia 2027 tariff with breaker fee and VAT
+00:00 +15: Saudi Arabia fixed charge is prorated by bill days
+00:00 +16: Saudi Arabia current tariff 18/30 halalas
+00:00 +17: Saudi Arabia budget to kWh
+00:00 +18: UAE Dubai slabs, fuel surcharge, meter and VAT
+00:00 +19: UAE editable fuel surcharge
+00:00 +20: UAE Abu Dhabi daily allowance scales with days
+00:00 +21: water Saudi 2027 matches the official 30 m³ example
+00:00 +22: water Saudi 2027 water only, bigger meter
+00:00 +23: water custom fixed charge from the bill
+00:00 +24: water Sharjah: per gallon, surcharge and expat sewerage
+00:00 +25: water every region with water has a current water tariff
+00:00 +26: Gulf Kuwait private housing
+00:00 +27: Gulf Bahrain citizen slabs and optional VAT
+00:00 +28: Gulf Oman primary account
+00:00 +29: Gulf Northern emirates: citizens flat, expats with surcharge
+00:00 +30: parses Arabic digits
+00:00 +31: tariff store newer copy wins, older and broken ones are ignored
+tariffs refresh: FormatException: Unexpected character (at character 2)
+{broken
+ ^
+
+00:00 +32: enter usage and see the bill
+00:02 +33: All tests passed!
