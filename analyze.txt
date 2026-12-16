@@ -1,0 +1,5 @@
+Analyzing fx...                                                 
+
+   info • The import of 'dart:ui' is unnecessary because all of the used elements are also provided by the import of 'package:flutter/foundation.dart'. Try removing the import directive • lib/state/app_state.dart:3:8 • unnecessary_import
+
+1 issue found. (ran in 11.5s)
