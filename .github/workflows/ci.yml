@@ -3,6 +3,14 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      apps:
+        description: 'Apps to build, comma separated (e.g. names,qudrat). Empty = all.'
+        default: ''
+      screenshots:
+        description: 'Also render store screenshots'
+        type: boolean
+        default: false
 permissions:
   contents: write
 concurrency:
@@ -10,12 +18,41 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # Builds only the apps whose folders changed in this push (or the ones asked for),
+  # so a one-app change costs one build instead of the whole matrix.
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      apps: ${{ steps.pick.outputs.apps }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - id: pick
+        env:
+          ALL: bills daftar dreams eos fx huroof jobs mawarith names qudrat zakhrafa
+          ASKED: ${{ inputs.apps }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            if [ -n "$ASKED" ]; then LIST=$(echo "$ASKED" | tr ',' ' '); else LIST="$ALL"; fi
+          elif [ -z "$BEFORE" ] || ! git cat-file -e "$BEFORE" 2>/dev/null; then
+            LIST="$ALL"
+          else
+            CHANGED=$(git diff --name-only "$BEFORE" "$GITHUB_SHA")
+            if echo "$CHANGED" | grep -q '^_shared/'; then LIST="$ALL"; else
+              LIST=""; for a in $ALL; do echo "$CHANGED" | grep -q "^$a/" && LIST="$LIST $a"; done
+            fi
+          fi
+          JSON=$(printf '%s\n' $LIST | { grep -v '^$' || true; } | jq -R . | jq -cs .)
+          echo "apps=$JSON" >> "$GITHUB_OUTPUT"; echo "apps: $JSON"
+
   build:
+    needs: changes
+    if: ${{ needs.changes.outputs.apps != '[]' }}
     strategy:
       fail-fast: false
       matrix:
-        # Released apps (eos, fx, jobs) are unchanged; add them back when touching them.
-        app: [bills, daftar, dreams, eos, fx, huroof, jobs, mawarith, names, qudrat, zakhrafa]
+        app: ${{ fromJson(needs.changes.outputs.apps) }}
     defaults:
       run:
         working-directory: ${{ matrix.app }}
@@ -56,11 +93,13 @@ jobs:
           for i in 1 2 3 4; do git push -f "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}" builds-${{ matrix.app }} && break; sleep 10; done
 
   screenshots:
+    # Only when asked for (manual run with screenshots ticked): they cost as much as a build.
+    needs: changes
+    if: ${{ inputs.screenshots && needs.changes.outputs.apps != '[]' }}
     strategy:
       fail-fast: false
       matrix:
-        # Released apps (eos, fx, jobs) are unchanged; add them back when touching them.
-        app: [bills, daftar, dreams, eos, fx, huroof, jobs, mawarith, names, qudrat, zakhrafa]
+        app: ${{ fromJson(needs.changes.outputs.apps) }}
     defaults:
       run:
         working-directory: ${{ matrix.app }}
@@ -97,8 +136,8 @@ jobs:
           for i in 1 2 3 4; do git push -f "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}" screens-${{ matrix.app }} && break; sleep 10; done
 
   emulator:
-    # needs hardware acceleration, which GitHub gives public repositories only
-    if: ${{ !github.event.repository.private }}
+    # needs hardware acceleration, which GitHub gives public repositories only; manual runs only
+    if: ${{ !github.event.repository.private && github.event_name == 'workflow_dispatch' }}
     strategy:
       fail-fast: false
       matrix:
