@@ -94,6 +94,13 @@ const Map<String, Map<String, String>> texts = {
     'o_kurdish': 'كردي',
     'o_amazigh': 'أمازيغي',
     'o_other': 'غير عربي',
+    'o_german': 'جرماني',
+    'o_slavic': 'سلافي',
+    'o_celtic': 'كلتي',
+    'o_spanish': 'إسباني',
+    'o_italian': 'إيطالي',
+    'o_french': 'فرنسي',
+    'intl_only': 'أسماء عالمية',
   },
   'en': {
     'app': 'Name Meanings',
@@ -185,6 +192,13 @@ const Map<String, Map<String, String>> texts = {
     'o_kurdish': 'Kurdish',
     'o_amazigh': 'Amazigh',
     'o_other': 'Non-Arabic',
+    'o_german': 'Germanic',
+    'o_slavic': 'Slavic',
+    'o_celtic': 'Celtic',
+    'o_spanish': 'Spanish',
+    'o_italian': 'Italian',
+    'o_french': 'French',
+    'intl_only': 'International names',
   },
 };
 
@@ -199,29 +213,20 @@ String tx(String lang, String key, [Map<String, String> args = const {}]) {
 /// Localised origin label for the dataset's English origin names.
 String originLabel(String lang, String origin) {
   final o = origin.toLowerCase();
-  final key = o.contains('quran')
-      ? 'o_quranic'
-      : o.contains('arab')
-          ? 'o_arabic'
-          : o.contains('pers')
-              ? 'o_persian'
-              : o.contains('turk')
-                  ? 'o_turkish'
-                  : o.contains('hebr')
-                      ? 'o_hebrew'
-                      : o.contains('aram')
-                          ? 'o_aramaic'
-                          : o.contains('greek')
-                              ? 'o_greek'
-                              : o.contains('latin')
-                                  ? 'o_latin'
-                                  : o.contains('engl')
-                                      ? 'o_english'
-                                      : o.contains('kurd')
-                                          ? 'o_kurdish'
-                                          : o.contains('amaz')
-                                              ? 'o_amazigh'
-                                              : 'o_other';
+  const map = [
+    ['quran', 'o_quranic'], ['arab', 'o_arabic'], ['pers', 'o_persian'], ['turk', 'o_turkish'],
+    ['hebr', 'o_hebrew'], ['aram', 'o_aramaic'], ['greek', 'o_greek'], ['latin', 'o_latin'],
+    ['engl', 'o_english'], ['kurd', 'o_kurdish'], ['amaz', 'o_amazigh'], ['germ', 'o_german'],
+    ['slav', 'o_slavic'], ['celt', 'o_celtic'], ['span', 'o_spanish'], ['ital', 'o_italian'],
+    ['fren', 'o_french'],
+  ];
+  var key = 'o_other';
+  for (final m in map) {
+    if (o.contains(m[0])) {
+      key = m[1];
+      break;
+    }
+  }
   return tx(lang, key);
 }
 

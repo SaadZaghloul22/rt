@@ -19,13 +19,22 @@ const sectionIcons = {
   'geometry': Icons.change_history,
   'stats': Icons.bar_chart,
   'compare': Icons.compare_arrows,
+  't_math': Icons.functions,
+  't_phys': Icons.bolt,
+  't_chem': Icons.science_outlined,
+  't_bio': Icons.eco_outlined,
 };
 
-void startSession(BuildContext context, {List<String>? kinds, required String title, bool test = false}) {
+const tahTestQuestions = 20;
+const tahTestMinutes = 25;
+
+void startSession(BuildContext context, {List<String>? kinds, required String title, bool test = false, bool tahsili = false}) {
   final lang = context.read<AppState>().lang;
-  final qs = buildSession(Random(), lang, test ? testQuestions : 10, kindsList: kinds);
+  final count = !test ? 10 : (tahsili ? tahTestQuestions : testQuestions);
+  final qs = buildSession(Random(), lang, count, kindsList: kinds);
+  final minutes = tahsili ? tahTestMinutes : testMinutes;
   Navigator.of(context).push(MaterialPageRoute(
-    builder: (_) => SessionScreen(questions: qs, title: title, timeLimit: test ? const Duration(minutes: testMinutes) : null),
+    builder: (_) => SessionScreen(questions: qs, title: title, timeLimit: test ? Duration(minutes: minutes) : null),
   ));
 }
 
@@ -132,6 +141,35 @@ class HomeScreen extends StatelessWidget {
                     ),
                 ],
               ),
+            ),
+          ),
+          const SizedBox(height: 8),
+        ],
+        SectionTitle(context.t('tahsili')),
+        _BigButton(
+          key: const Key('tah-test-btn'),
+          icon: Icons.school_outlined,
+          title: context.t('tah_test'),
+          sub: context.d(context.t('tah_test_sub', {'n': '$tahTestQuestions', 'm': '$tahTestMinutes'})),
+          color: AppColors.indigo,
+          onTap: () => startSession(context, kinds: tahsiliKinds, title: context.tr('tah_test'), test: true, tahsili: true),
+        ),
+        const SizedBox(height: 8),
+        for (final s in tahSections) ...[
+          Card(
+            child: ListTile(
+              key: Key('section-$s'),
+              leading: CircleAvatar(
+                backgroundColor: AppColors.gold.withValues(alpha: .18),
+                child: Icon(sectionIcons[s], color: Theme.of(context).colorScheme.primary),
+              ),
+              title: Text(context.t('s_$s'), style: const TextStyle(fontWeight: FontWeight.w800)),
+              trailing: app.stat(kinds[s]!.first).tried == 0
+                  ? const Icon(Icons.play_circle_fill, color: AppColors.gold)
+                  : Text(context.d('${(app.stat(kinds[s]!.first).rate * 100).round()}%'),
+                      style: TextStyle(
+                          fontWeight: FontWeight.w800, color: app.stat(kinds[s]!.first).rate >= .7 ? AppColors.ok : AppColors.warn)),
+              onTap: () => startSession(context, kinds: kinds[s], title: context.tr('s_$s')),
             ),
           ),
           const SizedBox(height: 8),

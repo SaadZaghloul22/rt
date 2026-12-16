@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:names/core/arabic.dart';
 import 'package:names/data/names.dart';
+import 'package:names/l10n/strings.dart';
 import 'package:names/main.dart';
 import 'package:names/services/ai_service.dart';
 import 'package:names/services/name_ai.dart';
@@ -90,6 +91,13 @@ void main() {
       }
       expect(real.find('محمد'), isNotNull);
       expect(real.find('فاطمة'), isNotNull);
+      final intl = real.filter(intlOnly: true);
+      expect(intl.length, greaterThan(100));
+      expect(intl.every((n) => !n.isArabic), isTrue);
+      expect(real.find('صوفيا')?.en, 'Sofia');
+      expect(real.search('sofia').first.name.ar, 'صوفيا');
+      expect(originLabel('ar', 'Kurdish'), 'كردي');
+      expect(originLabel('en', 'Slavic'), 'Slavic');
     });
   });
 

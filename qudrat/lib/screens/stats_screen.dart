@@ -47,7 +47,7 @@ class StatsScreen extends StatelessWidget {
           ),
         ],
         if (tried == 0) EmptyState(icon: Icons.insights, text: context.t('stats_empty')),
-        for (final s in sections)
+        for (final s in [...sections, ...tahSections])
           if (kinds[s]!.any((k) => app.stat(k).tried > 0)) ...[
             SectionTitle(context.t('s_$s')),
             Card(

@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'frac.dart';
 import 'question.dart';
+import 'tahsili_bank.dart';
 
 /// Sections of the quantitative test.
 const sections = ['arith', 'algebra', 'geometry', 'stats', 'compare'];
@@ -13,7 +14,20 @@ const kinds = <String, List<String>>{
   'geometry': ['rectangle', 'circle', 'triangle', 'isosceles', 'pythagoras', 'squareDiag', 'cube', 'triangleArea', 'polygon'],
   'stats': ['median', 'mode', 'probability', 'range', 'mean', 'dataTable'],
   'compare': ['cmpFraction', 'cmpPercent', 'cmpPowers', 'cmpVariable', 'cmpRoots', 'cmpAverages'],
+  't_math': ['tMath'],
+  't_phys': ['tPhys'],
+  't_chem': ['tChem'],
+  't_bio': ['tBio'],
 };
+
+/// Subjects of the Tahsili (achievement) test, served from a reviewed bank.
+const tahSections = ['t_math', 't_phys', 't_chem', 't_bio'];
+
+/// Kinds of the quantitative (Qudrat) part only.
+List<String> get qudratKinds => [for (final s in sections) ...kinds[s]!];
+
+/// Kinds of the Tahsili part only.
+List<String> get tahsiliKinds => [for (final s in tahSections) ...kinds[s]!];
 
 String sectionOf(String kind) => kinds.entries.firstWhere((e) => e.value.contains(kind)).key;
 
@@ -77,6 +91,22 @@ class Gen {
     );
   }
 
+  /// A Tahsili question from the bank, with its options shuffled.
+  Question tahsili(String kind) {
+    final e = pick(tahsiliBank[kind]!);
+    final o = en ? 6 : 0;
+    final correct = e[o + 1];
+    final opts = [correct, e[o + 2], e[o + 3], e[o + 4]]..shuffle(r);
+    return Question(
+      section: sectionOf(kind),
+      kind: kind,
+      text: e[o],
+      options: opts,
+      answer: opts.indexOf(correct),
+      explanation: l('الإجابة: $correct. ${e[o + 5]}', 'Answer: $correct. ${e[o + 5]}'),
+    );
+  }
+
   /// 0: A greater, 1: B greater, 2: equal, 3: cannot be determined.
   Question cmp(String kind, String text, String a, String b, int answer, String explanation) => Question(
         section: 'compare',
@@ -93,6 +123,7 @@ class Gen {
   static int orderF(Frac a, Frac b) => a > b ? 0 : (a < b ? 1 : 2);
 
   Question make(String kind) => switch (kind) {
+        'tMath' || 'tPhys' || 'tChem' || 'tBio' => tahsili(kind),
         'percentOf' => percentOf(),
         'percentChange' => percentChange(),
         'discount' => discount(),
@@ -869,9 +900,9 @@ class Gen {
   }
 }
 
-/// A session: [count] questions from [kindsList] (any section when null).
+/// A session: [count] questions from [kindsList] (any Qudrat section when null).
 List<Question> buildSession(Random r, String lang, int count, {List<String>? kindsList}) {
-  final pool = kindsList ?? [for (final k in kinds.values) ...k];
+  final pool = kindsList ?? qudratKinds;
   final g = Gen(r, lang);
   final out = <Question>[];
   final seen = <String>{};

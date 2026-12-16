@@ -44,6 +44,9 @@ class NameEntry {
   bool get isFemale => gender == 'f' || gender == 'u';
   bool get isArabic => origin.toLowerCase().contains('arabic');
 
+  /// Names from other languages (Persian, Turkish, Latin, Greek...).
+  bool get isInternational => origin.isNotEmpty && !isArabic;
+
   factory NameEntry.fromJson(Map<String, dynamic> j, {bool fromAi = false}) {
     var g = '${j['g'] ?? 'u'}'.toLowerCase();
     if (g != 'm' && g != 'f') g = 'u';
@@ -148,13 +151,14 @@ class NamesDb {
     return hits.length > limit ? hits.sublist(0, limit) : hits;
   }
 
-  /// Names filtered by first letter, gender and Quranic origin.
-  List<NameEntry> filter({String letter = '', String gender = '', bool quranOnly = false}) => [
+  /// Names filtered by first letter, gender, Quranic and international origin.
+  List<NameEntry> filter({String letter = '', String gender = '', bool quranOnly = false, bool intlOnly = false}) => [
         for (final n in names)
           if ((letter.isEmpty || Ar.letter(n.ar) == letter) &&
               (gender != 'm' || n.isMale) &&
               (gender != 'f' || n.isFemale) &&
-              (!quranOnly || n.quran))
+              (!quranOnly || n.quran) &&
+              (!intlOnly || n.isInternational))
             n
       ];
 

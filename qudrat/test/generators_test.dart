@@ -2,9 +2,10 @@ import 'dart:math';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:qudrat/quiz/generators.dart';
+import 'package:qudrat/quiz/tahsili_bank.dart';
 
 void main() {
-  final all = [for (final k in kinds.values) ...k];
+  final all = qudratKinds;
 
   for (final lang in ['ar', 'en']) {
     for (final kind in all) {
@@ -30,6 +31,44 @@ void main() {
       });
     }
   }
+
+  group('tahsili bank', () {
+    test('every entry is complete and distinct', () {
+      expect(tahsiliKinds.length, 4);
+      for (final k in tahsiliKinds) {
+        final bank = tahsiliBank[k]!;
+        expect(bank.length, greaterThanOrEqualTo(30), reason: k);
+        for (final e in bank) {
+          expect(e.length, 12, reason: e.first);
+          expect(e.every((x) => x.trim().isNotEmpty), isTrue, reason: e.first);
+          expect({e[1], e[2], e[3], e[4]}.length, 4, reason: e.first);
+          expect({e[7], e[8], e[9], e[10]}.length, 4, reason: e[6]);
+        }
+      }
+    });
+
+    for (final lang in ['ar', 'en']) {
+      test('questions are well formed ($lang)', () {
+        for (final k in tahsiliKinds) {
+          for (var seed = 0; seed < 100; seed++) {
+            final q = Gen(Random(seed), lang).make(k);
+            expect(q.options.length, 4);
+            expect(q.options.toSet().length, 4);
+            expect(q.section, sectionOf(k));
+            expect(q.explanation.contains(q.correct), isTrue);
+          }
+        }
+      });
+    }
+
+    test('default sessions stay on Qudrat; Tahsili sessions stay on Tahsili', () {
+      final qs = buildSession(Random(1), 'ar', 40);
+      expect(qs.every((q) => !tahSections.contains(q.section)), isTrue);
+      final ts = buildSession(Random(2), 'ar', 20, kindsList: tahsiliKinds);
+      expect(ts.length, 20);
+      expect(ts.every((q) => tahSections.contains(q.section)), isTrue);
+    });
+  });
 
   group('answers are right', () {
     test('percent of', () {
