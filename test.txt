@@ -1,0 +1,26 @@
+00:00 +0: loading /home/runner/work/rt/rt/daftar/test/format_test.dart
+00:00 +0: /home/runner/work/rt/rt/daftar/test/format_test.dart: (setUpAll)
+00:00 +0: /home/runner/work/rt/rt/daftar/test/format_test.dart: amounts typed in any digits and separators
+00:00 +1: /home/runner/work/rt/rt/daftar/test/format_test.dart: amount text and edit values
+00:00 +2: /home/runner/work/rt/rt/daftar/test/format_test.dart: WhatsApp numbers from local and international forms
+00:00 +3: /home/runner/work/rt/rt/daftar/test/format_test.dart: search keys ignore hamza forms, diacritics and case
+00:00 +4: /home/runner/work/rt/rt/daftar/test/format_test.dart: reminder, receipt and statement texts
+00:00 +5: /home/runner/work/rt/rt/daftar/test/format_test.dart: (tearDownAll)
+00:04 +5: /home/runner/work/rt/rt/daftar/test/widget_test.dart: (setUpAll)
+00:04 +5: /home/runner/work/rt/rt/daftar/test/widget_test.dart: add a customer, a credit and a payment
+00:05 +6: /home/runner/work/rt/rt/daftar/test/widget_test.dart: add a customer, a credit and a payment
+00:05 +7: /home/runner/work/rt/rt/daftar/test/widget_test.dart: add a customer, a credit and a payment
+00:05 +8: /home/runner/work/rt/rt/daftar/test/widget_test.dart: add a customer, a credit and a payment
+00:05 +9: /home/runner/work/rt/rt/daftar/test/widget_test.dart: add a customer, a credit and a payment
+00:05 +10: /home/runner/work/rt/rt/daftar/test/widget_test.dart: add a customer, a credit and a payment
+00:05 +11: /home/runner/work/rt/rt/daftar/test/widget_test.dart: add a customer, a credit and a payment
+00:05 +12: /home/runner/work/rt/rt/daftar/test/widget_test.dart: add a customer, a credit and a payment
+00:05 +13: /home/runner/work/rt/rt/daftar/test/widget_test.dart: add a customer, a credit and a payment
+00:05 +14: /home/runner/work/rt/rt/daftar/test/widget_test.dart: add a customer, a credit and a payment
+00:05 +15: /home/runner/work/rt/rt/daftar/test/widget_test.dart: add a customer, a credit and a payment
+00:05 +16: /home/runner/work/rt/rt/daftar/test/widget_test.dart: add a customer, a credit and a payment
+00:07 +17: /home/runner/work/rt/rt/daftar/test/widget_test.dart: home lists, filters and searches customers
+00:07 +18: /home/runner/work/rt/rt/daftar/test/widget_test.dart: PIN lock asks for the code when set
+00:08 +19: /home/runner/work/rt/rt/daftar/test/widget_test.dart: settings switch the language
+00:08 +20: /home/runner/work/rt/rt/daftar/test/widget_test.dart: (tearDownAll)
+00:08 +20: All tests passed!
