@@ -1,0 +1,13 @@
+00:00 +0: loading /home/runner/work/rt/rt/dreams/test_shots/shots_test.dart
+00:00 +0: screenshots
+[ar] LIVE READING: قد تحمل الرؤيا معاني رجاء وفرح وبداية طيبة، ولا سيما مع طلوع الفجر والمطر الخفيف النافع. أما خاتم الذهب فله دلالات متباينة في كتب التعبير، لذلك لا يُجزم منه بأمر محدد. | symbols 3 | disturbing false
+[ar] LIVE OK 255ms 1361 chars
+[ar] RAW: {"summary":"قد تحمل الرؤيا معاني رجاء وفرح وبداية طيبة، ولا سيما مع طلوع الفجر والمطر الخفيف النافع. أما خاتم الذهب فله دلالات متباينة في كتب التعبير، لذلك لا يُجزم منه بأمر محدد.","symbols":[{"symbol":"الفجر والشاطئ","meaning":"الفجر يرمز إلى النور والهدى والفرح بعد الظلمة بحسب كتاب «تعطير الأنام» للنابلسي. والمشي على الرمل قد يشير إلى السعي في شأن من شؤون الدنيا أو الدين، ومعناه يتأثر بقدر المشقة في الرؤيا."},{"symbol":"خاتم الذهب","meaning":"يذكر النابلسي في «تعطير الأنام» أن الذهب قد يدل على أمر مكروه أو غُرم، مع ورود معانٍ أخرى للخاتم بحسب هيئته وحال الرائي. ولبسه هنا لا يكفي للجزم بخطبة أو زواج."},{"symbol":"المطر الخفيف والفرح","meaning":"المطر الذي لا ضرر فيه خير ورحمة ورزق في «تعطير الأنام» للنابلسي، والفرح في المنام ينسجم مع دلالة الفجر على السرور."}],"traditional":"على سبيل الاج
+[en] LIVE READING: This is a gentle, hopeful dream: finding and wearing a ring while feeling happy may suggest discovering something valued or welcoming a new responsibility. It is not a definite prediction of marriage or any particular event; Allah knows best. | symbols 3 | disturbing false
+[en] LIVE EXPLAIN: In al-Nabulsi’s view, a ring in a dream may indicate security, authority, a spouse, a child, work, a servant, or wealth; its material and craftsmanship affect the meaning. For a ruler, it may represent his power, while its setting may signify that his commands are carried out.
+
+A ring whose stone fa
+[en] LIVE OK 213ms 1655 chars
+[en] LIVE OK 3863ms 976 chars
+[en] RAW: {"summary":"This is a gentle, hopeful dream: finding and wearing a ring while feeling happy may suggest discovering something valued or welcoming a new responsibility. It is not a definite prediction of marriage or any particular event; Allah knows best.","symbols":[{"symbol":"Gold ring","meaning":"The provided classical passages do not cover this symbol. By general ta'bir analogy, finding and wearing a valued ring may point to something precious, a commitment, or a role the dreamer is pleased to accept."},{"symbol":"Beach at dawn","meaning":"No matching classical passage was provided. As an inference, the meeting of shore and open water at dawn may evoke a new beginning or a threshold between phases."},{"symbol":"Light rain","meaning":"No matching passage was provided. By analogy, gentle 
+00:11 +1: All tests passed!
