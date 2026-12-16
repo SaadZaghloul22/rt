@@ -1,0 +1,5 @@
+Analyzing mawarith...                                           
+
+   info • The parameter name 'o' doesn't match the name 'other' in the overridden method. Try changing the name to 'other' • lib/engine/frac.dart:53:27 • avoid_renaming_method_parameters
+
+1 issue found. (ran in 10.9s)

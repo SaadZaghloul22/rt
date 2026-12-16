@@ -1,0 +1,54 @@
+00:00 +0: loading /home/runner/work/rt/rt/mawarith/test/solver_test.dart
+00:00 +0: /home/runner/work/rt/rt/mawarith/test/solver_test.dart: fractions arithmetic reduces
+00:00 +1: /home/runner/work/rt/rt/mawarith/test/solver_test.dart: common rules (School.saudi) husband, daughter, father
+00:00 +2: /home/runner/work/rt/rt/mawarith/test/solver_test.dart: common rules (School.saudi) al-ʿUmariyya: wife, mother, father
+00:00 +3: /home/runner/work/rt/rt/mawarith/test/solver_test.dart: common rules (School.saudi) husband, mother, father
+00:00 +4: /home/runner/work/rt/rt/mawarith/test/solver_test.dart: common rules (School.saudi) ʿawl: husband and two full sisters
+00:00 +5: /home/runner/work/rt/rt/mawarith/test/solver_test.dart: common rules (School.saudi) ʿawl: husband, full sister, paternal sister
+00:00 +6: /home/runner/work/rt/rt/mawarith/test/solver_test.dart: common rules (School.saudi) sister takes the residue with a daughter
+00:00 +7: /home/runner/work/rt/rt/mawarith/test/solver_test.dart: common rules (School.saudi) radd: mother and daughter
+00:00 +8: /home/runner/work/rt/rt/mawarith/test/solver_test.dart: common rules (School.saudi) radd keeps the spouse at the fixed share
+00:00 +9: /home/runner/work/rt/rt/mawarith/test/solver_test.dart: common rules (School.saudi) wife alone receives the rest
+00:00 +10: /home/runner/work/rt/rt/mawarith/test/solver_test.dart: common rules (School.saudi) son and daughter, two to one
+00:00 +11: /home/runner/work/rt/rt/mawarith/test/solver_test.dart: common rules (School.saudi) son's daughter completes two thirds
+00:00 +12: /home/runner/work/rt/rt/mawarith/test/solver_test.dart: common rules (School.saudi) son's son lets his sister inherit after two daughters
+00:00 +13: /home/runner/work/rt/rt/mawarith/test/solver_test.dart: common rules (School.saudi) two daughters exclude son's daughter
+00:00 +14: /home/runner/work/rt/rt/mawarith/test/solver_test.dart: common rules (School.saudi) two wives and a son
+00:00 +15: /home/runner/work/rt/rt/mawarith/test/solver_test.dart: common rules (School.saudi) siblings reduce the mother
+00:00 +16: /home/runner/work/rt/rt/mawarith/test/solver_test.dart: common rules (School.saudi) maternal brother and uncle
+00:00 +17: /home/runner/work/rt/rt/mawarith/test/solver_test.dart: common rules (School.saudi) maternal siblings share equally
+00:00 +18: /home/runner/work/rt/rt/mawarith/test/solver_test.dart: common rules (School.saudi) father excludes brothers; son excludes uncles
+00:00 +19: /home/runner/work/rt/rt/mawarith/test/solver_test.dart: common rules (School.saudi) nearer cousin wins
+00:00 +20: /home/runner/work/rt/rt/mawarith/test/solver_test.dart: common rules (School.egypt) husband, daughter, father
+00:00 +21: /home/runner/work/rt/rt/mawarith/test/solver_test.dart: common rules (School.egypt) al-ʿUmariyya: wife, mother, father
+00:00 +22: /home/runner/work/rt/rt/mawarith/test/solver_test.dart: common rules (School.egypt) husband, mother, father
+00:00 +23: /home/runner/work/rt/rt/mawarith/test/solver_test.dart: common rules (School.egypt) ʿawl: husband and two full sisters
+00:00 +24: /home/runner/work/rt/rt/mawarith/test/solver_test.dart: common rules (School.egypt) ʿawl: husband, full sister, paternal sister
+00:00 +25: /home/runner/work/rt/rt/mawarith/test/solver_test.dart: common rules (School.egypt) sister takes the residue with a daughter
+00:00 +26: /home/runner/work/rt/rt/mawarith/test/solver_test.dart: common rules (School.egypt) radd: mother and daughter
+00:00 +27: /home/runner/work/rt/rt/mawarith/test/solver_test.dart: common rules (School.egypt) radd keeps the spouse at the fixed share
+00:00 +28: /home/runner/work/rt/rt/mawarith/test/solver_test.dart: common rules (School.egypt) wife alone receives the rest
+00:00 +29: /home/runner/work/rt/rt/mawarith/test/solver_test.dart: common rules (School.egypt) son and daughter, two to one
+00:00 +30: /home/runner/work/rt/rt/mawarith/test/solver_test.dart: common rules (School.egypt) son's daughter completes two thirds
+00:00 +31: /home/runner/work/rt/rt/mawarith/test/solver_test.dart: common rules (School.egypt) son's son lets his sister inherit after two daughters
+00:00 +32: /home/runner/work/rt/rt/mawarith/test/solver_test.dart: common rules (School.egypt) two daughters exclude son's daughter
+00:00 +33: /home/runner/work/rt/rt/mawarith/test/solver_test.dart: common rules (School.egypt) two wives and a son
+00:00 +34: /home/runner/work/rt/rt/mawarith/test/solver_test.dart: common rules (School.egypt) siblings reduce the mother
+00:00 +35: /home/runner/work/rt/rt/mawarith/test/solver_test.dart: common rules (School.egypt) maternal brother and uncle
+00:00 +36: /home/runner/work/rt/rt/mawarith/test/solver_test.dart: common rules (School.egypt) maternal siblings share equally
+00:00 +37: /home/runner/work/rt/rt/mawarith/test/solver_test.dart: common rules (School.egypt) father excludes brothers; son excludes uncles
+00:00 +38: /home/runner/work/rt/rt/mawarith/test/solver_test.dart: common rules (School.egypt) nearer cousin wins
+00:00 +39: /home/runner/work/rt/rt/mawarith/test/solver_test.dart: where the laws differ al-Mushtaraka: Egypt shares the third
+00:00 +40: /home/runner/work/rt/rt/mawarith/test/solver_test.dart: where the laws differ al-Mushtaraka: Saudi leaves the full brother nothing
+00:00 +41: /home/runner/work/rt/rt/mawarith/test/solver_test.dart: where the laws differ grandfather and brother: Saudi excludes the brother
+00:00 +42: /home/runner/work/rt/rt/mawarith/test/solver_test.dart: where the laws differ grandfather and brother: Egypt shares as a brother
+00:00 +43: /home/runner/work/rt/rt/mawarith/test/solver_test.dart: where the laws differ Egypt: grandfather never below a sixth
+00:00 +44: /home/runner/work/rt/rt/mawarith/test/solver_test.dart: where the laws differ Egypt: grandfather takes the residue after a sister's half
+00:00 +45: /home/runner/work/rt/rt/mawarith/test/solver_test.dart: where the laws differ Egypt: grandfather shares with a sister who is residuary with a daughter
+00:00 +46: /home/runner/work/rt/rt/mawarith/test/solver_test.dart: where the laws differ Egypt: grandfather with brothers and many siblings gets a sixth with ʿawl when needed
+00:00 +47: /home/runner/work/rt/rt/mawarith/test/solver_test.dart: where the laws differ Saudi: grandfather with spouse and mother — mother takes a third of the whole
+00:00 +48: /home/runner/work/rt/rt/mawarith/test/solver_test.dart: where the laws differ father's mother with the father
+00:00 +49: /home/runner/work/rt/rt/mawarith/test/solver_test.dart: where the laws differ two grandmothers share a sixth
+00:00 +50: /home/runner/work/rt/rt/mawarith/test/solver_test.dart: every combination sums to one
+00:05 +51: /home/runner/work/rt/rt/mawarith/test/widget_test.dart: pick heirs, see shares, save
+00:07 +52: All tests passed!
