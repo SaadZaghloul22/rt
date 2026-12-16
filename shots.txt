@@ -1,0 +1,5 @@
+00:00 +0: loading /home/runner/work/rt/rt/names/test_shots/shots_test.dart
+00:00 +0: screenshots
+LIVE AI ريتاج -> null | null | null | null
+LIVE AI Elyas FAILED AiException(busy: false, offline: false, 400:{"success":false,"error":{"message":"Invalid model or alias: \"openai/gpt-6-luna:classic\". Must be a valid model name or alias.","code":"BAD_REQUEST","timestam | 400:{"success":false,"error":{"message":"Invalid model or alias: \"openai/gpt-6-luna:classic\". Must be a valid model name or alias.","code":"BAD_REQUEST","timestam | 400:{"success":false,"error":{"message":"Invalid model or alias: \"openai/gpt-6-luna:classic\". Must be a valid model name or alias.","code":"BAD_REQUEST","timestam | 400:{"success":false,"error":{"message":"Invalid model or alias: \"openai/gpt-6-luna:classic\". Must be a valid model name or alias.","code":"BAD_REQUEST","timestam)
+00:43 +1: All tests passed!
