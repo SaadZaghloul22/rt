@@ -135,6 +135,47 @@ jobs:
           git -c user.name=ci -c user.email=ci@local commit -qm "screens ${GITHUB_SHA}" || exit 0
           for i in 1 2 3 4; do git push -f "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}" screens-${{ matrix.app }} && break; sleep 10; done
 
+  # Installs every freshly built release APK on an Android emulator and checks it stays open.
+  smoke:
+    needs: [changes, build]
+    if: ${{ always() && !github.event.repository.private && needs.changes.outputs.apps != '[]' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        app: ${{ fromJson(needs.changes.outputs.apps) }}
+        api: [34]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch the built APK
+        run: |
+          git fetch -q origin builds-${{ matrix.app }}
+          git show FETCH_HEAD:${{ matrix.app }}-test.apk > app.apk
+          git show FETCH_HEAD:status.txt || true
+          PKG=$(grep -oP 'applicationId\s*=\s*"\K[^"]+' ${{ matrix.app }}/android/app/build.gradle.kts)
+          echo "PKG=$PKG" >> "$GITHUB_ENV"; echo "package $PKG"; ls -la app.apk
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Launch on emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          arch: x86_64
+          target: google_apis
+          profile: pixel_6
+          disable-animations: true
+          script: bash tools/smoke.sh app.apk ${{ env.PKG }} smoke
+      - name: Publish smoke results
+        if: always()
+        run: |
+          mkdir -p smoke && cd smoke && git init -q -b smoke-${{ matrix.app }} && git add -A
+          git -c user.name=ci -c user.email=ci@local commit -qm "smoke ${GITHUB_SHA}" || exit 0
+          for i in 1 2 3; do git push -f "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}" smoke-${{ matrix.app }} && break; sleep 10; done
+
   emulator:
     # needs hardware acceleration, which GitHub gives public repositories only; manual runs only
     if: ${{ !github.event.repository.private && github.event_name == 'workflow_dispatch' }}
