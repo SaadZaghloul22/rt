@@ -1,7 +1,7 @@
 name: names
 description: "Arabic and Islamic baby names with meanings, gender and origin — Arabic & English."
 publish_to: 'none'
-version: 1.2.0+3
+version: 1.2.1+4
 
 environment:
   sdk: ^3.13.7

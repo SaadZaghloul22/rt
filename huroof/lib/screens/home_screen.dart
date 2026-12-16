@@ -10,7 +10,7 @@ import '../widgets/backdrop.dart';
 import 'game_screen.dart';
 import '../ads/ads.dart';
 
-const appVersion = '1.1.0';
+const appVersion = '1.1.1';
 const storeUrl = 'https://play.google.com/store/apps/details?id=com.tawsil.huroof';
 const privacyUrl = 'https://github.com/SaadZaghloul22/azkar/blob/main/docs/PRIVACY-HUROOF.md';
 
