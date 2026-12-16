@@ -1,0 +1,5 @@
+Analyzing qudrat...                                             
+
+   info • The parameter name 'o' doesn't match the name 'other' in the overridden method. Try changing the name to 'other' • lib/quiz/frac.dart:53:27 • avoid_renaming_method_parameters
+
+1 issue found. (ran in 11.7s)
