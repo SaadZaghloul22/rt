@@ -1,0 +1,29 @@
+00:00 +0: loading /home/runner/work/rt/rt/dreams/test/dreams_test.dart
+00:00 +0: (setUpAll)
+00:00 +0: arabic normalisation keeps length for undiacritised text
+00:00 +1: arabic headword keys strip the article and particles
+00:00 +2: arabic variants reach the classical headword
+00:00 +3: dictionary both books load with letters and chapters
+00:00 +4: dictionary no entry carries the filtered words or source markers
+00:00 +5: dictionary search ranks the headword first
+00:00 +6: dictionary everyday words find classical entries
+00:00 +7: dictionary match positions point into the shown text
+00:00 +8: dictionary short words match whole words only
+00:00 +9: dictionary unknown words return nothing
+00:00 +10: dictionary symbols are found in a written dream, in order
+00:00 +11: dictionary excerpt stays short and on topic
+00:00 +12: dictionary refs round-trip
+00:00 +13: interpreter prompt carries the dream, the profile and the passages
+00:00 +14: interpreter parses fenced JSON
+00:00 +15: interpreter prose answers become the summary
+00:00 +16: interpreter empty answers are errors
+00:00 +17: state journal, favourites and recent persist
+00:00 +18: state review is asked only under the rules
+00:00 +19: app search shows ranked results and opens an entry
+00:02 +20: app interpreting a dream shows the reading and saves it
+00:03 +21: app offline shows the book passages and still saves the dream
+00:03 +22: app too short a dream is refused
+00:03 +23: app index lists letters and opens a letter
+00:04 +24: app english interface
+00:04 +25: (tearDownAll)
+00:04 +25: All tests passed!
