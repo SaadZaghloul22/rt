@@ -1,0 +1,5 @@
+00:00 +0: loading /home/runner/work/rt/rt/fx/test_shots/shots_test.dart
+00:00 +0: screenshots
+SHOTS ar: rates=166 hist=365 err=null
+SHOTS en: rates=166 hist=365 err=null
+00:09 +1: All tests passed!
