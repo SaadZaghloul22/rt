@@ -1,0 +1,4 @@
+00:00 +0: loading /home/runner/work/rt/rt/bills/test_shots/shots_test.dart
+00:00 +0: screenshots
+LIVE TARIFFS 200 regions=9 v=2
+00:06 +1: All tests passed!
