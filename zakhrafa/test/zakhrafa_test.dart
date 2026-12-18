@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:zakhrafa/core/styles.dart';
 import 'package:zakhrafa/main.dart';
+import 'package:zakhrafa/process_text.dart';
 import 'package:zakhrafa/state/app_state.dart';
 
 void main() {
@@ -201,6 +202,83 @@ void main() {
       final field = tester.widget<TextField>(find.byKey(const Key('game-input')));
       expect(field.controller!.text, isNotEmpty);
       expect(find.textContaining(field.controller!.text), findsWidgets);
+    });
+  });
+
+  group('style text in any app', () {
+    late List<MethodCall> calls;
+    setUp(() {
+      calls = [];
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(processTextChannel, (c) async {
+        calls.add(c);
+        return null;
+      });
+    });
+    tearDown(() => TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(processTextChannel, null));
+
+    Future<void> pumpSheet(WidgetTester tester, {String text = 'محمد', bool readOnly = false, String lang = 'ar'}) async {
+      await tester.binding.setSurfaceSize(const Size(420, 900));
+      await tester.pumpWidget(ProcessTextApp(text: text, readOnly: readOnly, lang: lang));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('tapping a style returns it to the calling app', (tester) async {
+      await pumpSheet(tester);
+      expect(find.text('اختر الزخرفة'), findsOneWidget);
+      final first = Zk.generate('محمد').first;
+      expect(find.text(first), findsOneWidget);
+      await tester.tap(find.byKey(const Key('pt-item-0')));
+      await tester.pump();
+      expect(calls.single.method, 'finish');
+      expect((calls.single.arguments as Map)['text'], first);
+      // A second tap must not send a second result.
+      await tester.tap(find.byKey(const Key('pt-item-1')));
+      await tester.pump();
+      expect(calls.length, 1);
+    });
+
+    testWidgets('editing regenerates; close returns nothing', (tester) async {
+      await pumpSheet(tester, text: 'Ali', lang: 'en');
+      expect(find.text('Pick a style'), findsOneWidget);
+      await tester.enterText(find.byKey(const Key('pt-input')), 'Sara');
+      await tester.pump();
+      expect(find.text(Zk.generate('Sara').first), findsOneWidget);
+      await tester.tap(find.byKey(const Key('pt-close')));
+      await tester.pump();
+      expect(calls.single.method, 'finish');
+      expect((calls.single.arguments as Map)['text'], isNull);
+    });
+
+    testWidgets('read-only text is copied, then the sheet closes', (tester) async {
+      final copied = <String>[];
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+        if (call.method == 'Clipboard.setData') copied.add((call.arguments as Map)['text'] as String);
+        return null;
+      });
+      await pumpSheet(tester, readOnly: true);
+      expect(find.text('هذا النص لا يمكن تعديله هنا، فاضغط على الزخرفة لنسخها.'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('pt-item-0')));
+      await tester.pump();
+      expect(copied, [Zk.generate('محمد').first]);
+      await tester.pump(const Duration(seconds: 1));
+      expect(calls.single.method, 'finish');
+      expect((calls.single.arguments as Map)['text'], isNull);
+      await tester.pump(const Duration(seconds: 3));
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('home shows the tip once until dismissed', (tester) async {
+      SharedPreferences.setMockInitialValues({'lang': 'ar'});
+      final app = AppState(await SharedPreferences.getInstance());
+      await tester.binding.setSurfaceSize(const Size(420, 900));
+      await tester.pumpWidget(ZkRoot(app: app, checkUpdates: false));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('tip-anywhere')), findsOneWidget);
+      await tester.tap(find.byKey(const Key('tip-anywhere-ok')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('tip-anywhere')), findsNothing);
+      expect(app.prefs.getBool('tip_anywhere'), isFalse);
+      expect(AppState(app.prefs).tipAnywhere, isFalse);
     });
   });
 }

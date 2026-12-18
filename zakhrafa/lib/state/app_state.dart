@@ -10,6 +10,16 @@ class AppState extends ChangeNotifier {
     favorites.addAll(prefs.getStringList('fav') ?? const []);
     recent.addAll(prefs.getStringList('recent') ?? const []);
     copies = prefs.getInt('copies') ?? 0;
+    tipAnywhere = prefs.getBool('tip_anywhere') ?? true;
+  }
+
+  /// Whether to show the "style text in any app" tip on the decorate screen.
+  bool tipAnywhere = true;
+
+  void hideTipAnywhere() {
+    tipAnywhere = false;
+    prefs.setBool('tip_anywhere', false);
+    notifyListeners();
   }
 
   static const maxRecent = 8;

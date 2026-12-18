@@ -120,9 +120,41 @@ class DecorateScreenState extends State<DecorateScreen> {
             ]),
           ),
         ),
-        if (_results.isEmpty)
-          SliverToBoxAdapter(child: EmptyState(icon: Icons.text_fields_rounded, text: context.t('empty_input')))
-        else ...[
+        if (_results.isEmpty) ...[
+          if (app.tipAnywhere)
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+              sliver: SliverToBoxAdapter(
+                child: Card(
+                  key: const Key('tip-anywhere'),
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 14, 16, 6),
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Row(children: [
+                        Icon(Icons.touch_app_rounded, color: scheme.primary),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(context.t('tip_anywhere_title'),
+                              style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
+                        ),
+                      ]),
+                      const SizedBox(height: 6),
+                      Text(context.t('tip_anywhere_body'), style: const TextStyle(height: 1.6)),
+                      Align(
+                        alignment: AlignmentDirectional.centerEnd,
+                        child: TextButton(
+                          key: const Key('tip-anywhere-ok'),
+                          onPressed: () => context.read<AppState>().hideTipAnywhere(),
+                          child: Text(context.t('got_it')),
+                        ),
+                      ),
+                    ]),
+                  ),
+                ),
+              ),
+            ),
+          SliverToBoxAdapter(child: EmptyState(icon: Icons.text_fields_rounded, text: context.t('empty_input'))),
+        ] else ...[
           SliverPadding(
             padding: const EdgeInsets.fromLTRB(20, 14, 20, 6),
             sliver: SliverToBoxAdapter(

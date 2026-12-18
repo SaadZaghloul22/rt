@@ -64,6 +64,14 @@ const Map<String, Map<String, String>> texts = {
     'update_ready': 'تم تنزيل تحديث جديد',
     'restart': 'إعادة التشغيل',
     'share_footer': 'زخرفتها بتطبيق زخرفة الأسماء',
+    'pt_title': 'اختر الزخرفة',
+    'pt_hint': 'اضغط على أي زخرفة لتضعها مكان النص المحدَّد.',
+    'pt_readonly': 'هذا النص لا يمكن تعديله هنا، فاضغط على الزخرفة لنسخها.',
+    'close': 'إغلاق',
+    'tip_anywhere_title': 'جديد: زخرف من أي تطبيق',
+    'tip_anywhere_body':
+        'حدّد أي كلام في واتساب أو إنستغرام أو أي تطبيق، ثم اختر «زخرفة» من القائمة التي تظهر بجانب «نسخ» لتزخرفه مكانه. في بعض الهواتف تجدها تحت زر ⋮.',
+    'got_it': 'فهمت',
   },
   'en': {
     'app': 'Fancy Text',
@@ -125,6 +133,14 @@ const Map<String, Map<String, String>> texts = {
     'update_ready': 'A new update has been downloaded',
     'restart': 'Restart',
     'share_footer': 'Styled with the Fancy Text app',
+    'pt_title': 'Pick a style',
+    'pt_hint': 'Tap any style to replace the selected text with it.',
+    'pt_readonly': 'This text can’t be edited here — tap a style to copy it.',
+    'close': 'Close',
+    'tip_anywhere_title': 'New: style text in any app',
+    'tip_anywhere_body':
+        'Select any text in WhatsApp, Instagram or any app, then choose “Fancy text” from the menu next to “Copy” to style it in place. On some phones it is under the ⋮ button.',
+    'got_it': 'Got it',
   },
 };
 

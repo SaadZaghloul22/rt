@@ -20,4 +20,30 @@ if [ -s "$OUT/crash.txt" ] || [ ! -s "$OUT/pid.txt" ]; then
   exit 1
 fi
 echo "alive=yes" > "$OUT/status.txt"
+
+# Apps that offer "style text in any app" (ACTION_PROCESS_TEXT): open the sheet the way
+# another app would, tap a style, and check the sheet closes without crashing.
+COMP=$(adb shell cmd package query-activities --brief -a android.intent.action.PROCESS_TEXT -t text/plain 2>/dev/null | tr -d '\r' | grep "^$PKG/" | head -1)
+if [ -n "$COMP" ]; then
+  echo "process-text activity: $COMP"
+  adb logcat -c
+  adb shell am start -W -n "$COMP" -a android.intent.action.PROCESS_TEXT -t text/plain --es android.intent.extra.PROCESS_TEXT "محمد" > "$OUT/pt_start.txt" 2>&1
+  sleep 10
+  adb exec-out screencap -p > "$OUT/pt_sheet.png" 2>/dev/null
+  OPEN=$(adb shell dumpsys activity activities | grep -c "ProcessTextActivity")
+  SIZE=$(adb shell wm size | tr -d '\r' | grep -oE '[0-9]+x[0-9]+' | tail -1); W=${SIZE%x*}; H=${SIZE#*x}
+  adb shell input tap $(( W * 40 / 100 )) $(( H * 62 / 100 ))
+  sleep 4
+  adb exec-out screencap -p > "$OUT/pt_after.png" 2>/dev/null
+  LEFT=$(adb shell dumpsys activity activities | grep -c "ProcessTextActivity")
+  adb logcat -d > "$OUT/pt_logcat.txt"
+  grep -n -A60 "FATAL EXCEPTION" "$OUT/pt_logcat.txt" > "$OUT/pt_crash.txt" || true
+  echo "pt_open=$OPEN pt_left_after_tap=$LEFT size=$SIZE" | tee -a "$OUT/status.txt"
+  if [ -s "$OUT/pt_crash.txt" ] || [ "$OPEN" -eq 0 ] || [ "$LEFT" -ne 0 ]; then
+    echo "pt=fail" >> "$OUT/status.txt"
+    echo "===== PROCESS_TEXT FAILED ====="; cat "$OUT/pt_start.txt"; head -80 "$OUT/pt_crash.txt"; grep -n "E/flutter" "$OUT/pt_logcat.txt" | head -40
+    exit 1
+  fi
+  echo "pt=ok" >> "$OUT/status.txt"
+fi
 echo "OK: $PKG still running after 45s"; head -30 "$OUT/errors.txt"

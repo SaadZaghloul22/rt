@@ -9,6 +9,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'core/theme.dart';
 import 'l10n/strings.dart';
+import 'process_text.dart';
 import 'screens/decorate_screen.dart';
 import 'screens/games_screen.dart';
 import 'screens/saved_screen.dart';
@@ -33,6 +34,30 @@ Future<void> main() async {
   await StorePrompts.init(prefs);
   Ads.init(const AdIds('ca-app-pub-1982414703735990/5780698760', 'ca-app-pub-1982414703735990/8151022875'));
   runApp(ZkRoot(app: AppState(prefs, defaultLang: guessLang())));
+}
+
+/// Entry point of ProcessTextActivity ("Fancy text" in other apps' text
+/// selection menu). Kept separate from [main]: no ads, no update checks.
+@pragma('vm:entry-point')
+Future<void> processTextMain() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
+  final prefs = await SharedPreferences.getInstance();
+  var text = '';
+  var readOnly = false;
+  try {
+    final m = await processTextChannel.invokeMapMethod<String, dynamic>('getText');
+    text = (m?['text'] as String?) ?? '';
+    readOnly = (m?['readOnly'] as bool?) ?? false;
+  } on PlatformException {
+    // Opened without a selection: start empty, the user can type.
+  }
+  runApp(ProcessTextApp(
+    text: text,
+    readOnly: readOnly,
+    lang: prefs.getString('lang') ?? guessLang(),
+    themeMode: prefs.getInt('theme') ?? 0,
+  ));
 }
 
 class ZkRoot extends StatelessWidget {
