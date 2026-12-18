@@ -23,7 +23,7 @@ echo "alive=yes" > "$OUT/status.txt"
 
 # Apps that offer "style text in any app" (ACTION_PROCESS_TEXT): open the sheet the way
 # another app would, tap a style, and check the sheet closes without crashing.
-COMP=$(adb shell cmd package query-activities --brief -a android.intent.action.PROCESS_TEXT -t text/plain 2>/dev/null | tr -d '\r' | grep "^$PKG/" | head -1)
+COMP=$( { adb shell cmd package query-activities --brief -a android.intent.action.PROCESS_TEXT -t text/plain 2>/dev/null; adb shell dumpsys package "$PKG" 2>/dev/null | grep -A4 "android.intent.action.PROCESS_TEXT:"; } | tr -d '\r' | grep -oE "$PKG/[A-Za-z0-9_.]+" | head -1)
 if [ -n "$COMP" ]; then
   echo "process-text activity: $COMP"
   adb logcat -c
