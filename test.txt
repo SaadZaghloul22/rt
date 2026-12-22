@@ -1,0 +1,22 @@
+00:00 +0: loading /home/runner/work/rt/rt/remote/test/app_test.dart
+00:00 +0: (setUpAll)
+00:00 +0: signals every signal is something a phone accepts
+00:00 +1: signals a Samsung power key decodes to address 7, command 2
+00:00 +2: signals codes point at real signals and hold the buttons the app needs
+00:00 +3: signals every air conditioner tells 16 from 30, on from off, and cooling from heating
+00:00 +4: signals modes a unit does not have are not offered
+00:00 +5: signals every brand and protocol the lists name exists
+00:00 +6: brand search takes Arabic and English
+00:00 +7: pairing a TV: no, no, yes, then the saved remote works
+00:01 +8: an air conditioner sends its whole state, and only while it is on
+00:01 +9: a unit whose protocol flips the power is not switched off by a temperature key
+00:01 +10: automatic search moves on alone and stops
+00:01 +11: a brand without a published code says so
+00:01 +12: a phone without a transmitter is told
+00:02 +13: rename, another code, delete
+00:02 +14: a saved remote whose code is gone is skipped, not a crash
+saved: Null check operator used on a null value
+00:02 +15: every screen fits a small phone, text x1.0
+00:03 +16: every screen fits a small phone, text x1.4
+00:03 +17: (tearDownAll)
+00:03 +17: All tests passed!
