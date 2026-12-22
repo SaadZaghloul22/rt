@@ -1,0 +1,16 @@
+00:00 +0: loading /home/runner/work/rt/rt/fx/test/fx_test.dart
+00:00 +0: math cross rates through USD
+00:00 +1: math send quote: fee on top, margin lowers the rate
+00:00 +2: math receive quote inverts send quote
+00:00 +3: data and texts unique codes, defaults known, both languages complete
+00:00 +4: data and texts formatting and parsing
+00:00 +5: service fetch + cache + offline
+00:00 +6: service state: offline keeps last rates, favourites persist
+refresh: Exception: HTTP 500
+00:16 +7: converter renders and swaps
+00:17 +8: 1.1 alerts and widget alerts fire once on cross rates, then switch off
+00:17 +9: 1.1 alerts and widget alert json is validated; controller round trip
+00:17 +10: 1.1 alerts and widget widget data: rate, inverse, change vs previous day
+00:17 +11: 1.1 alerts and widget notification texts exist in both languages
+00:17 +12: 1.1 alerts and widget review rules shared with the other apps
+00:17 +13: All tests passed!
