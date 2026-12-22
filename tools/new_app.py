@@ -37,14 +37,40 @@ APPS = {
                    about='Infrared remote for ACs, TVs and receivers.', assets=['assets/data/']),
     'kiosk': dict(package='com.sahib.kiosk', ar='صاحب الكشك', en='Kiosk Owner', bg='#C8452D', splash='#8F2D1B',
                   about='Run a small neighbourhood kiosk and deal with its customers.', assets=['assets/art/', 'assets/sounds/']),
+    'henna': dict(package='com.naqsha.henna', ar='نقّاشة الحنة', en='Henna Artist', bg='#14624C', splash='#0E4A39',
+                  labels={'ur': 'مہندی آرٹسٹ', 'hi': 'मेहंदी आर्टिस्ट', 'bn': 'মেহেদি আর্টিস্ট'},
+                  about='Draws new henna designs, with a name hidden inside, and teaches them step by step.', assets=['assets/fonts/']),
+    'biodata': dict(package='com.rishta.nikahbiodata', ar='سيرة الزواج', en='Nikah Biodata', bg='#0F5A4A', splash='#0A3F34',
+                    labels={'ur': 'نکاح بائیو ڈیٹا', 'hi': 'निकाह बायोडाटा', 'bn': 'বিয়ের বায়োডাটা', 'in': 'CV Taaruf'},
+                    about='Makes a one-page marriage biodata as a PDF or picture, in five languages.', assets=['assets/art/']),
+    'beads': dict(package='com.photobeads.pattern', ar='صورتك بالخرز', en='Fuse Bead Pattern', bg='#22306B', splash='#161F48',
+                  labels={'de': 'Bügelperlen Vorlagen', 'fr': 'Perles à repasser', 'es': 'Patrones de Beads', 'ja': 'アイロンビーズ図案'},
+                  about='Turns a photo into a fuse-bead pattern with bead counts per colour.', assets=['assets/data/']),
+    'worktalk': dict(package='com.kalam.shoghl', ar='كلام الشغل', en='Work Talk Arabic', bg='#E4572E', splash='#A63A1B',
+                     labels={'ur': 'کام کی عربی', 'hi': 'काम की अरबी', 'bn': 'কাজের আরবি', 'in': 'Arab Kerja', 'fil': 'Arabic sa Trabaho'},
+                     about='Picture and voice phrases between Arabic-speaking homes and the people who work there.', assets=['assets/data/', 'assets/art/']),
+    'citizen': dict(package='com.jinsiya.bilarabi', ar='امتحان الجنسية', en='Citizenship Test in Arabic', bg='#12284B', splash='#0B1930',
+                    about='German and US citizenship questions with Arabic translation and explanation.', assets=['assets/data/']),
 }
 
 AUDIO = 'audioplayers: ^6.5.0'
+GALLERY = 'gal: ^2.3.1'
 EXTRA_DEPS = {
     'tablon': [AUDIO],
     'squishy': [AUDIO],
     'kiosk': [AUDIO],
     'haircut': ["google_mlkit_face_detection: '>=0.13.0 <1.0.0'", 'image_picker: ^1.2.0'],
+    'henna': ['image_picker: ^1.2.0', GALLERY],
+    'biodata': ['image_picker: ^1.2.0', 'pdf: ^3.11.1', 'printing: ^5.14.2', GALLERY],
+    'beads': ['image_picker: ^1.2.0', 'image: ^4.5.4', 'pdf: ^3.11.1', 'printing: ^5.14.2', GALLERY],
+    'worktalk': ['flutter_tts: ^4.2.3'],
+}
+
+# Fonts besides Cairo: family, then the files in assets/fonts.
+EXTRA_FONTS = {
+    'henna': [('Ruqaa', ['ArefRuqaa-Bold.ttf'])],
+    'biodata': [('Nastaliq', ['NotoNastaliqUrdu.ttf']), ('Siliguri', ['HindSiliguri-Regular.ttf', 'HindSiliguri-Bold.ttf']), ('Hind', ['Hind-Regular.ttf', 'Hind-Bold.ttf']),
+                ('Ruqaa', ['ArefRuqaa-Bold.ttf'])],
 }
 
 DENSITIES = {'mdpi': 1, 'hdpi': 1.5, 'xhdpi': 2, 'xxhdpi': 3, 'xxxhdpi': 4}
@@ -76,7 +102,7 @@ def copy_template(name, app, ads):
         text = re.sub(r'(APPLICATION_ID" android:value=")[^"]+', lambda m: m.group(1) + ads['app'], text)
         write(out, text)
     res = ROOT / name / 'android/app/src/main/res'
-    for folder, label in (('values', app['en']), ('values-ar', app['ar'])):
+    for folder, label in [('values', app['en']), ('values-ar', app['ar']), *((f'values-{k}', v) for k, v in app.get('labels', {}).items())]:
         write(res / folder / 'strings.xml',
               f'<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <string name="app_name">{label}</string>\n</resources>\n')
     write(res / 'values/colors.xml',
@@ -134,7 +160,8 @@ flutter:
           weight: 700
         - asset: assets/fonts/Cairo_800ExtraBold.ttf
           weight: 800
-''')
+''' + ''.join(f'    - family: {family}\n      fonts:\n' + ''.join(f'        - asset: assets/fonts/{f}\n' + ('          weight: 700\n' if len(files) > 1 and 'Bold' in f else '') for f in files)
+              for family, files in EXTRA_FONTS.get(name, [])))
 
 
 def icons(name, app):

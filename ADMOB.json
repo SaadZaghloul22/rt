@@ -1,109 +1,134 @@
 {
- "publisher": "pub-1982414703735990",
- "app_ads_txt": "google.com, pub-1982414703735990, DIRECT, f08c47fec0942fa0",
- "apps": {
-  "com.goldprices.today": {
-   "app": "ca-app-pub-1982414703735990~9872307817",
-   "banner": "ca-app-pub-1982414703735990/2412299394",
-   "interstitial": "ca-app-pub-1982414703735990/9028990276"
+  "publisher": "pub-1982414703735990",
+  "app_ads_txt": "google.com, pub-1982414703735990, DIRECT, f08c47fec0942fa0",
+  "apps": {
+    "com.goldprices.today": {
+      "app": "ca-app-pub-1982414703735990~9872307817",
+      "banner": "ca-app-pub-1982414703735990/2412299394",
+      "interstitial": "ca-app-pub-1982414703735990/9028990276"
+    },
+    "com.ahlam.tafsir.dreams": {
+      "app": "ca-app-pub-1982414703735990~4734522041",
+      "banner": "ca-app-pub-1982414703735990/8786136051",
+      "interstitial": "ca-app-pub-1982414703735990/4487110030"
+    },
+    "com.tawsil.huroof": {
+      "app": "ca-app-pub-1982414703735990~3909534699",
+      "banner": "ca-app-pub-1982414703735990/6402826939",
+      "interstitial": "ca-app-pub-1982414703735990/3533809378"
+    },
+    "com.mawarith.calc": {
+      "app": "ca-app-pub-1982414703735990~8998209847",
+      "banner": "ca-app-pub-1982414703735990/3776663597",
+      "interstitial": "ca-app-pub-1982414703735990/8486753155"
+    },
+    "com.fatoora.kahraba": {
+      "app": "ca-app-pub-1982414703735990~3470550996",
+      "banner": "ca-app-pub-1982414703735990/8837418588",
+      "interstitial": "ca-app-pub-1982414703735990/4547508145"
+    },
+    "com.endofservice.calc": {
+      "app": "ca-app-pub-1982414703735990~1471073615",
+      "banner": "ca-app-pub-1982414703735990/6064924747",
+      "interstitial": "ca-app-pub-1982414703735990/4295538348"
+    },
+    "com.daftar.duyun": {
+      "app": "ca-app-pub-1982414703735990~5069563960",
+      "banner": "ca-app-pub-1982414703735990/5669018129",
+      "interstitial": "ca-app-pub-1982414703735990/3957636158"
+    },
+    "com.zakhrafa.asmaa": {
+      "app": "ca-app-pub-1982414703735990~2060257246",
+      "banner": "ca-app-pub-1982414703735990/5780698760",
+      "interstitial": "ca-app-pub-1982414703735990/8151022875"
+    },
+    "com.qudrat.kammi": {
+      "app": "ca-app-pub-1982414703735990~5960982961",
+      "banner": "ca-app-pub-1982414703735990/5873353057",
+      "interstitial": "ca-app-pub-1982414703735990/1934108040"
+    },
+    "com.fxrates.convert": {
+      "app": "ca-app-pub-1982414703735990~7496416759",
+      "banner": "ca-app-pub-1982414703735990/3585091909",
+      "interstitial": "ca-app-pub-1982414703735990/4103966656"
+    },
+    "com.asmaa.maani": {
+      "app": "ca-app-pub-1982414703735990~8673767059",
+      "banner": "ca-app-pub-1982414703735990/4463747666",
+      "interstitial": "ca-app-pub-1982414703735990/5681781369"
+    },
+    "com.aijobs.cvmaker": {
+      "app": "ca-app-pub-1982414703735990~6191073943",
+      "banner": "ca-app-pub-1982414703735990/6019683557",
+      "interstitial": "ca-app-pub-1982414703735990/3055618022"
+    },
+    "com.lahja.asli": {
+      "app": "ca-app-pub-1982414703735990~3287117545",
+      "banner": "ca-app-pub-1982414703735990/1358444859",
+      "interstitial": "ca-app-pub-1982414703735990/4886626322"
+    },
+    "com.qaada.fareeqen": {
+      "app": "ca-app-pub-1982414703735990~3586500440",
+      "banner": "ca-app-pub-1982414703735990/9280157747",
+      "interstitial": "ca-app-pub-1982414703735990/2297469500"
+    },
+    "com.tablon.simulator": {
+      "app": "ca-app-pub-1982414703735990~3075364552",
+      "banner": "ca-app-pub-1982414703735990/8586198185",
+      "interstitial": "ca-app-pub-1982414703735990/6582851376"
+    },
+    "com.squishy.akalat": {
+      "app": "ca-app-pub-1982414703735990~5632731781",
+      "banner": "ca-app-pub-1982414703735990/5960034849",
+      "interstitial": "ca-app-pub-1982414703735990/2643606365"
+    },
+    "com.mulsaqat.dahk": {
+      "app": "ca-app-pub-1982414703735990~9960337100",
+      "banner": "ca-app-pub-1982414703735990/1330524691",
+      "interstitial": "ca-app-pub-1982414703735990/7568629987"
+    },
+    "com.qassa.washak": {
+      "app": "ca-app-pub-1982414703735990~2907843591",
+      "banner": "ca-app-pub-1982414703735990/6255548310",
+      "interstitial": "ca-app-pub-1982414703735990/7241326928"
+    },
+    "com.remote.ashaa": {
+      "app": "ca-app-pub-1982414703735990~6343178224",
+      "banner": "ca-app-pub-1982414703735990/2714749398",
+      "interstitial": "ca-app-pub-1982414703735990/2195874640"
+    },
+    "com.sahib.kiosk": {
+      "app": "ca-app-pub-1982414703735990~3717014883",
+      "banner": "ca-app-pub-1982414703735990/7142602071",
+      "interstitial": "ca-app-pub-1982414703735990/1577936703"
+    },
+    "com.naqsha.henna": {
+      "app": "ca-app-pub-1982414703735990~7918295994",
+      "banner": "ca-app-pub-1982414703735990/7322886276",
+      "interstitial": "ca-app-pub-1982414703735990/6009804604"
+    },
+    "com.rishta.nikahbiodata": {
+      "app": "ca-app-pub-1982414703735990~6635481405",
+      "banner": "ca-app-pub-1982414703735990/4696722936",
+      "interstitial": "ca-app-pub-1982414703735990/9186632285"
+    },
+    "com.photobeads.pattern": {
+      "app": "ca-app-pub-1982414703735990~3979050983",
+      "banner": "ca-app-pub-1982414703735990/6560468947",
+      "interstitial": "ca-app-pub-1982414703735990/8848234284"
+    },
+    "com.kalam.shoghl": {
+      "app": "ca-app-pub-1982414703735990~4888294623",
+      "banner": "ca-app-pub-1982414703735990/5818232917",
+      "interstitial": "ca-app-pub-1982414703735990/8878501368"
+    },
+    "com.jinsiya.bilarabi": {
+      "app": "ca-app-pub-1982414703735990~2812795621",
+      "banner": "ca-app-pub-1982414703735990/6364018664",
+      "interstitial": "ca-app-pub-1982414703735990/2783866305"
+    }
   },
-  "com.ahlam.tafsir.dreams": {
-   "app": "ca-app-pub-1982414703735990~4734522041",
-   "banner": "ca-app-pub-1982414703735990/8786136051",
-   "interstitial": "ca-app-pub-1982414703735990/4487110030"
-  },
-  "com.tawsil.huroof": {
-   "app": "ca-app-pub-1982414703735990~3909534699",
-   "banner": "ca-app-pub-1982414703735990/6402826939",
-   "interstitial": "ca-app-pub-1982414703735990/3533809378"
-  },
-  "com.mawarith.calc": {
-   "app": "ca-app-pub-1982414703735990~8998209847",
-   "banner": "ca-app-pub-1982414703735990/3776663597",
-   "interstitial": "ca-app-pub-1982414703735990/8486753155"
-  },
-  "com.fatoora.kahraba": {
-   "app": "ca-app-pub-1982414703735990~3470550996",
-   "banner": "ca-app-pub-1982414703735990/8837418588",
-   "interstitial": "ca-app-pub-1982414703735990/4547508145"
-  },
-  "com.endofservice.calc": {
-   "app": "ca-app-pub-1982414703735990~1471073615",
-   "banner": "ca-app-pub-1982414703735990/6064924747",
-   "interstitial": "ca-app-pub-1982414703735990/4295538348"
-  },
-  "com.daftar.duyun": {
-   "app": "ca-app-pub-1982414703735990~5069563960",
-   "banner": "ca-app-pub-1982414703735990/5669018129",
-   "interstitial": "ca-app-pub-1982414703735990/3957636158"
-  },
-  "com.zakhrafa.asmaa": {
-   "app": "ca-app-pub-1982414703735990~2060257246",
-   "banner": "ca-app-pub-1982414703735990/5780698760",
-   "interstitial": "ca-app-pub-1982414703735990/8151022875"
-  },
-  "com.qudrat.kammi": {
-   "app": "ca-app-pub-1982414703735990~5960982961",
-   "banner": "ca-app-pub-1982414703735990/5873353057",
-   "interstitial": "ca-app-pub-1982414703735990/1934108040"
-  },
-  "com.fxrates.convert": {
-   "app": "ca-app-pub-1982414703735990~7496416759",
-   "banner": "ca-app-pub-1982414703735990/3585091909",
-   "interstitial": "ca-app-pub-1982414703735990/4103966656"
-  },
-  "com.asmaa.maani": {
-   "app": "ca-app-pub-1982414703735990~8673767059",
-   "banner": "ca-app-pub-1982414703735990/4463747666",
-   "interstitial": "ca-app-pub-1982414703735990/5681781369"
-  },
-  "com.aijobs.cvmaker": {
-   "app": "ca-app-pub-1982414703735990~6191073943",
-   "banner": "ca-app-pub-1982414703735990/6019683557",
-   "interstitial": "ca-app-pub-1982414703735990/3055618022"
-  },
-  "com.lahja.asli": {
-   "app": "ca-app-pub-1982414703735990~3287117545",
-   "banner": "ca-app-pub-1982414703735990/1358444859",
-   "interstitial": "ca-app-pub-1982414703735990/4886626322"
-  },
-  "com.qaada.fareeqen": {
-   "app": "ca-app-pub-1982414703735990~3586500440",
-   "banner": "ca-app-pub-1982414703735990/9280157747",
-   "interstitial": "ca-app-pub-1982414703735990/2297469500"
-  },
-  "com.tablon.simulator": {
-   "app": "ca-app-pub-1982414703735990~3075364552",
-   "banner": "ca-app-pub-1982414703735990/8586198185",
-   "interstitial": "ca-app-pub-1982414703735990/6582851376"
-  },
-  "com.squishy.akalat": {
-   "app": "ca-app-pub-1982414703735990~5632731781",
-   "banner": "ca-app-pub-1982414703735990/5960034849",
-   "interstitial": "ca-app-pub-1982414703735990/2643606365"
-  },
-  "com.mulsaqat.dahk": {
-   "app": "ca-app-pub-1982414703735990~9960337100",
-   "banner": "ca-app-pub-1982414703735990/1330524691",
-   "interstitial": "ca-app-pub-1982414703735990/7568629987"
-  },
-  "com.qassa.washak": {
-   "app": "ca-app-pub-1982414703735990~2907843591",
-   "banner": "ca-app-pub-1982414703735990/6255548310",
-   "interstitial": "ca-app-pub-1982414703735990/7241326928"
-  },
-  "com.remote.ashaa": {
-   "app": "ca-app-pub-1982414703735990~6343178224",
-   "banner": "ca-app-pub-1982414703735990/2714749398",
-   "interstitial": "ca-app-pub-1982414703735990/2195874640"
-  },
-  "com.sahib.kiosk": {
-   "app": "ca-app-pub-1982414703735990~3717014883",
-   "banner": "ca-app-pub-1982414703735990/7142602071",
-   "interstitial": "ca-app-pub-1982414703735990/1577936703"
-  }
- },
- "pending": [
-  "com.taqwim.hijri.age (not live on Play yet — add after approval)"
- ]
+  "pending": [
+    "com.taqwim.hijri.age (not live on Play yet — add after approval)"
+  ]
 }

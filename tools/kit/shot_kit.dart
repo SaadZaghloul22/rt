@@ -17,6 +17,14 @@ Future<void> loadFonts() async {
   }
   await cairo.load();
   await (FontLoader('MaterialIcons')..addFont(rootBundle.load('fonts/MaterialIcons-Regular.otf'))).load();
+  // Scripts the app's own font lacks: on a phone the system brings them.
+  final extra = Directory('test_shots/fonts');
+  if (extra.existsSync()) {
+    for (final f in extra.listSync().whereType<File>().where((f) => f.path.endsWith('.ttf'))) {
+      final bytes = ByteData.sublistView(f.readAsBytesSync());
+      await (FontLoader(f.uri.pathSegments.last.split('.').first)..addFont(Future.value(bytes))).load();
+    }
+  }
 }
 
 void phone(WidgetTester t, [Size size = const Size(412, 915)]) {
