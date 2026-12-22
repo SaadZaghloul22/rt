@@ -4,6 +4,8 @@
 APK=$1; PKG=$2; OUT=$3
 mkdir -p "$OUT"
 adb install -r -g "$APK" > "$OUT/install.txt" 2>&1 || { cat "$OUT/install.txt"; echo "alive=install-failed" > "$OUT/status.txt"; exit 1; }
+# The emulator's own launcher sometimes stops responding; its dialog would cover the app and swallow taps.
+adb shell settings put global hide_error_dialogs 1
 adb logcat -c
 adb shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1 > /dev/null 2>&1
 for t in 5 15 30 45; do
