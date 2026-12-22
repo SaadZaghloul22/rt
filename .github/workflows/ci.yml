@@ -29,7 +29,7 @@ jobs:
         with: { fetch-depth: 0 }
       - id: pick
         env:
-          ALL: bills daftar dreams eos fx huroof jobs mawarith names qudrat zakhrafa
+          ALL: bills daftar dreams eos fx huroof jobs lahja mawarith names qudrat zakhrafa
           ASKED: ${{ inputs.apps }}
           BEFORE: ${{ github.event.before }}
         run: |
