@@ -65,7 +65,12 @@ Future<void> goBack(WidgetTester t) => t.tap(find.byType(BackButton).last);
 
 Future<void> tapOn(WidgetTester t, String key) async {
   final f = find.byKey(Key(key));
-  if (f.evaluate().isEmpty) await t.scrollUntilVisible(f, 100, scrollable: find.byType(Scrollable).first);
+  if (f.evaluate().isEmpty) {
+    // It may be above: start again from the top.
+    t.state<ScrollableState>(find.byType(Scrollable).first).position.jumpTo(0);
+    await t.pump();
+    if (f.evaluate().isEmpty) await t.scrollUntilVisible(f, 100, scrollable: find.byType(Scrollable).first);
+  }
   await t.ensureVisible(f);
   await t.pump();
   await t.tap(f);

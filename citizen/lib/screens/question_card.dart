@@ -168,7 +168,8 @@ class _QuestionCardState extends State<QuestionCard> {
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               Foreign(q.answers[i], style: const TextStyle(fontSize: 16.5, height: 1.5, fontWeight: FontWeight.w600, color: Pal.ink)),
-              if (widget.arabic || widget.open) Text(q.arabicAnswers[i], style: const TextStyle(fontSize: 15.5, height: 1.55, fontWeight: FontWeight.w600, color: Pal.arabic)),
+              // A year or a number needs no translation.
+              if ((widget.arabic || widget.open) && q.arabicAnswers[i] != q.answers[i]) Text(q.arabicAnswers[i], style: const TextStyle(fontSize: 15.5, height: 1.55, fontWeight: FontWeight.w600, color: Pal.arabic)),
             ]),
           ),
         ]),

@@ -54,7 +54,7 @@ class _WordsScreenState extends State<WordsScreen> {
                   separatorBuilder: (_, _) => const SizedBox(height: 8),
                   itemBuilder: (_, i) => Sheet(
                     key: Key('word-$i'),
-                    padding: const EdgeInsetsDirectional.fromSTEB(6, 6, 16, 6),
+                    padding: const EdgeInsets.fromLTRB(4, 6, 16, 6),
                     onTap: () => speak(context, widget.voice, list[i].german, german: true, slow: true),
                     child: Row(textDirection: TextDirection.ltr, children: [
                       const Padding(padding: EdgeInsets.all(10), child: Icon(Icons.volume_up_rounded, color: Pal.arabic, size: 22)),

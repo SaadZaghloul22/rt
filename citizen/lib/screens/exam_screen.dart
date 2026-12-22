@@ -226,7 +226,7 @@ class ExamResult extends StatelessWidget {
                   Text(q.arabic, style: const TextStyle(fontSize: 15, height: 1.6, fontWeight: FontWeight.w600, color: Pal.arabic)),
                   const SizedBox(height: 8),
                   _mark(Icons.check_rounded, q.answers[q.right], Pal.green, FontWeight.w700),
-                  Text(q.arabicAnswers[q.right], style: const TextStyle(fontSize: 14.5, height: 1.6, color: Pal.green)),
+                  if (q.arabicAnswers[q.right] != q.answers[q.right]) Text(q.arabicAnswers[q.right], style: const TextStyle(fontSize: 14.5, height: 1.6, color: Pal.green)),
                   const SizedBox(height: 4),
                   a == null
                       ? const Text('لم تجب عن هذا السؤال', style: TextStyle(fontSize: 14.5, height: 1.6, color: Pal.red))
