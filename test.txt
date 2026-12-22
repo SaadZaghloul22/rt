@@ -1,0 +1,23 @@
+00:00 +0: loading /home/runner/work/rt/rt/biodata/test/biodata_test.dart
+00:00 +0: (setUpAll)
+00:00 +0: every text exists in every language
+00:00 +1: ages and dates
+00:00 +2: what was written survives a restart; damaged entries are skipped
+00:00 +3: file names are safe
+00:00 +4: a full page fits on one sheet in every design and language
+00:03 +5: an empty and a very short page are fine too
+00:03 +6: the picture and the PDF are real files
+00:05 +7: en on a phone: write, look, change the design, delete
+00:08 +8: en on a small phone: write, look, change the design, delete
+00:10 +9: ur on a phone: write, look, change the design, delete
+00:12 +10: ur on a small phone: write, look, change the design, delete
+00:14 +11: bn on a phone: write, look, change the design, delete
+00:15 +12: bn on a small phone: write, look, change the design, delete
+00:17 +13: hi on a phone: write, look, change the design, delete
+00:18 +14: hi on a small phone: write, look, change the design, delete
+00:20 +15: id on a phone: write, look, change the design, delete
+00:21 +16: id on a small phone: write, look, change the design, delete
+00:22 +17: ar on a phone: write, look, change the design, delete
+00:24 +18: ar on a small phone: write, look, change the design, delete
+00:25 +19: (tearDownAll)
+00:25 +19: All tests passed!
