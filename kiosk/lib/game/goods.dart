@@ -48,11 +48,11 @@ const upgrades = <Upgrade>[
   Upgrade('chair', 'كرسي وشمسية', 'الزباين تستنى أكتر قبل ما تمشي', 150),
   Upgrade('shelf', 'رف جديد', 'شوكولاتة ومناديل وكراريس', 200),
   Upgrade('store', 'مخزن ورا الكشك', 'تشيل 20 من كل صنف بدل 10', 220),
-  Upgrade('fridge', 'تلاجة ساقع', 'ساقع وعصير', 250),
-  Upgrade('sign', 'يافطة منوّرة', 'زبونين زيادة كل يوم', 300),
-  Upgrade('cards', 'ماكينة شحن', 'كروت شحن وحجارة', 300),
-  Upgrade('pantry', 'رف بقالة', 'شاي وسكر وصابون', 350),
-  Upgrade('freezer', 'تلاجة آيس كريم', 'آيس كريم، وفي الحر بيطير', 500),
+  Upgrade('fridge', 'تلاجة ساقع', 'ساقع وعصير', 280),
+  Upgrade('sign', 'يافطة منوّرة', 'زبونين زيادة كل يوم', 380),
+  Upgrade('cards', 'ماكينة شحن', 'كروت شحن وحجارة', 350),
+  Upgrade('pantry', 'رف بقالة', 'شاي وسكر وصابون', 480),
+  Upgrade('freezer', 'تلاجة آيس كريم', 'آيس كريم، وفي الحر بيطير', 850),
 ];
 
 /// Tomorrow's weather or occasion: known the evening before, so the stock can be planned.

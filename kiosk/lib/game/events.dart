@@ -78,7 +78,7 @@ Happening? drawHappening(Kiosk k, Random rnd) {
     () => k.have('biscuit') < 1
         ? null
         : Happening('salma', 'عمو، القطة دي جعانة خالص.. ممكن تاكل حاجة؟', [
-            Choice('خدي لها بسكوتة', (k) {
+            Choice('خدي لها بسكوتة', possible: (k) => k.have('biscuit') > 0, (k) {
               k.stock['biscuit'] = k.have('biscuit') - 1;
               k.feel(3);
               return ('بصّ! بتحبك! هتيجي هنا كل يوم.', 'happy');
@@ -88,7 +88,7 @@ Happening? drawHappening(Kiosk k, Random rnd) {
     () => k.have('notebook') < 2
         ? null
         : Happening('abla', 'بنجمع كراريس لعيال المدرسة اللي مش قادرين. تشارك معانا؟', [
-            Choice('خدي كراستين', (k) {
+            Choice('خدي كراستين', possible: (k) => k.have('notebook') > 1, (k) {
               k.stock['notebook'] = k.have('notebook') - 2;
               k.feel(6);
               return ('هكتب اسم الكشك على لوحة الشرف!', 'happy');

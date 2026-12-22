@@ -56,7 +56,7 @@ void playDay(Kiosk k, Random r) {
   for (var i = 0; k.open; i++) {
     expect(i, lessThan(600), reason: 'the day never ends');
     playStep(k, r);
-    expect(k.stock.values.every((n) => n >= 0 && n <= k.capacity + 6), isTrue);
+    expect(k.stock.values.every((n) => n >= 0 && n <= k.capacity + 6), isTrue, reason: '${k.stock} ${k.line}');
     expect(k.rep, inInclusiveRange(0, 100));
     expect(k.money, greaterThanOrEqualTo(0));
   }
@@ -186,7 +186,7 @@ void main() {
       expect(File('assets/art/${h.who}_ok.png').existsSync(), isTrue, reason: h.who);
       final can = h.choices.where((c) => c.possible?.call(k) ?? true).toList();
       expect(can, isNotEmpty, reason: h.text);
-      for (final c in can) {
+      for (final c in can.where((c) => c.possible?.call(k) ?? true)) {
         final (words, face) = c.act(k);
         expect(words, isNotEmpty);
         expect(['ok', 'happy', 'angry'], contains(face));
