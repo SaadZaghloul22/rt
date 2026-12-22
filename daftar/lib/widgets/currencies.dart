@@ -37,6 +37,10 @@ class _CurrencyPicker extends StatelessWidget {
       for (final c in countries)
         if (!_common.contains(c.currency)) c,
     ].where((c) => c.currency != own).toList();
+    // The list is built while laying out, where `context.t` cannot listen.
+    final title = context.t('pick_currency');
+    final custom = context.t('custom_currency');
+    final customHelp = context.t('custom_currency_help');
     return DraggableScrollableSheet(
       expand: false,
       initialChildSize: .7,
@@ -46,13 +50,13 @@ class _CurrencyPicker extends StatelessWidget {
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
-            child: Text(context.t('pick_currency'), style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w800)),
+            child: Text(title, style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w800)),
           ),
           ListTile(
             key: const Key('currency-custom'),
             leading: const _Mark(child: Icon(Icons.edit_rounded, size: 20)),
-            title: Text(context.t('custom_currency')),
-            subtitle: Text(context.t('custom_currency_help')),
+            title: Text(custom),
+            subtitle: Text(customHelp),
             onTap: () => _custom(context),
           ),
           const Divider(),

@@ -165,7 +165,8 @@ void main() {
     await tester.tap(find.byKey(const Key('save-entry')));
     await settle(tester);
     var c = (await ledger.db.customer(id))!;
-    expect((c.balance, c.others), (300 * unit, {'USD': 20 * unit}));
+    expect(c.balance, 300 * unit);
+    expect(c.others, {'USD': 20 * unit});
     expect(find.byKey(const Key('customer-balance')), findsOneWidget);
     expect(find.byKey(const Key('customer-balance-USD')), findsOneWidget);
     expect(find.text(r'20 $'), findsWidgets);
@@ -179,7 +180,8 @@ void main() {
     await tester.tap(find.byKey(const Key('save-entry')));
     await settle(tester);
     c = (await ledger.db.customer(id))!;
-    expect((c.balance, c.others), (0, {'USD': 20 * unit}));
+    expect(c.balance, 0);
+    expect(c.others, {'USD': 20 * unit});
 
     await tester.pageBack();
     await settle(tester);
@@ -231,7 +233,8 @@ void main() {
   testWidgets('restoring a backup brings back its country and currencies', (tester) async {
     final (app, _) = await start(tester);
     await Backup.applySettings(app, {'country': 'YE', 'currencies': ['SAR', '#x', 5]});
-    expect((app.country.code, app.extras), ('YE', ['SAR', '#x']));
+    expect(app.country.code, 'YE');
+    expect(app.extras, ['SAR', '#x']);
     await Backup.applySettings(app, {'version': 1});
     expect(app.country.code, 'YE');
   });

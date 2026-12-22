@@ -271,14 +271,16 @@ void main() {
       await db.addEntry(customerId: id, kind: EntryKind.credit, amount: 4 * unit, currency: 'USD', at: day + hour);
       final data = jsonDecode(jsonEncode(await db.exportData(country: 'YE', currencies: ['USD', '#x']))) as Map<String, Object?>;
       expect(data['format'], LedgerDb.backupFormat2);
-      expect((data['country'], data['currencies']), ('YE', ['USD', '#x']));
+      expect(data['country'], 'YE');
+      expect(data['currencies'], ['USD', '#x']);
       expect(LedgerDb.inspect(data), (1, 2));
 
       final other = await memoryDb();
       addTearDown(other.close);
       await other.importData(data);
       final c = (await other.customers()).single;
-      expect((c.balance, c.others), (3 * unit, {'USD': 4 * unit}));
+      expect(c.balance, 3 * unit);
+      expect(c.others, {'USD': 4 * unit});
       await other.importData(data);
       expect((await other.customers()).single.others, {'USD': 4 * unit});
 
@@ -304,7 +306,8 @@ void main() {
       expect(LedgerDb.inspect(data), (1, 2));
       await db.importData(data);
       final c = (await db.customers()).single;
-      expect((c.balance, c.others, c.lastAt), (90000, <String, int>{}, day + hour));
+      expect((c.balance, c.lastAt), (90000, day + hour));
+      expect(c.others, isEmpty);
     });
 
     test('the database file upgrades in place and keeps every record', () async {
@@ -355,14 +358,16 @@ void main() {
       final up = await LedgerDb.open(factory: databaseFactoryFfiNoIsolate, path: path);
       final list = await up.customers(sort: CustomerSort.highest, limit: 100);
       expect(list.length, 30);
-      expect((list.first.name, list.first.balance, list.first.others, list.first.due), ('c30', 30000, <String, int>{}, due));
+      expect((list.first.name, list.first.balance, list.first.due), ('c30', 30000, due));
+      expect(list.first.others, isEmpty);
       expect((await up.summary()).owed, List.generate(30, (i) => (i + 1) * 1000).reduce((a, b) => a + b));
       final lines = await up.entries(list.first.id, balances: list.first.balances);
       expect([for (final l in lines) (l.entry.amount, l.entry.currency, l.balanceAfter)], [(15000, '', 30000), (45000, '', 45000)]);
       // The upgraded book takes other currencies straight away.
       await up.addEntry(customerId: list.first.id, kind: EntryKind.credit, amount: 9 * unit, currency: 'USD', at: day + hour);
       final c = (await up.customer(list.first.id))!;
-      expect((c.balance, c.others), (30000, {'USD': 9 * unit}));
+      expect(c.balance, 30000);
+      expect(c.others, {'USD': 9 * unit});
       await up.close();
 
       final again = await LedgerDb.open(factory: databaseFactoryFfiNoIsolate, path: path);
