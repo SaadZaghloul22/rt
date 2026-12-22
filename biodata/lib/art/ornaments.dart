@@ -41,16 +41,18 @@ Pen ornament(String kind, int seed) {
   if (kind == 'corners') {
     for (final sx in [0.0, 1.0]) {
       for (final sy in [0.0, 1.0]) {
+        // Smaller below, where the last lines of the text are.
         p.at(sx * pageW, sy * pageH, 0, 1, () {
-          mandala(p, 118, false, false);
+          mandala(p, sy == 0 ? 118 : 74, false, false);
         });
       }
     }
     _frame(p, 13, 2.2);
     _frame(p, 19, .8);
   } else if (kind == 'roses') {
+    // Both on the side where lines end; the page is mirrored for Urdu and Arabic.
     vine(p, [pageW + 10, 250, 520, 170, 540, 92, 470, 40, 380, 44, 290, 10], .52, false);
-    vine(p, [-10, pageH - 250, 75, pageH - 170, 55, pageH - 92, 125, pageH - 40, 215, pageH - 44, 305, pageH - 10], .52, false);
+    vine(p, [pageW + 12, pageH - 170, 556, pageH - 116, 560, pageH - 62, 500, pageH - 26, 420, pageH - 32, 330, pageH - 6], .4, false);
     p.stage('line');
     _frame(p, 16, 1);
   } else if (kind == 'bands') {

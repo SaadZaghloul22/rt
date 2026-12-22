@@ -25,18 +25,18 @@ class Design {
 }
 
 const designs = [
-  Design('corners', 3, Plan.centre, Color(0xFFFFFDF6), Color(0xFF1B6049), deco: Color(0xFF2B7D62), side: 50, top: 42, bottom: 44),
-  Design('roses', 3, Plan.classic, Color(0xFFFFF9F8), Color(0xFFA83E59), deco: Color(0xFFD9899B), side: 50, top: 52, bottom: 48),
+  Design('corners', 3, Plan.centre, Color(0xFFFFFDF6), Color(0xFF1B6049), deco: Color(0xFF2B7D62), side: 52, top: 42, bottom: 80),
+  Design('roses', 3, Plan.classic, Color(0xFFFFF9F8), Color(0xFFA83E59), deco: Color(0xFFE3A5B3), side: 46, top: 48, bottom: 66),
   Design('arch', 5, Plan.centre, Color(0xFFFFFCF2), Color(0xFF7B5A12), deco: Color(0xFFB08A34), side: 62, top: 70, bottom: 62),
   Design('tiles', 1, Plan.twin, Color(0xFFFFFFFF), Color(0xFF27406F), side: 58, top: 56, bottom: 54),
   Design('side', 7, Plan.side, Color(0xFFFFFEFB), Color(0xFF0F5A4A), deco: Color(0xFF3F8E7B), side: 28, top: 34, bottom: 30),
   Design('bands', 2, Plan.classic, Color(0xFFFFFAF1), Color(0xFF7A2E1D), deco: Color(0xFFA9512F), side: 48, top: 64, bottom: 60),
   Design('garden', 4, Plan.centre, Color(0xFFFAFDF8), Color(0xFF2F6B4C), deco: Color(0xFF7DAE8C), side: 74, top: 36, bottom: 36),
   Design('paisley', 1, Plan.twin, Color(0xFFFDFAFF), Color(0xFF61376D), deco: Color(0xFF9B74A8), side: 46, top: 40, bottom: 40),
-  Design('corners', 9, Plan.centre, Color(0xFF10342B), Color(0xFFE8C56B), deco: Color(0xFFC9A24A), ink: Color(0xFFF6EFDC), side: 54, top: 44, bottom: 46),
+  Design('corners', 9, Plan.centre, Color(0xFF10342B), Color(0xFFE8C56B), deco: Color(0xFFC9A24A), ink: Color(0xFFF6EFDC), side: 52, top: 44, bottom: 80),
   Design('lotus', 1, Plan.classic, Color(0xFFFFF9F1), Color(0xFF9A5418), deco: Color(0xFFC98445), side: 46, top: 92, bottom: 88),
   Design('side', 12, Plan.side, Color(0xFFFFFDFC), Color(0xFF6E2036), deco: Color(0xFFA85A70), side: 28, top: 34, bottom: 30),
-  Design('roses', 11, Plan.twin, Color(0xFFF8FBFF), Color(0xFF2C5C94), deco: Color(0xFF86AAD3), side: 50, top: 52, bottom: 48),
+  Design('roses', 11, Plan.twin, Color(0xFFF8FBFF), Color(0xFF2C5C94), deco: Color(0xFFA4C0E0), side: 46, top: 48, bottom: 66),
   Design('line', 1, Plan.classic, Color(0xFFFFFFFF), Color(0xFF3A3F47), side: 48, top: 44, bottom: 44),
 ];
 
@@ -47,7 +47,7 @@ class Script {
   const Script(this.family, this.size, this.height);
 
   static Script of(String lang) => switch (lang) {
-        'ur' => const Script('Nastaliq', 11, 2.05),
+        'ur' => const Script('Nastaliq', 11.6, 1.86),
         'bn' => const Script('Siliguri', 12, 1.5),
         'hi' => const Script('Hind', 12.2, 1.5),
         _ => const Script('Cairo', 11.4, 1.5),
@@ -65,6 +65,9 @@ class Paper extends StatelessWidget {
 
   static const size = Size(pageW, pageH);
 
+  /// The Urdu font keeps all its weights in one file and needs the axis named.
+  static const _bold = TextStyle(fontWeight: FontWeight.w700, fontVariations: [FontVariation('wght', 700)]);
+
   Design get design => designs[bio.design % designs.length];
 
   @override
@@ -80,9 +83,9 @@ class Paper extends StatelessWidget {
           child: ColoredBox(
             color: d.paper,
             child: DefaultTextStyle(
-              style: TextStyle(fontFamily: s.family, fontFamilyFallback: const ['Cairo', 'Siliguri', 'Hind'], fontSize: s.size, height: s.height, color: d.ink, fontWeight: FontWeight.w400),
+              style: TextStyle(fontFamily: s.family, fontFamilyFallback: const ['Cairo', 'Siliguri', 'Hind'], fontSize: s.size, height: s.height, color: d.ink, fontWeight: FontWeight.w400, fontVariations: const [FontVariation('wght', 500)]),
               child: CustomPaint(
-                painter: d.plan == Plan.side ? null : _OrnamentPainter(d),
+                painter: d.plan == Plan.side ? null : _OrnamentPainter(d, rtl),
                 child: d.plan == Plan.side ? _side(d, s) : Padding(padding: EdgeInsets.fromLTRB(d.side, d.top, d.side, d.bottom), child: FitPage(child: _body(d, s))),
               ),
             ),
@@ -204,13 +207,13 @@ class Paper extends StatelessWidget {
 
   Widget _title(Design d, Script s) => Text(
         bio['title'].isNotEmpty ? bio['title'] : labels[bio.lang]!['title']!,
-        style: TextStyle(fontSize: s.size * 1.2, height: s.height * .95, fontWeight: FontWeight.w700, letterSpacing: bio.lang == 'en' || bio.lang == 'id' ? 1.2 : 0, color: d.accent),
+        style: _bold.copyWith(fontSize: s.size * 1.2, height: s.height * .95, letterSpacing: bio.lang == 'en' || bio.lang == 'id' ? 1.2 : 0, color: d.accent),
       );
 
   Widget _name(Design d, Script s, double size, TextAlign align, {Color? color}) => Text(
         bio['name'],
         textAlign: align,
-        style: TextStyle(fontSize: s.family == 'Nastaliq' ? size * .92 : size, height: s.family == 'Nastaliq' ? 1.9 : 1.3, fontWeight: FontWeight.w700, color: color ?? d.accent),
+        style: _bold.copyWith(fontSize: s.family == 'Nastaliq' ? size * .92 : size, height: s.family == 'Nastaliq' ? 1.9 : 1.3, color: color ?? d.accent),
       );
 
   /// Age, city and work in one line under the name.
@@ -222,15 +225,15 @@ class Paper extends StatelessWidget {
 
   Widget _section(String key, Design d, Script s, {bool narrow = false, bool stacked = false, Color? head, Color? tone}) {
     final lines = bio.linesOf(key);
-    final quiet = TextStyle(color: tone ?? Color.lerp(d.accent, d.ink, .25), fontWeight: FontWeight.w700);
+    final quiet = _bold.copyWith(color: tone ?? Color.lerp(d.accent, d.ink, .25));
     return Padding(
       padding: const EdgeInsets.only(top: 9),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Row(children: [
-          Flexible(child: Text(labels[bio.lang]!['s_$key']!, style: TextStyle(fontSize: s.size * 1.16, fontWeight: FontWeight.w700, color: head ?? d.accent))),
-          const SizedBox(width: 9),
-          Expanded(flex: stacked ? 1 : 2, child: Container(height: 1, color: (head ?? d.deco).withValues(alpha: .55))),
-        ]),
+        Container(
+          margin: const EdgeInsets.only(bottom: 3),
+          decoration: BoxDecoration(border: Border(bottom: BorderSide(color: (head ?? d.deco).withValues(alpha: .6)))),
+          child: Text(labels[bio.lang]!['s_$key']!, style: _bold.copyWith(fontSize: s.size * 1.16, color: head ?? d.accent)),
+        ),
         if (freeText.contains(key)) Text(bio[key]),
         for (final l in lines)
           stacked
@@ -280,19 +283,24 @@ void _paintPen(Canvas canvas, Pen pen, Color color, Rect area) {
 
 class _OrnamentPainter extends CustomPainter {
   final Design design;
-  _OrnamentPainter(this.design);
+  final bool rtl;
+  _OrnamentPainter(this.design, this.rtl);
 
   @override
   void paint(Canvas canvas, Size size) {
     final pen = _drawn.putIfAbsent('${design.ornament}${design.seed}', () => ornament(design.ornament, design.seed));
     canvas.save();
     canvas.clipRect(Offset.zero & size);
+    if (rtl) {
+      canvas.translate(size.width, 0);
+      canvas.scale(-1, 1);
+    }
     _paintPen(canvas, pen, design.deco, Offset.zero & size);
     canvas.restore();
   }
 
   @override
-  bool shouldRepaint(_OrnamentPainter old) => old.design != design;
+  bool shouldRepaint(_OrnamentPainter old) => old.design != design || old.rtl != rtl;
 }
 
 /// Half a wheel of petals at both ends of the coloured column.
