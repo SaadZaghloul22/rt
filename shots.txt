@@ -1,0 +1,8 @@
+00:00 +0: loading /home/runner/work/rt/rt/biodata/test_shots/shots_test.dart
+00:00 +0: screenshots en
+00:03 +1: screenshots ur
+00:06 +2: screenshots bn
+00:08 +3: screenshots hi
+00:10 +4: screenshots id
+00:12 +5: screenshots ar
+00:14 +6: All tests passed!
