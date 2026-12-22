@@ -97,7 +97,7 @@ class _PackScreenState extends State<PackScreen> {
                 gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(maxCrossAxisExtent: 140, crossAxisSpacing: 10, mainAxisSpacing: 10),
                 itemCount: widget.pack.files.length,
                 itemBuilder: (_, i) => Material(
-                  color: Colors.white,
+                  color: const Color(0xFFD9E8D0),
                   borderRadius: BorderRadius.circular(18),
                   child: InkWell(
                     key: Key('sticker-$i'),

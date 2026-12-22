@@ -9,13 +9,13 @@ class Design {
   final String id;
   final List<String> emojis;
   final List<String> Function(String name) words;
-  final void Function(_Brush b, List<String> words) draw;
+  final void Function(Brush b, List<String> words) draw;
   const Design(this.id, this.emojis, this.words, this.draw);
 
   void paint(Canvas canvas, Size size, String name) {
     canvas.save();
     canvas.scale(size.width / 512, size.height / 512);
-    draw(_Brush(canvas), words(name));
+    draw(Brush(canvas), words(name));
     canvas.restore();
   }
 
@@ -31,9 +31,9 @@ class Design {
   }
 }
 
-class _Brush {
+class Brush {
   final Canvas c;
-  _Brush(this.c);
+  Brush(this.c);
 
   static const white = Color(0xFFFFFFFF);
 
@@ -120,7 +120,7 @@ final List<Design> designs = [
           Offset.zero);
     b.shape(p, const Color(0xFF14967A));
     b.word(w[0], const Rect.fromLTRB(80, 100, 432, 196), const Color(0xFFFFE08A), top: 80);
-    b.word(w[1], const Rect.fromLTRB(62, 184, 450, 356), _Brush.white);
+    b.word(w[1], const Rect.fromLTRB(62, 184, 450, 356), Brush.white);
   }),
   Design('welcome', const ['🎉', '👋'], (n) => ['نوّرتنا يا', n], (b, w) {
     final tails = Path()
@@ -138,14 +138,14 @@ final List<Design> designs = [
       ..close();
     b.shape(tails, const Color(0xFFA81E4B));
     b.shape(b.round(const Rect.fromLTRB(68, 190, 444, 360), 16), const Color(0xFFE8396F));
-    b.word(w[0], const Rect.fromLTRB(70, 82, 442, 184), const Color(0xFFA81E4B), top: 78, edge: _Brush.white);
-    b.word(w[1], const Rect.fromLTRB(88, 198, 424, 352), _Brush.white);
+    b.word(w[0], const Rect.fromLTRB(70, 82, 442, 184), const Color(0xFFA81E4B), top: 78, edge: Brush.white);
+    b.word(w[1], const Rect.fromLTRB(88, 198, 424, 352), Brush.white);
   }),
   Design('morning', const ['☀️', '😊'], (n) => ['صباح الخير', n], (b, w) {
     for (var i = 0; i <= 12; i++) {
       final a = pi + i * pi / 12;
       final d = Offset(cos(a), sin(a));
-      b.c.drawLine(const Offset(256, 252) + d * 150, const Offset(256, 252) + d * 205, b.line(_Brush.white, 44));
+      b.c.drawLine(const Offset(256, 252) + d * 150, const Offset(256, 252) + d * 205, b.line(Brush.white, 44));
       b.c.drawLine(const Offset(256, 252) + d * 150, const Offset(256, 252) + d * 205, b.line(const Color(0xFFF08A2C), 18));
     }
     b.shape(
@@ -164,10 +164,10 @@ final List<Design> designs = [
         Path.combine(PathOperation.difference, Path()..addOval(const Rect.fromLTRB(196, 72, 316, 192)), Path()..addOval(const Rect.fromLTRB(226, 58, 346, 178))),
         b.fill(const Color(0xFFFFD98A)));
     for (final (x, y, r) in [(110.0, 120.0, 13.0), (398.0, 104.0, 16.0), (150.0, 186.0, 8.0), (366.0, 182.0, 9.0), (92.0, 402.0, 10.0), (424.0, 392.0, 12.0)]) {
-      b.c.drawPath(_star(Offset(x, y), 4, r, r * .35), b.fill(_Brush.white));
+      b.c.drawPath(_star(Offset(x, y), 4, r, r * .35), b.fill(Brush.white));
     }
     b.word(w[0], const Rect.fromLTRB(80, 200, 432, 288), const Color(0xFFB9C4FF), top: 66);
-    b.word(w[1], const Rect.fromLTRB(66, 280, 446, 442), _Brush.white);
+    b.word(w[1], const Rect.fromLTRB(66, 280, 446, 442), Brush.white);
   }),
   Design('congrats', const ['🎉', '👏'], (n) => ['مبروك يا', n], (b, w) {
     b.shape(b.round(const Rect.fromLTRB(30, 96, 482, 420), 60), const Color(0xFFFFFFFF), edge: const Color(0xFF6B3FA0));
@@ -193,11 +193,11 @@ final List<Design> designs = [
     b.word(w[1], const Rect.fromLTRB(84, 224, 428, 362), const Color(0xFFD1531F));
   }),
   Design('road', const ['🚗', '💨'], (n) => [n, 'في السكة'], (b, w) {
-    b.c.drawRect(const Rect.fromLTRB(238, 372, 274, 492), b.fill(_Brush.white));
+    b.c.drawRect(const Rect.fromLTRB(238, 372, 274, 492), b.fill(Brush.white));
     b.c.drawRect(const Rect.fromLTRB(246, 372, 266, 492), b.fill(const Color(0xFF8D949C)));
     b.shape(b.round(const Rect.fromLTRB(28, 78, 484, 388), 38), const Color(0xFF1E5FB4));
-    b.c.drawPath(b.round(const Rect.fromLTRB(44, 94, 468, 372), 26), b.line(_Brush.white, 7));
-    b.word(w[0], const Rect.fromLTRB(70, 104, 442, 262), _Brush.white);
+    b.c.drawPath(b.round(const Rect.fromLTRB(44, 94, 468, 372), 26), b.line(Brush.white, 7));
+    b.word(w[0], const Rect.fromLTRB(70, 104, 442, 262), Brush.white);
     b.word(w[1], const Rect.fromLTRB(76, 258, 436, 360), const Color(0xFFFFD23F), top: 84);
   }),
   Design('leave', const ['🏖️', '😎'], (n) => [n, 'في إجازة'], (b, w) {
@@ -210,14 +210,14 @@ final List<Design> designs = [
     );
     b.shape(p, const Color(0xFFFF8A3D));
     for (double y = 138; y < 380; y += 26) {
-      b.c.drawLine(Offset(96, y), Offset(96, y + 12), b.line(_Brush.white, 6));
+      b.c.drawLine(Offset(96, y), Offset(96, y + 12), b.line(Brush.white, 6));
     }
-    b.word(w[0], const Rect.fromLTRB(116, 126, 444, 276), _Brush.white);
+    b.word(w[0], const Rect.fromLTRB(116, 126, 444, 276), Brush.white);
     b.word(w[1], const Rect.fromLTRB(116, 272, 440, 380), const Color(0xFF5A2300), top: 84);
   }),
   Design('online', const ['🟢', '💬'], (n) => [n, 'أونلاين'], (b, w) {
     b.shape(b.round(const Rect.fromLTRB(22, 130, 490, 382), 120), _ink);
-    b.word(w[0], const Rect.fromLTRB(88, 140, 424, 284), _Brush.white);
+    b.word(w[0], const Rect.fromLTRB(88, 140, 424, 284), Brush.white);
     b.word(w[1], const Rect.fromLTRB(140, 276, 330, 364), const Color(0xFF7BE39A), top: 66);
     b.c.drawCircle(const Offset(368, 322), 17, b.fill(const Color(0xFF35D06A)));
   }),
@@ -227,7 +227,7 @@ final List<Design> designs = [
           ..moveTo(130, 190)
           ..lineTo(256, 60)
           ..lineTo(382, 190),
-        b.line(_Brush.white, 34));
+        b.line(Brush.white, 34));
     b.c.drawPath(
         Path()
           ..moveTo(130, 190)
@@ -236,12 +236,12 @@ final List<Design> designs = [
         b.line(const Color(0xFF8D949C), 9));
     b.c.drawCircle(const Offset(256, 58), 15, b.fill(const Color(0xFF8D949C)));
     b.shape(b.round(const Rect.fromLTRB(26, 180, 486, 454), 34), const Color(0xFFC6393F));
-    b.word(w[0], const Rect.fromLTRB(60, 188, 452, 346), _Brush.white);
+    b.word(w[0], const Rect.fromLTRB(60, 188, 452, 346), Brush.white);
     b.word(w[1], const Rect.fromLTRB(58, 344, 454, 440), const Color(0xFFFFE2A8), top: 70);
   }),
   Design('heart', const ['❤️', '🥰'], (n) => ['مع تحيات', n], (b, w) {
     b.shape(_heart(const Offset(256, 262), 1.12), const Color(0xFFE8374A));
     b.word(w[0], const Rect.fromLTRB(112, 118, 400, 206), const Color(0xFFFFD6DB), top: 62);
-    b.word(w[1], const Rect.fromLTRB(82, 194, 430, 334), _Brush.white);
+    b.word(w[1], const Rect.fromLTRB(82, 194, 430, 334), Brush.white);
   }),
 ];
