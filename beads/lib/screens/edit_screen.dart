@@ -201,7 +201,7 @@ class _EditScreenState extends State<EditScreen> {
           titleTextStyle: const TextStyle(fontFamily: 'Cairo', fontFamilyFallback: ['ShotJapanese'], fontSize: 19, fontWeight: FontWeight.w800, color: Colors.white),
           title: Text(p.title.isEmpty ? context.tn('count', p.total) : p.title),
           actions: [
-            IconButton(key: const Key('undo'), tooltip: context.t('undo'), onPressed: _undo.isEmpty ? null : _back, icon: const Icon(Icons.undo_rounded)),
+            IconButton(key: const Key('undo'), style: IconButton.styleFrom(foregroundColor: Colors.white, disabledForegroundColor: Colors.white38), tooltip: context.t('undo'), onPressed: _undo.isEmpty ? null : _back, icon: const Icon(Icons.undo_rounded)),
             IconButton(key: const Key('share'), tooltip: context.t('share'), onPressed: _busy ? null : _share, icon: const Icon(Icons.share_rounded)),
             PopupMenuButton<String>(
               key: const Key('more'),

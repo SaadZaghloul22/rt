@@ -178,6 +178,8 @@ void main() {
         await settle(t, 7000);
         await goBack(t);
         await settle(t);
+        await t.drag(find.byType(Scrollable).first, const Offset(0, 6000));
+        await settle(t);
         await t.enterText(find.byKey(const Key('search')), '');
         await settle(t);
 

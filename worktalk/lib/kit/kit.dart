@@ -136,7 +136,7 @@ class Kit extends InheritedWidget {
 }
 
 /// Phones bring their own fonts for these scripts; the names only matter for the store screenshots.
-const _shotFonts = ['ShotDevanagari', 'ShotBengali', 'ShotJapanese'];
+const _shotFonts = ['ShotDevanagari', 'ShotBengali', 'ShotJapanese', 'ShotEmoji'];
 
 class KitApp extends StatefulWidget {
   final AppInfo info;

@@ -21,6 +21,8 @@ Future<void> loadFonts() async {
     }
     await loader.load();
   }
+  final emoji = File('/usr/share/fonts/truetype/noto/NotoColorEmoji.ttf');
+  if (emoji.existsSync()) await (FontLoader('ShotEmoji')..addFont(Future.value(ByteData.sublistView(emoji.readAsBytesSync())))).load();
   // Scripts the app's own font lacks: on a phone the system brings them.
   final extra = Directory('test_shots/fonts');
   if (extra.existsSync()) {

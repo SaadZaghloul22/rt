@@ -135,7 +135,7 @@ class PhraseTile extends StatelessWidget {
 AppBar bar(BuildContext context, String title, {List<Widget>? actions}) => AppBar(
       backgroundColor: Pal.orange,
       foregroundColor: Colors.white,
-      titleTextStyle: const TextStyle(fontFamily: 'Cairo', fontFamilyFallback: ['ShotDevanagari', 'ShotBengali'], fontSize: 20, fontWeight: FontWeight.w800, color: Colors.white),
+      titleTextStyle: const TextStyle(fontFamily: 'Cairo', fontFamilyFallback: ['ShotDevanagari', 'ShotBengali', 'ShotEmoji'], fontSize: 20, fontWeight: FontWeight.w800, color: Colors.white),
       title: Text(title),
       actions: actions,
     );

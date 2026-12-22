@@ -48,7 +48,7 @@ APPS = {
                   about='Turns a photo into a fuse-bead pattern with bead counts per colour.', assets=['assets/data/']),
     'worktalk': dict(package='com.kalam.shoghl', ar='كلام الشغل', en='Work Talk Arabic', bg='#E4572E', splash='#A63A1B',
                      labels={'ur': 'کام کی عربی', 'hi': 'काम की अरबी', 'bn': 'কাজের আরবি', 'in': 'Arab Kerja', 'fil': 'Arabic sa Trabaho'},
-                     about='Picture and voice phrases between Arabic-speaking homes and the people who work there.', assets=['assets/data/', 'assets/art/']),
+                     about='Picture and voice phrases between Arabic-speaking homes and the people who work there.', assets=['assets/data/']),
     'citizen': dict(package='com.jinsiya.bilarabi', ar='امتحان الجنسية', en='Citizenship Test in Arabic', bg='#12284B', splash='#0B1930',
                     about='German and US citizenship questions with Arabic translation and explanation.', assets=['assets/data/']),
 }
