@@ -26,6 +26,9 @@ class AppInfo {
   final Color accent;
   final Brightness brightness;
 
+  /// Page background when the one made from [seed] does not fit.
+  final Color? surface;
+
   const AppInfo({
     required this.name,
     required this.version,
@@ -35,6 +38,7 @@ class AppInfo {
     required this.seed,
     required this.accent,
     this.brightness = Brightness.light,
+    this.surface,
   });
 
   String get storeUrl => 'https://play.google.com/store/apps/details?id=$package';
@@ -82,6 +86,7 @@ class _KitAppState extends State<KitApp> {
       primary: info.brightness == Brightness.light ? info.seed : info.accent,
       secondary: info.accent,
       brightness: info.brightness,
+      surface: info.surface,
     );
     return Kit(
       info: info,

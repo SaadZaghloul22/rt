@@ -20,6 +20,7 @@ const appInfo = AppInfo(
   seed: Color(0xFF3A3F94),
   accent: Color(0xFFFFB454),
   brightness: Brightness.dark,
+  surface: Color(0xFF191B45),
 );
 
 Future<void> main() async {

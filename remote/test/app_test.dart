@@ -114,10 +114,12 @@ void main() {
         List<int> p(AcState s, {bool starting = false}) => codes.signal(codes.acSignal(a, s.key, starting: starting)).pattern;
         const cool = AcState(on: true, temp: 18), warm = AcState(on: true, temp: 28), heat = AcState(on: true, temp: 28, mode: AcMode.heat);
         expect(p(cool), isNot(p(warm)), reason: a.id);
-        expect(p(warm), isNot(p(heat)), reason: a.id);
-        expect(p(const AcState(on: true), starting: true), isNot(codes.signal(a.off).pattern), reason: '${a.id} start and stop');
+        expect(a.modes.contains('H'), isNot('SHARP_AC_2' == a.id), reason: a.id);
+        if (a.modes.contains('H')) expect(p(warm), isNot(p(heat)), reason: a.id);
+        expect(a.minTemp, inInclusiveRange(16, 18), reason: a.id);
+        expect(p(const AcState(on: true)), isNot(codes.signal(a.off).pattern), reason: '${a.id} runs and stops');
       }
-    }, skip: false);
+    });
 
     test('every brand and protocol the lists name exists', () {
       for (final e in acBrands.entries) {
@@ -279,7 +281,7 @@ void main() {
       for (final r in all) {
         await tapKey(t, 'remote-${r.id}');
         if (find.byKey(const Key('numbers')).evaluate().isNotEmpty) await tapKey(t, 'numbers');
-        await t.pageBack();
+        await t.binding.handlePopRoute();
         await t.pumpAndSettle();
         await t.drag(find.byType(Scrollable).last, const Offset(0, 3000));
         await t.pumpAndSettle();

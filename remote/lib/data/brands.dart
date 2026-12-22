@@ -105,7 +105,7 @@ const _popular = <Kind, List<String>>{
 
 List<String> brandsOf(Codes codes, Kind kind) {
   final known = kind == Kind.ac ? acBrands.keys : codes.remotes[kind.name]!.keys;
-  final all = {...known, ...?unlisted[kind]};
+  final all = <String>{...known, ...?unlisted[kind]};
   final first = [for (final b in _popular[kind]!) if (all.contains(b)) b];
   final rest = all.difference(first.toSet()).toList()..sort((a, b) => a.toLowerCase().compareTo(b.toLowerCase()));
   return [...first, ...rest];

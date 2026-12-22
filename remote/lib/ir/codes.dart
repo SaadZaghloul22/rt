@@ -23,7 +23,13 @@ class AcCode {
 
   /// Used to turn the unit on when its protocol only has a "flip the power" bit.
   final List<int> start;
-  const AcCode(this.id, this.off, this.on, this.start);
+
+  /// Coldest setting the unit has: colder ones repeat its signal.
+  final int minTemp;
+
+  /// Modes the unit has; the letters of the others repeat the signal of one of these.
+  final Set<String> modes;
+  const AcCode(this.id, this.off, this.on, this.start, this.minTemp, this.modes);
 
   bool get flips => !identical(on, start);
 }
@@ -69,14 +75,23 @@ class Codes {
       for (final cat in (json['common'] as Map<String, dynamic>).entries)
         cat.key: [for (final r in cat.value as List) ((r as List)[0] as String, r[1] as int)]
     };
+    final states = (json['states'] as List).cast<String>();
+    final at = {for (final (i, s) in states.indexed) s: i};
     final ac = <String, AcCode>{};
     for (final e in (json['ac'] as Map<String, dynamic>).entries) {
       final v = e.value as Map<String, dynamic>;
       final on = ints(v['on']);
-      ac[e.key] = AcCode(e.key, v['off'] as int, on, v['start'] == null ? on : ints(v['start']));
+      var min = 16;
+      while (min < 20 && on[at['C${min}0']!] == on[at['C${min + 1}0']!]) {
+        min++;
+      }
+      final modes = <String>{}, seen = <int>{};
+      for (final m in const ['C', 'D', 'A', 'F', 'H']) {
+        if (seen.add(on[at['${m}240']!])) modes.add(m);
+      }
+      ac[e.key] = AcCode(e.key, v['off'] as int, on, v['start'] == null ? on : ints(v['start']), min, modes);
     }
-    final states = (json['states'] as List).cast<String>();
-    return Codes._(raw, raw.getUint32(0, Endian.little), remotes, common, ac, {for (final (i, s) in states.indexed) s: i});
+    return Codes._(raw, raw.getUint32(0, Endian.little), remotes, common, ac, at);
   }
 
   Signal signal(int i) {

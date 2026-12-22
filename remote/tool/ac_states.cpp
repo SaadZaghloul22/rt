@@ -1,6 +1,7 @@
 #include <cstdio>
 #include <vector>
 #include "IRac.h"
+#include "ir_Kelon.h"
 #include "IRsend_test.h"
 #include "IRutils.h"
 std::vector<uint32_t> g_out;
@@ -9,7 +10,16 @@ uint32_t g_freq = 38000;
 struct P { decode_type_t p; int model; };
 static void emit(IRac &ac, const P &p, const char *state) {
   g_out.clear();
-  if (!ac.sendAc()) { fprintf(stderr, "send failed %s\n", typeToString(p.p).c_str()); return; }
+  if (p.p == decode_type_t::KELON) {
+    // IRac::kelon() ends with setSupercool(false), which puts the previous mode back (always heat).
+    IRKelonAc k(0);
+    k.begin();
+    k.setMode(IRKelonAc::convertMode(ac.next.mode));
+    k.setFan(IRKelonAc::convertFan(ac.next.fanspeed));
+    if (ac.next.mode == stdAc::opmode_t::kCool || ac.next.mode == stdAc::opmode_t::kHeat) k.setTemp(ac.next.degrees);
+    k.setTogglePower(ac.next.power != ac.getStatePrev().power);
+    k.send();
+  } else if (!ac.sendAc()) { fprintf(stderr, "send failed %s\n", typeToString(p.p).c_str()); return; }
   printf("%s|%d|%s|%u|", typeToString(p.p).c_str(), p.model, state, g_freq);
   for (size_t i = 0; i < g_out.size(); i++) printf(i ? ",%u" : "%u", g_out[i]);
   printf("\n");

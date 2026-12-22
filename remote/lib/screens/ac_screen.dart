@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../data/brands.dart';
 import '../store/remotes.dart';
 import '../widgets/digits.dart';
 import '../widgets/shell.dart';
@@ -28,7 +29,9 @@ class AcScreen extends StatelessWidget {
         builder: (context, _) {
           final all = remotes.all.where((r) => r.id == id);
           if (all.isEmpty) return const Scaffold();
-          final r = all.first, s = r.ac;
+          final r = all.first, code = acOf(remotes.codes, r.code);
+          final s = r.ac.copy(temp: r.ac.temp < code.minTemp ? code.minTemp : null);
+          final modes = [for (final m in AcMode.values) if (code.modes.contains(m.letter)) m];
 
           void set(AcState next) {
             final starting = next.on && !s.on;
@@ -72,7 +75,7 @@ class AcScreen extends StatelessWidget {
                             plastic: p,
                             height: 59,
                             label: 'زوّد الحرارة',
-                            onPressed: () => s.mode.hasTemp ? set(s.copy(temp: s.temp + 1)) : null,
+                            onPressed: () => s.mode.hasTemp && s.temp < 30 ? set(s.copy(temp: s.temp + 1)) : null,
                             child: const Icon(Icons.keyboard_arrow_up_rounded, size: 40),
                           ),
                           const SizedBox(height: 14),
@@ -81,7 +84,7 @@ class AcScreen extends StatelessWidget {
                             plastic: p,
                             height: 59,
                             label: 'قلّل الحرارة',
-                            onPressed: () => s.mode.hasTemp ? set(s.copy(temp: s.temp - 1)) : null,
+                            onPressed: () => s.mode.hasTemp && s.temp > code.minTemp ? set(s.copy(temp: s.temp - 1)) : null,
                             child: const Icon(Icons.keyboard_arrow_down_rounded, size: 40),
                           ),
                         ]),
@@ -94,7 +97,7 @@ class AcScreen extends StatelessWidget {
                           key: const Key('mode'),
                           plastic: p,
                           label: 'الوضع: ${s.mode.label}',
-                          onPressed: () => set(s.copy(mode: AcMode.values[(s.mode.index + 1) % AcMode.values.length])),
+                          onPressed: () => set(s.copy(mode: modes[(modes.indexOf(s.mode) + 1) % modes.length])),
                           child: _Labelled(modeIcons[s.mode]!, 'الوضع'),
                         ),
                       ),
