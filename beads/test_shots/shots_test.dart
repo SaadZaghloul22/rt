@@ -48,13 +48,14 @@ void main() {
 
       await tapOn(t, 'ready-frog');
       await settle(t);
-      final c = box.mine.isEmpty ? null : box.mine.first.counts.first.key;
-      if (c != null) await t.tap(find.byKey(Key('need-$c')).last, warnIfMissed: false);
+      await t.tap(find.byWidgetPredicate((w) => w.key is ValueKey<String> && (w.key! as ValueKey<String>).value.startsWith('need-')).first);
       await settle(t);
       await shot(t, '${lang}_04_follow');
       await goBack(t);
       await settle(t);
 
+      await t.drag(find.byType(Scrollable).first, const Offset(0, 4000));
+      await settle(t);
       await tapOn(t, 'word');
       await settle(t);
       await t.enterText(find.byKey(const Key('word-input')), names[lang]!);

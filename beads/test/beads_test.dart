@@ -245,6 +245,8 @@ void main() {
         await goBack(t);
         await settle(t);
 
+        await t.drag(find.byType(Scrollable).first, const Offset(0, 4000));
+        await settle(t);
         await tapOn(t, 'word');
         await settle(t);
         await t.enterText(find.byKey(const Key('word-input')), lang == 'ar' ? 'نور' : (lang == 'ja' ? 'さくら' : 'Emma'));
