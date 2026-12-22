@@ -50,6 +50,9 @@ Future<void> shot(WidgetTester t, String name) async {
   });
 }
 
+/// The arrow at the top, whatever the language (WidgetTester.pageBack only knows English).
+Future<void> goBack(WidgetTester t) => t.tap(find.byType(BackButton).last);
+
 Future<void> tapOn(WidgetTester t, String key) async {
   final f = find.byKey(Key(key));
   if (f.evaluate().isEmpty) await t.scrollUntilVisible(f, 100, scrollable: find.byType(Scrollable).first);

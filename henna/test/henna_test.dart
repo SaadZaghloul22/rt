@@ -160,15 +160,15 @@ void main() {
         await settle(t, 200);
         await t.tap(find.byKey(const Key('play')));
         await settle(t, 9000);
-        await t.pageBack();
+        await goBack(t);
         await settle(t);
 
         await tapOn(t, 'try');
         await settle(t);
         expect(find.byKey(const Key('try-camera')), findsOneWidget);
-        await t.pageBack();
+        await goBack(t);
         await settle(t);
-        await t.pageBack();
+        await goBack(t);
         await settle(t);
 
         await t.tap(find.byIcon(Icons.gesture_rounded));
@@ -179,7 +179,7 @@ void main() {
           await t.tap(find.byKey(Key('lesson-$l')));
           await settle(t);
           expect(find.byKey(const Key('stage')), findsOneWidget);
-          await t.pageBack();
+          await goBack(t);
           await settle(t);
         }
         await t.tap(find.byIcon(Icons.favorite_border_rounded).last);

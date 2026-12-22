@@ -250,12 +250,15 @@ void sudani(Pen p, Body o, bool named) {
   for (final limb in o.limbs) {
     finger(p, limb, 'sudani', kinds);
   }
-  final n = 6 + 2 * r.pick(2);
+  final n = 6 + 2 * r.pick(3);
+  final fat = r.between(1.55, 2.1);
+  final heart = r.pick(3);
+  final plan = r.pick(3);
   void bloom(double size, bool withName) {
     p.stage('petals');
     final inner = withName ? size * .44 : size * .2;
     p.ring(n, inner, 0, () {
-      p.petalPath(size - inner, size * 1.9 / n);
+      p.petalPath(size - inner, size * fat / n);
       p.fill();
       p.push();
       p.move(0, -(size - inner) * .16);
@@ -279,10 +282,19 @@ void sudani(Pen p, Body o, bool named) {
       p.circle(inner - 10, 2.4);
       p.nameBox.addAll([p.e, p.f, inner * 1.6, inner * 1.08]);
     } else {
-      p.dot(0, 0, inner * .5);
-      p.ring(10, inner * .72, 0, () {
-        p.dot(0, 0, 3.2);
-      });
+      if (heart == 0) {
+        p.dot(0, 0, inner * .5);
+        p.ring(10, inner * .72, 0, () {
+          p.dot(0, 0, 3.2);
+        });
+      } else if (heart == 1) {
+        p.ring(6, 2, 0, () {
+          p.petal(inner * .82, inner * .24, 'full');
+        });
+      } else {
+        p.circle(inner * .55, 5);
+        p.dot(0, 0, inner * .24);
+      }
     }
   }
 
@@ -327,6 +339,29 @@ void sudani(Pen p, Body o, bool named) {
     for (var i = 0; i < 4; i++) {
       final a = (45 + 90 * i) * pi / 180;
       spray(o.cx + o.size * .8 * sin(a), o.cy - o.size * .8 * cos(a), 45 + 90.0 * i, 1.1);
+    }
+  } else if (plan == 1) {
+    // Branches climb on one side only, small blooms answer on the other.
+    spray(o.cx - s * 92 * u, o.cy - 84 * u, s * -10, 1.05 * u);
+    spray(o.cx + s * 4 * u, o.cy - 138 * u, s * 8, .8 * u);
+    spray(o.cx + s * 60 * u, o.cy + 140 * u, s * 166, .9 * u);
+    for (final at in [[104.0, -150.0, 34.0], [-70.0, 176.0, 30.0]]) {
+      p.at(o.cx + s * at[0] * u, o.cy + at[1] * u, 0, u, () {
+        p.flower(at[2] * 1.5, 6, 'bold');
+      });
+    }
+  } else if (plan == 2) {
+    // A row of solid drops above and below.
+    for (var i = -2; i < 3; i++) {
+      final lift = 168.0 - 9.0 * i * i;
+      p.at(o.cx + i * 44 * u, o.cy - lift * u, i * 14.0, u, () {
+        p.leaf(62, 17);
+        p.move(0, -74);
+        p.trail(3, 4.6, 13);
+      });
+      p.at(o.cx + i * 38 * u, o.cy + (lift + 2) * u, 180 - i * 12.0, u, () {
+        p.leaf(50, 15);
+      });
     }
   } else {
     spray(o.cx - s * 60 * u, o.cy - 120 * u, s * -16, .92 * u);
@@ -572,7 +607,7 @@ void simple(Pen p, Body o, bool named) {
     }
   } else {
     p.at(o.cx, o.cy, 0, 1, () {
-      mandala(p, o.size * (o.id == 'motif' ? .8 : .72), named, true);
+      mandala(p, o.size * (o.id == 'motif' ? .8 : (named ? .92 : .72)), named, true);
     });
     if (o.id != 'motif') {
       p.stage('chain');

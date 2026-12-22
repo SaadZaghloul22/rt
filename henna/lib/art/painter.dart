@@ -1,4 +1,3 @@
-import 'dart:collection';
 import 'dart:math';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
@@ -12,7 +11,7 @@ import 'pen.dart';
 
 const box = Size(780, 1290);
 
-final _pens = LinkedHashMap<String, Pen>();
+final _pens = <String, Pen>{};
 
 /// The marks of a design; the latest ones are kept because lists ask for the same design again and again.
 Pen penFor(Look look) {
@@ -216,7 +215,7 @@ class DesignThumb extends StatefulWidget {
 }
 
 class _DesignThumbState extends State<DesignThumb> {
-  static final _cache = LinkedHashMap<Look, ui.Image>();
+  static final _cache = <Look, ui.Image>{};
   ui.Image? _image;
 
   @override

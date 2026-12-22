@@ -1,3 +1,4 @@
+// ignore_for_file: invalid_use_of_visible_for_testing_member
 // Renders the store screens. Run by the CI screenshots job.
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -49,10 +50,10 @@ void main() {
           await settle(t, 200);
         }
         await shot(t, '${lang}_$name');
-        await t.pageBack();
+        await goBack(t);
         await settle(t);
         if (steps) {
-          await t.pageBack();
+          await goBack(t);
           await settle(t);
         }
       }
