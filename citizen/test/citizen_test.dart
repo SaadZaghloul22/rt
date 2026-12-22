@@ -348,7 +348,7 @@ void main() {
     expect(find.byKey(const Key('word')), findsNothing);
     await t.tapOnText(find.textRange.ofSubstring('Regierung'));
     await settle(t, 300);
-    expect(find.textContaining('die Regierung', findRichText: true), findsOneWidget);
+    expect(find.descendant(of: find.byKey(const Key('word')), matching: find.textContaining('=  الحكومة', findRichText: true)), findsWidgets);
     await t.pumpWidget(const SizedBox());
     await settle(t, 300);
   });
