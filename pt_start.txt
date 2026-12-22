@@ -1,0 +1,7 @@
+Starting: Intent { act=android.intent.action.PROCESS_TEXT typ=text/plain cmp=com.zakhrafa.asmaa/com.zakhrafa.names.ProcessTextActivity (has extras) }
+Status: ok
+LaunchState: WARM
+Activity: com.zakhrafa.asmaa/com.zakhrafa.names.ProcessTextActivity
+TotalTime: 740
+WaitTime: 773
+Complete
