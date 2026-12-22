@@ -309,7 +309,7 @@ class _SimScreenState extends State<SimScreen> with SingleTickerProviderStateMix
               width: 70,
               height: 62,
               child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                LampIcon(lampOf(id), size: 27, color: on ? null : Tones.soft),
+                LampIcon(lampOf(id), size: 27, color: on ? (id == 'seatbelt' ? const Color(0xFF36C978) : null) : Tones.soft),
                 Text(label, style: TextStyle(fontSize: 12.5, height: 1.4, fontWeight: FontWeight.w600, color: on ? Tones.text : Tones.soft)),
               ]),
             ),

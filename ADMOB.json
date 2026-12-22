@@ -61,9 +61,49 @@
    "app": "ca-app-pub-1982414703735990~6191073943",
    "banner": "ca-app-pub-1982414703735990/6019683557",
    "interstitial": "ca-app-pub-1982414703735990/3055618022"
+  },
+  "com.lahja.asli": {
+   "app": "ca-app-pub-1982414703735990~3287117545",
+   "banner": "ca-app-pub-1982414703735990/1358444859",
+   "interstitial": "ca-app-pub-1982414703735990/4886626322"
+  },
+  "com.qaada.fareeqen": {
+   "app": "ca-app-pub-1982414703735990~3586500440",
+   "banner": "ca-app-pub-1982414703735990/9280157747",
+   "interstitial": "ca-app-pub-1982414703735990/2297469500"
+  },
+  "com.tablon.simulator": {
+   "app": "ca-app-pub-1982414703735990~3075364552",
+   "banner": "ca-app-pub-1982414703735990/8586198185",
+   "interstitial": "ca-app-pub-1982414703735990/6582851376"
+  },
+  "com.squishy.akalat": {
+   "app": "ca-app-pub-1982414703735990~5632731781",
+   "banner": "ca-app-pub-1982414703735990/5960034849",
+   "interstitial": "ca-app-pub-1982414703735990/2643606365"
+  },
+  "com.mulsaqat.dahk": {
+   "app": "ca-app-pub-1982414703735990~9960337100",
+   "banner": "ca-app-pub-1982414703735990/1330524691",
+   "interstitial": "ca-app-pub-1982414703735990/7568629987"
+  },
+  "com.qassa.washak": {
+   "app": "ca-app-pub-1982414703735990~2907843591",
+   "banner": "ca-app-pub-1982414703735990/6255548310",
+   "interstitial": "ca-app-pub-1982414703735990/7241326928"
+  },
+  "com.remote.ashaa": {
+   "app": "ca-app-pub-1982414703735990~6343178224",
+   "banner": "ca-app-pub-1982414703735990/2714749398",
+   "interstitial": "ca-app-pub-1982414703735990/2195874640"
+  },
+  "com.sahib.kiosk": {
+   "app": "ca-app-pub-1982414703735990~3717014883",
+   "banner": "ca-app-pub-1982414703735990/7142602071",
+   "interstitial": "ca-app-pub-1982414703735990/1577936703"
   }
  },
  "pending": [
-  "com.taqwim.hijri.age (not live on Play yet \u2014 add after approval)"
+  "com.taqwim.hijri.age (not live on Play yet — add after approval)"
  ]
 }

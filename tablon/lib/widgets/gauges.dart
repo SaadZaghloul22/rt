@@ -39,8 +39,8 @@ class DialsPainter extends CustomPainter {
     final gap = s.width - 4 * r - 8;
     _bar(canvas, Rect.fromCenter(center: Offset(x, cy + r * .72), width: gap * .84, height: 7), car.fuel, on, 'E', 'F', lowRed: true);
     _bar(canvas, Rect.fromCenter(center: Offset(x, cy - r * .78), width: gap * .84, height: 7), car.temp, on, 'C', 'H', lowRed: false);
-    _text(canvas, on ? car.gear.label : '', Offset(x, cy - r * .1), r * .54, style.mark, FontWeight.w800);
-    if (on && car.gear == Gear.d && car.running) _text(canvas, '${car.step}', Offset(x + r * .3, cy + r * .06), r * .22, Tones.soft, FontWeight.w700);
+    final step = car.gear == Gear.d && car.running ? '${car.step}' : '';
+    _text(canvas, on ? '${car.gear.label}$step' : '', Offset(x, cy - r * .1), r * .46, style.mark, FontWeight.w800);
     if (on) _text(canvas, car.km.toStringAsFixed(0), Offset(x, cy + r * .36), r * .17, Tones.soft, FontWeight.w600);
   }
 

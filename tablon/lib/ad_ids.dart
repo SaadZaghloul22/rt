@@ -1,4 +1,4 @@
 // Written by tools/new_app.py from ADMOB.json.
 import 'ads/ads.dart';
 
-const adIds = AdIds('ca-app-pub-3940256099942544/9214589741', 'ca-app-pub-3940256099942544/1033173712');
+const adIds = AdIds('ca-app-pub-1982414703735990/8586198185', 'ca-app-pub-1982414703735990/6582851376');
