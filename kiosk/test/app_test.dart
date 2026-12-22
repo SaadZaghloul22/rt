@@ -149,6 +149,8 @@ void main() {
       }
       expect(k.lifetime, greaterThan(1500), reason: 'seed $seed');
       if (k.owned.length == upgrades.length) allUpgrades++;
+      // ignore: avoid_print
+      print('seed $seed: sold ${k.lifetime}, drawer ${k.money}, stars ${k.stars}, upgrades ${k.owned.length}, debts ${k.debts.length}, best day ${k.bestDay}');
       final again = Kiosk(k.prefs);
       expect((again.day, again.money, again.rep, again.lifetime, again.debts.length), (k.day, k.money, k.rep, k.lifetime, k.debts.length));
       expect(again.stock, k.stock);

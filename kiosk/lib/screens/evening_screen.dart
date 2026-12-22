@@ -34,6 +34,7 @@ class _EveningScreenState extends State<EveningScreen> {
 
   Future<void> _open() async {
     final before = k.day;
+    k.start();
     await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => DayScreen(kiosk: k)));
     if (!mounted) return;
     if (k.day > before && k.log.profit > 0) StorePrompts.success();

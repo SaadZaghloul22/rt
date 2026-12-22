@@ -28,7 +28,6 @@ class _DayScreenState extends State<DayScreen> with SingleTickerProviderStateMix
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    k.start();
     k.addListener(_heard);
     _ticker = createTicker(_tick)..start();
     WidgetsBinding.instance.addPostFrameCallback((_) => _heard());

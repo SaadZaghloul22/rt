@@ -260,8 +260,12 @@ class Kiosk extends ChangeNotifier {
           ? Visit(who, Kind.short, order: {order.keys.first: 1}, amount: max(2, goodById[order.keys.first]!.sell - (2 + rnd.nextInt(3))))
           : Visit(who, Kind.plain, order: order);
     }
-    if (r < who.owes * calm && !debts.any((d) => d.who == who.id && d.amount > 60)) return Visit(who, Kind.later, order: order);
-    if (r < (who.owes + who.haggles) * calm && sum >= 15) return Visit(who, Kind.haggle, order: order);
+    if (r < who.owes * calm) {
+      // Nobody asks for more credit on top of a big debt.
+      if (!debts.any((d) => d.who == who.id && d.amount > 60)) return Visit(who, Kind.later, order: order);
+    } else if (r < (who.owes + who.haggles) * calm && sum >= 15) {
+      return Visit(who, Kind.haggle, order: order);
+    }
     return Visit(who, Kind.plain, order: order);
   }
 
