@@ -1,0 +1,5 @@
+00:00 +0: loading /home/runner/work/rt/rt/remote/test_shots/shots_test.dart
+00:00 +0: screenshots
+ir: MissingPluginException(No implementation found for method send on channel ir)
+ir: MissingPluginException(No implementation found for method send on channel ir)
+00:02 +1: All tests passed!
