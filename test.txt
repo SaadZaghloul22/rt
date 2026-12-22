@@ -1,0 +1,12 @@
+00:00 +0: loading /home/runner/work/rt/rt/haircut/test/app_test.dart
+00:00 +0: (setUpAll)
+00:00 +0: typical measures give the expected shape
+00:00 +1: all seven shapes can come out of plausible faces
+00:00 +2: reads the widths off an outline
+00:00 +3: every shape has complete advice made of known styles
+00:00 +4: every drawing works for every shape
+00:00 +5: pick a shape and walk through the suggestions on a phone
+00:01 +6: pick a shape and walk through the suggestions on a small phone
+00:02 +7: dragging the lines changes the answer
+00:02 +8: (tearDownAll)
+00:02 +8: All tests passed!
