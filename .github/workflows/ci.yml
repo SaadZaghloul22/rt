@@ -24,6 +24,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       apps: ${{ steps.pick.outputs.apps }}
+      driven: ${{ steps.pick.outputs.driven }}
     steps:
       - uses: actions/checkout@v4
         with: { fetch-depth: 0 }
@@ -45,6 +46,10 @@ jobs:
           fi
           JSON=$(printf '%s\n' $LIST | { grep -v '^$' || true; } | jq -R . | jq -cs .)
           echo "apps=$JSON" >> "$GITHUB_OUTPUT"; echo "apps: $JSON"
+          # Apps with tests that run inside the emulator.
+          DRIVEN=$(for a in $LIST; do [ -f "$a/tool/emulator_run.sh" ] && echo "$a"; done; true)
+          JSON=$(printf '%s\n' $DRIVEN | { grep -v '^$' || true; } | jq -R . | jq -cs .)
+          echo "driven=$JSON" >> "$GITHUB_OUTPUT"; echo "driven: $JSON"
 
   build:
     needs: changes
@@ -178,11 +183,12 @@ jobs:
 
   emulator:
     # needs hardware acceleration, which GitHub gives public repositories only; manual runs only
-    if: ${{ !github.event.repository.private && github.event_name == 'workflow_dispatch' }}
+    needs: changes
+    if: ${{ !github.event.repository.private && github.event_name == 'workflow_dispatch' && needs.changes.outputs.driven != '[]' }}
     strategy:
       fail-fast: false
       matrix:
-        app: [eos, fx]
+        app: ${{ fromJson(needs.changes.outputs.driven) }}
     defaults:
       run:
         working-directory: ${{ matrix.app }}

@@ -20,7 +20,7 @@ class ShelfScreen extends StatelessWidget {
               SliverToBoxAdapter(
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(18, 14, 18, 8),
-                  child: Text(['العادية', 'الدهبية', 'بتاعة المجرّة'][look], style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w800, color: ink)),
+                  child: Text(['العادي', 'الدهب', 'المجرّة'][look], style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w800, color: ink)),
                 ),
               ),
               SliverPadding(

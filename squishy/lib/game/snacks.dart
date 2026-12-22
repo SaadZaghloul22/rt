@@ -14,7 +14,7 @@ class Look {
 
 const looks = [
   Look(''),
-  Look('الذهبية', body: Color(0xFFFFCB45), shade: Color(0xFFD98E10), trim: Color(0xFFFFF0B8)),
+  Look('دهب', body: Color(0xFFFFCB45), shade: Color(0xFFD98E10), trim: Color(0xFFFFF0B8)),
   Look('المجرّة', body: Color(0xFF5B3FA8), shade: Color(0xFF241553), trim: Color(0xFF7DE0F2), stars: true),
 ];
 
