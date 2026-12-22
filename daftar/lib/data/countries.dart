@@ -34,6 +34,7 @@ const countries = <Country>[
   Country('DZ', '213', 'DZD', 0, {'ar': 'الجزائر', 'en': 'Algeria', 'ur': 'الجزائر'}, {'ar': 'د.ج', 'ur': 'دینار', 'en': 'DZD'}),
   Country('MA', '212', 'MAD', 2, {'ar': 'المغرب', 'en': 'Morocco', 'ur': 'مراکش'}, {'ar': 'د.م', 'ur': 'درہم', 'en': 'MAD'}),
   Country('MR', '222', 'MRU', 0, {'ar': 'موريتانيا', 'en': 'Mauritania', 'ur': 'موریتانیہ'}, {'ar': 'أ.م', 'ur': 'اوقیہ', 'en': 'MRU'}),
+  Country('TD', '235', 'XAF', 0, {'ar': 'تشاد', 'en': 'Chad', 'ur': 'چاڈ'}, {'ar': 'فرنك', 'ur': 'فرانک', 'en': 'XAF'}),
   Country('PK', '92', 'PKR', 0, {'ar': 'باكستان', 'en': 'Pakistan', 'ur': 'پاکستان'}, {'ar': 'روبية', 'ur': 'روپے', 'en': 'PKR'}),
   Country('IN', '91', 'INR', 2, {'ar': 'الهند', 'en': 'India', 'ur': 'بھارت'}, {'ar': '₹', 'ur': '₹', 'en': 'INR'}),
   Country('BD', '880', 'BDT', 0, {'ar': 'بنغلاديش', 'en': 'Bangladesh', 'ur': 'بنگلہ دیش'}, {'ar': '৳', 'ur': '৳', 'en': 'BDT'}),

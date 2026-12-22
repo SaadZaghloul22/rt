@@ -64,7 +64,7 @@ class CustomerScreenState extends State<CustomerScreen> {
       return;
     }
     final want = _lines.length < LedgerDb.pageSize ? LedgerDb.pageSize : _lines.length;
-    final lines = await db.entries(c.id, balanceBefore: c.balance, limit: want);
+    final lines = await db.entries(c.id, balances: c.balances, limit: want);
     if (!mounted || token != _token) return;
     setState(() {
       customer = c;
@@ -78,7 +78,7 @@ class CustomerScreenState extends State<CustomerScreen> {
     if (_loading || !_more || c == null) return;
     _loading = true;
     final token = _token;
-    final rows = await context.read<Ledger>().db.entries(c.id, balanceBefore: LedgerDb.nextBalance(_lines), offset: _lines.length);
+    final rows = await context.read<Ledger>().db.entries(c.id, balances: LedgerDb.nextBalances(c.balances, _lines), offset: _lines.length);
     _loading = false;
     if (!mounted || token != _token) return;
     setState(() {
@@ -90,14 +90,14 @@ class CustomerScreenState extends State<CustomerScreen> {
   Future<void> addEntry(EntryKind kind) async {
     final c = customer;
     if (c == null) return;
-    final r = await showEntrySheet(context, customer: c, kind: kind);
+    final r = await showEntrySheet(context, customer: c, kind: kind, currency: _lines.isEmpty ? '' : _lines.first.entry.currency);
     if (r == null || !mounted) return;
     final fresh = await context.read<Ledger>().db.customer(c.id);
     if (fresh == null || !mounted) return;
     final app = context.read<AppState>();
-    final msg = messagesOf(context).receipt(fresh, r, fresh.balance);
+    final msg = messagesOf(context).receipt(fresh, r);
     toast(
-      context.tr('entry_saved', {'v': moneyOf(context, fresh.balance)}),
+      context.tr('entry_saved', {'v': moneyOf(context, fresh.balanceIn(r.currency), r.currency)}),
       duration: const Duration(seconds: 6),
       action: SnackBarAction(label: context.tr('send_customer'), onPressed: () => sendToCustomer(app, fresh.phone, msg)),
     );
@@ -127,10 +127,10 @@ class CustomerScreenState extends State<CustomerScreen> {
     final db = context.read<Ledger>().db;
     final app = context.read<AppState>();
     final msgs = messagesOf(context);
-    final (given, paid) = await db.customerTotals(c.id);
+    final totals = await db.customerTotals(c.id);
     final entries = await db.allEntries(c.id, limit: 60);
     final total = await db.countEntries(c.id);
-    final text = msgs.statement(c, entries, given: given, paid: paid, total: total);
+    final text = msgs.statement(c, entries, totals: totals, total: total);
     if (c.phone.trim().isEmpty) {
       await SharePlus.instance.share(ShareParams(text: text));
     } else {
@@ -255,7 +255,9 @@ class _Header extends StatelessWidget {
     final c = customer;
     final lang = context.watch<AppState>().lang;
     final isLate = c.overdue(DateTime.now());
-    final label = c.balance > 0 ? context.t('owes') : (c.balance < 0 ? context.t('advance') : context.t('settled'));
+    final open = c.open;
+    // One balance reads as before; several stack under the label, each in its own currency and colour.
+    final mixed = c.owes && open.any((b) => b.$2 < 0);
     final due = c.dueDate;
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 6, 16, 10),
@@ -268,12 +270,25 @@ class _Header extends StatelessWidget {
               const SizedBox(width: 14),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(label, style: TextStyle(fontSize: 13.5, color: Theme.of(context).hintColor, fontWeight: FontWeight.w600)),
-                  FittedBox(
-                    fit: BoxFit.scaleDown,
-                    alignment: AlignmentDirectional.centerStart,
-                    child: Money(c.balance, key: const Key('customer-balance'), size: 30, weight: FontWeight.w800),
-                  ),
+                  if (!mixed)
+                    Text(standing(context, c),
+                        style: TextStyle(fontSize: 13.5, color: Theme.of(context).hintColor, fontWeight: FontWeight.w600)),
+                  for (final (currency, v) in open.isEmpty ? const [('', 0)] : open)
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: AlignmentDirectional.centerStart,
+                      child: Row(mainAxisSize: MainAxisSize.min, children: [
+                        Money(v,
+                            key: Key(currency.isEmpty ? 'customer-balance' : 'customer-balance-$currency'),
+                            currency: currency,
+                            size: open.length > 1 ? 24 : 30,
+                            weight: FontWeight.w800),
+                        if (mixed) ...[
+                          const SizedBox(width: 8),
+                          Text(context.t(v > 0 ? 'owes' : 'advance'), style: TextStyle(fontSize: 13, color: Theme.of(context).hintColor)),
+                        ],
+                      ]),
+                    ),
                 ]),
               ),
             ]),
@@ -376,11 +391,11 @@ class EntryTile extends StatelessWidget {
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(e.note.isEmpty ? context.t(credit ? 'credit_word' : 'payment_word') : e.note,
                   maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
-              Text(context.t('balance_after', {'v': moneyOf(context, line.balanceAfter)}), style: TextStyle(fontSize: 12.5, color: hint)),
+              Text(context.t('balance_after', {'v': moneyOf(context, line.balanceAfter, e.currency)}), style: TextStyle(fontSize: 12.5, color: hint)),
             ]),
           ),
           const SizedBox(width: 8),
-          Money(credit ? e.amount : -e.amount, size: 16),
+          Money(credit ? e.amount : -e.amount, currency: e.currency, size: 16),
         ]),
       ),
     );

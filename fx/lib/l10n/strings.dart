@@ -56,7 +56,7 @@ const Map<String, Map<String, String>> texts = {
     'disclaimer':
         'الأسعار متوسط سعر السوق اليومي للاسترشاد، وقد تختلف عن أسعار البنوك وشركات الصرافة التي تضيف رسوماً وهامشاً. استخدم حاسبة الحوالات لمعرفة ما سيصل فعلاً.',
     'sources': 'مصدر الأسعار: ExchangeRate-API (open.er-api.com) — تُحدَّث يومياً. السجل اليومي من سجل مفتوح لأسعار الصرف.',
-    'privacy': 'لا يجمع التطبيق أي بيانات؛ اختياراتك محفوظة على جهازك فقط.',
+    'privacy': 'اختياراتك محفوظة على جهازك فقط ولا نجمعها. التطبيق مجاني ويعرض إعلانات من Google.',
     'alerts': 'التنبيهات',
     'alerts_title': 'تنبيهات سعر الصرف',
     'new_alert': 'تنبيه جديد',
@@ -138,7 +138,7 @@ const Map<String, Map<String, String>> texts = {
     'disclaimer':
         'Rates are daily mid-market rates for reference and may differ from banks and exchange houses, which add fees and a margin. Use the remittance calculator to see what actually arrives.',
     'sources': 'Rates: ExchangeRate-API (open.er-api.com), updated daily. Daily history from an open exchange-rate log.',
-    'privacy': 'The app collects no data; your choices stay on your device.',
+    'privacy': 'Your choices stay on your device; we do not collect them. The app is free and shows Google ads.',
     'alerts': 'Alerts',
     'alerts_title': 'Exchange-rate alerts',
     'new_alert': 'New alert',

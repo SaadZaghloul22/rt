@@ -8,6 +8,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:provider/provider.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../data/countries.dart';
 import '../data/ledger_db.dart';
 import '../l10n/strings.dart';
 import '../state/app_state.dart';
@@ -26,7 +27,7 @@ class Backup {
     final ledger = context.read<Ledger>();
     try {
       final now = DateTime.now();
-      final data = await ledger.db.exportData(now: now);
+      final data = await ledger.db.exportData(now: now, country: app.country.code, currencies: app.extras);
       final dir = await getTemporaryDirectory();
       final file = File(p.join(dir.path, fileName(now)));
       await file.writeAsString(jsonEncode(data), flush: true);
@@ -76,6 +77,15 @@ class Backup {
     );
     if (!ok) return;
     await ledger.change((db) => db.importData((data as Map).cast<String, Object?>()));
+    await applySettings(app, data as Map);
     toast(tx(app.lang, 'restore_done'));
+  }
+
+  /// The country and extra currencies the backup's amounts were recorded with (absent in older backups).
+  static Future<void> applySettings(AppState app, Map data) async {
+    final country = data['country'];
+    if (country is String && hasCountry(country)) await app.setCountry(country);
+    final currencies = data['currencies'];
+    if (currencies is List) await app.addExtras(currencies.whereType<String>());
   }
 }

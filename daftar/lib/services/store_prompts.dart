@@ -8,6 +8,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 ///   one day after first use, and at most once every 45 days (Play applies its own quota too).
 /// - The card appears after two successes until it is used or dismissed. It sends everyone
 ///   to the store page: no "do you like the app?" gate and no reward, as Play policy requires.
+/// - The "what is missing?" card appears from the 3rd launch, at least two days after first use, once.
+///   It only opens the owner's own email app; nothing is collected.
 /// - The update check runs at most every 12 hours as a flexible update.
 class StorePrompts {
   StorePrompts._();
@@ -19,15 +21,33 @@ class StorePrompts {
   static const _updateAt = 'sp_update_at';
   static const _wins = 'sp_wins';
   static const _cardDone = 'sp_card_done';
+  static const _askDone = 'sp_ask_done';
 
   /// Shows or hides the rate card.
   static final card = ValueNotifier<bool>(false);
+
+  /// Shows or hides the "what is missing?" card.
+  static final ask = ValueNotifier<bool>(false);
 
   static Future<void> init(SharedPreferences prefs) async {
     _prefs = prefs;
     await prefs.setInt(_launches, (prefs.getInt(_launches) ?? 0) + 1);
     if (prefs.getString(_first) == null) await prefs.setString(_first, DateTime.now().toIso8601String());
     card.value = cardAllowed(wins: prefs.getInt(_wins) ?? 0, done: prefs.getBool(_cardDone) ?? false);
+    ask.value = askAllowed(
+      launches: prefs.getInt(_launches) ?? 0,
+      first: DateTime.tryParse(prefs.getString(_first) ?? ''),
+      done: prefs.getBool(_askDone) ?? false,
+    );
+  }
+
+  static bool askAllowed({required int launches, DateTime? first, required bool done, DateTime? now}) =>
+      !done && launches >= 3 && first != null && (now ?? DateTime.now()).difference(first).inHours >= 48;
+
+  /// The question was answered or closed: never show it again.
+  static Future<void> closeAsk() async {
+    ask.value = false;
+    await _prefs?.setBool(_askDone, true);
   }
 
   static bool cardAllowed({required int wins, required bool done}) => !done && wins >= 2;

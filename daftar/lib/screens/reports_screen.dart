@@ -20,7 +20,8 @@ class ReportsScreen extends StatefulWidget {
 
 class ReportsScreenState extends State<ReportsScreen> {
   DateTime month = DateTime(DateTime.now().year, DateTime.now().month);
-  MonthTotals? totals;
+  /// This month's totals by currency code.
+  Map<String, MonthTotals>? totals;
   List<Customer> top = [];
   List<Customer> overdueList = [];
   int _seen = -1;
@@ -59,7 +60,8 @@ class ReportsScreenState extends State<ReportsScreen> {
   @override
   Widget build(BuildContext context) {
     final app = context.watch<AppState>();
-    final t = totals;
+    final all = totals;
+    final t = all == null ? null : (all[''] ?? const MonthTotals());
     final now = DateTime.now();
     final isCurrent = month.year == now.year && month.month == now.month;
     final rate = t == null || t.given + t.collected == 0 || t.given == 0 ? null : (t.collected / t.given * 100).clamp(0, 999).round();
@@ -100,13 +102,12 @@ class ReportsScreenState extends State<ReportsScreen> {
                       context.t('r_entries', {'n': t.entries}),
                       if (rate != null) context.t('r_rate', {'p': '$rate%'}),
                     ].join('  •  ')),
-                    trailing: Text(
-                      '${t.net > 0 ? '+' : (t.net < 0 ? '−' : '')}${moneyOf(context, t.net.abs())}',
-                      style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: t.net > 0 ? AppColors.debt(context) : AppColors.pay(context)),
-                    ),
+                    trailing: _Net(t.net),
                   ),
                 ),
-                if (t.entries == 0)
+                for (final o in all!.entries)
+                  if (o.key.isNotEmpty) _OtherCurrency(currency: o.key, totals: o.value),
+                if (all.isEmpty)
                   Padding(
                     padding: const EdgeInsets.only(top: 10),
                     child: Text(context.t('r_month_empty'), style: TextStyle(color: Theme.of(context).hintColor)),
@@ -126,6 +127,43 @@ class ReportsScreenState extends State<ReportsScreen> {
           else
             for (final c in top) CustomerTile(customer: c, onTap: () => open(c)),
         ],
+      ),
+    );
+  }
+}
+
+class _Net extends StatelessWidget {
+  final int net;
+  final String currency;
+  const _Net(this.net, {this.currency = ''});
+
+  @override
+  Widget build(BuildContext context) => Text(
+        '${net > 0 ? '+' : (net < 0 ? '−' : '')}${moneyOf(context, net.abs(), currency)}',
+        style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: net > 0 ? AppColors.debt(context) : AppColors.pay(context)),
+      );
+}
+
+/// A month in another currency: one compact card, never mixed into the main totals.
+class _OtherCurrency extends StatelessWidget {
+  final String currency;
+  final MonthTotals totals;
+  const _OtherCurrency({required this.currency, required this.totals});
+
+  @override
+  Widget build(BuildContext context) {
+    final app = context.watch<AppState>();
+    return Padding(
+      padding: const EdgeInsets.only(top: 10),
+      child: Card(
+        child: ListTile(
+          key: Key('month-$currency'),
+          title: Text(app.symbolOf(currency), style: const TextStyle(fontWeight: FontWeight.w700)),
+          subtitle: Text('${context.t('r_given')}: ${app.amount(totals.given, currency)}\n'
+              '${context.t('r_collected')}: ${app.amount(totals.collected, currency)}'),
+          isThreeLine: true,
+          trailing: _Net(totals.net, currency: currency),
+        ),
       ),
     );
   }

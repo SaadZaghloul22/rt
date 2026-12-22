@@ -1,4 +1,6 @@
 import 'package:daftar/core/format.dart';
+import 'package:daftar/data/countries.dart';
+import 'package:daftar/data/currencies.dart';
 import 'package:daftar/data/models.dart';
 import 'package:daftar/services/messages.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -83,22 +85,59 @@ void main() {
     expect(custom.reminder(c).split('\n').first, 'Hi أبو فهد, you owe SAR 230.50 to our shop.');
 
     final e = Entry(id: 1, customerId: 1, kind: EntryKind.payment, amount: 30 * unit, note: 'cash', at: DateTime(2026, 12, 11).millisecondsSinceEpoch, created: 0);
-    final receipt = ar.receipt(c, e, 200500);
+    Customer at(int balance, [Map<String, int> others = const {}]) => Customer(id: 1, name: 'أبو فهد', balance: balance, others: others, created: 0, lastAt: 0);
+    final receipt = ar.receipt(at(200500), e);
     expect(receipt, contains('30 ر.س'));
     expect(receipt, contains('200.50 ر.س'));
-    expect(ar.receipt(c, e, 0), contains('مسدَّد'));
+    expect(ar.receipt(at(0), e), contains('مسدَّد'));
 
     final entries = [
       Entry(id: 1, customerId: 1, kind: EntryKind.credit, amount: 260500, note: 'شهر 11', at: DateTime(2026, 11, 2).millisecondsSinceEpoch, created: 0),
       e,
     ];
-    final st = ar.statement(c, entries, given: 260500, paid: 30000, total: 2, now: DateTime(2026, 12, 12));
+    final st = ar.statement(c, entries, totals: {'': (260500, 30000)}, total: 2, now: DateTime(2026, 12, 12));
     expect(st, contains('كشف حساب: أبو فهد'));
     expect(st, contains('+260.50 ر.س'));
     expect(st, contains('−30 ر.س'));
     expect(st, contains('الرصيد المستحق: 230.50 ر.س'));
     expect(st, isNot(contains('آخر')));
-    final long = ar.statement(c, entries, given: 1, paid: 1, total: 80);
+    final long = ar.statement(c, entries, totals: {'': (1, 1)}, total: 80);
     expect(long, contains('(آخر 2 حركة)'));
+  });
+
+  test('currencies have distinct marks and custom units keep their name', () {
+    expect(currencyOf('USD').symbol('ar'), r'$');
+    expect(currencyOf('YER').symbol('ar'), 'ر.ي');
+    // In Urdu both would read "ریال", so the code is shown instead.
+    expect(currencyOf('YER').symbol('ur'), 'YER');
+    expect(currencyOf('PKR').symbol('ur'), 'روپے');
+    expect(currencyOf('KWD').decimals, 3);
+    expect(currencyOf('ZZZ').symbol('ar'), 'ZZZ');
+    expect(customCurrency('  جرام   ذهب '), '#جرام ذهب');
+    expect(customCurrency(' # '), isNull);
+    expect(currencyOf('#جرام ذهب').symbol('en'), 'جرام ذهب');
+    for (final l in ['ar', 'en', 'ur']) {
+      final marks = [for (final c in countries) currencyOf(c.currency).symbol(l)];
+      expect(marks.toSet().length, marks.length, reason: l);
+    }
+  });
+
+  test('messages with several currencies', () {
+    const ar = Messages(lang: 'ar', shop: 'بقالة الخير', symbol: 'ر.س', decimals: 2);
+    const c = Customer(id: 1, name: 'سعيد', balance: 500000, others: {'EUR': -3000, 'USD': 20500}, created: 0, lastAt: 0);
+    // Only what is owed is asked for.
+    expect(ar.reminder(c), contains(r'500 ر.س و20.50 $'));
+    expect(ar.reminder(c), isNot(contains('€')));
+    final e = Entry(id: 1, customerId: 1, kind: EntryKind.credit, amount: 20500, currency: 'USD', at: DateTime(2026, 12, 11).millisecondsSinceEpoch, created: 0);
+    final receipt = ar.receipt(c, e).split('\n');
+    expect(receipt[1], contains(r'20.50 $'));
+    expect(receipt[2], r'رصيدك الحالي: 20.50 $');
+    expect(receipt, contains('رصيدك الحالي: 500 ر.س'));
+    expect(receipt, contains('رصيدك لدينا: 3 €'));
+    final st = ar.statement(c, [e], totals: const {'': (500000, 0), 'EUR': (0, 3000), 'USD': (20500, 0)}, total: 3, now: DateTime(2026, 12, 12));
+    expect(st, contains(r'+20.50 $'));
+    expect(st, contains('الرصيد المستحق: 500 ر.س'));
+    expect(st, contains(r'الرصيد المستحق: 20.50 $'));
+    expect(st, contains('رصيدك لدينا: 3 €'));
   });
 }

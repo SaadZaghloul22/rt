@@ -12,6 +12,7 @@ import 'package:daftar/screens/customer_screen.dart';
 import 'package:daftar/screens/entry_sheet.dart';
 import 'package:daftar/screens/reports_screen.dart';
 import 'package:daftar/screens/settings_screen.dart';
+import 'package:daftar/services/store_prompts.dart';
 import 'package:daftar/state/app_state.dart';
 import 'package:daftar/state/ledger.dart';
 import 'package:flutter/material.dart';
@@ -200,6 +201,82 @@ void main() {
       await settle(tester);
       await shot(tester, '${p}08_home_dark');
 
+      await tester.pumpWidget(const SizedBox());
+      await settle(tester, 300);
+      await db.close();
+    }
+    // Other currencies and the question card, in Arabic and Urdu.
+    for (final lang in ['ar', 'ur']) {
+      SharedPreferences.setMockInitialValues({
+        'lang': lang,
+        'country': 'YE',
+        'shop': shopOf[lang]!,
+        'theme': 1,
+        'currencies': ['SAR', 'USD'],
+        'backup_at': DateTime.now().toIso8601String(),
+      });
+      final app = AppState(await SharedPreferences.getInstance());
+      final db = await LedgerDb.open(factory: databaseFactoryFfiNoIsolate, path: inMemoryDatabasePath);
+      final at = DateTime.now().subtract(const Duration(days: 2)).millisecondsSinceEpoch;
+      final ids = <int>[];
+      for (final (i, row) in [
+        [('', 45000, true), ('SAR', 350, true), ('USD', 120, true), ('USD', 50, false)],
+        [('SAR', 900, true)],
+        [('', 18000, true), ('USD', 30, false)],
+        [('', 7500, true)],
+        [('USD', 40, true), ('USD', 40, false)],
+      ].indexed) {
+        final p = people[lang]![i];
+        final id = await db.addCustomer(name: p.$1, phone: p.$2, now: at);
+        ids.add(id);
+        for (final (j, (cur, v, credit)) in row.indexed) {
+          await db.addEntry(
+            customerId: id,
+            kind: credit ? EntryKind.credit : EntryKind.payment,
+            amount: v * unit,
+            currency: cur,
+            note: p.$3.first.$4,
+            at: at + i * 60000 + j * 1000,
+          );
+        }
+      }
+      final ledger = Ledger(db);
+      await ledger.refresh();
+      StorePrompts.ask.value = true;
+      await tester.pumpWidget(RepaintBoundary(key: shotKey, child: DaftarRoot(app: app, ledger: ledger, checkUpdates: false)));
+      await settle(tester);
+      final p = 'cur_${lang}_';
+      await shot(tester, '${p}1_home');
+      await tester.tap(find.byKey(const Key('ask-open')));
+      await settle(tester);
+      await tester.tap(find.byKey(const Key('ask_pdf')));
+      await shot(tester, '${p}2_ask');
+      final nav = tester.state<NavigatorState>(find.byType(Navigator).first);
+      nav.pop();
+      await settle(tester);
+      nav.push(MaterialPageRoute(builder: (_) => CustomerScreen(id: ids.first)));
+      await settle(tester);
+      await shot(tester, '${p}3_customer');
+      showEntrySheet(tester.element(find.byType(CustomerScreen)), customer: (await db.customer(ids.first))!, kind: EntryKind.payment, currency: 'USD');
+      await settle(tester);
+      FocusManager.instance.primaryFocus?.unfocus();
+      await settle(tester);
+      await shot(tester, '${p}4_payment');
+      await tester.tap(find.byKey(const Key('add-currency')));
+      await settle(tester);
+      await shot(tester, '${p}5_picker');
+      nav.pop();
+      await settle(tester);
+      nav.pop();
+      await settle(tester);
+      nav.pop();
+      await settle(tester);
+      nav.push(MaterialPageRoute(builder: (_) => const ReportsScreen()));
+      await settle(tester);
+      await shot(tester, '${p}6_reports');
+      nav.pop();
+      await settle(tester);
+      StorePrompts.ask.value = false;
       await tester.pumpWidget(const SizedBox());
       await settle(tester, 300);
       await db.close();

@@ -41,7 +41,7 @@ class SettingsScreen extends StatelessWidget {
             onSelectionChanged: (v) => s.setThemeMode(v.first),
           ),
           title('about'),
-          Text('${context.t('app')} — ${context.t('version')} 1.2.1', style: body()),
+          Text('${context.t('app')} — ${context.t('version')} 1.2.2', style: body()),
           const SizedBox(height: 8),
           Text(context.t('sources'), style: body()),
           const SizedBox(height: 8),

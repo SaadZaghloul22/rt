@@ -5,7 +5,9 @@ import 'package:crypto/crypto.dart';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../core/format.dart';
 import '../data/countries.dart';
+import '../data/currencies.dart';
 
 /// Settings kept in shared preferences.
 class AppState extends ChangeNotifier {
@@ -16,6 +18,7 @@ class AppState extends ChangeNotifier {
         country = countryByCode(prefs.getString('country') ?? defaultCountry),
         shop = prefs.getString('shop') ?? '',
         template = prefs.getString('template') ?? '',
+        _extras = prefs.getStringList('currencies') ?? const [],
         _pin = prefs.getString('pin') ?? '',
         lastBackup = DateTime.tryParse(prefs.getString('backup_at') ?? '');
 
@@ -28,11 +31,37 @@ class AppState extends ChangeNotifier {
   String template;
   DateTime? lastBackup;
   String _pin;
+  List<String> _extras;
 
   bool get pinOn => _pin.isNotEmpty;
 
   String get symbol => country.symbol(lang);
   int get decimals => country.decimals;
+
+  /// Other currencies the owner offers when recording an amount ('' is always the shop's own).
+  List<String> get extras => [
+        for (final c in _extras)
+          if (c != country.currency) c,
+      ];
+
+  String symbolOf(String currency) => currency.isEmpty ? symbol : currencyOf(currency).symbol(lang);
+  int decimalsOf(String currency) => currency.isEmpty ? decimals : currencyOf(currency).decimals;
+  String amount(int milli, [String currency = '']) =>
+      money(milli, symbol: symbolOf(currency), lang: lang, decimals: decimalsOf(currency));
+
+  Future<void> addExtras(Iterable<String> codes) => _setExtras({..._extras, ...codes.where((c) => c.isNotEmpty)}.toList());
+
+  /// Only takes the currency off the list; amounts recorded in it stay.
+  Future<void> removeExtra(String code) => _setExtras([
+        for (final c in _extras)
+          if (c != code) c,
+      ]);
+
+  Future<void> _setExtras(List<String> v) async {
+    _extras = v;
+    await prefs.setStringList('currencies', v);
+    notifyListeners();
+  }
 
   Future<void> setLang(String v) async {
     lang = v;

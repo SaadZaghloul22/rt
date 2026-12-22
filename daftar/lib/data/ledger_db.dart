@@ -7,6 +7,8 @@ import 'models.dart';
 /// The whole ledger lives in one SQLite file on the phone.
 /// Each customer row carries its balance, so lists and totals never sum all entries;
 /// the balance is recomputed from that customer's entries inside the same transaction as every change.
+/// `customers.balance` is in the shop's own currency; the `balances` table holds the other currencies.
+/// Amounts in different currencies are never added together.
 class LedgerDb {
   final Database db;
   LedgerDb._(this.db);
@@ -14,13 +16,27 @@ class LedgerDb {
   static const pageSize = 40;
   static const backupFormat = 'daftar-backup';
 
+  /// Used once a book has other currencies, so versions of the app that do not know about them
+  /// refuse the file instead of adding dollars to riyals.
+  static const backupFormat2 = 'daftar-backup-2';
+
+  static const _signed = 'CASE kind WHEN 1 THEN amount ELSE -amount END';
+  static const _owing =
+      '(balance > 0 OR EXISTS (SELECT 1 FROM balances b WHERE b.customer_id = customers.id AND b.balance > 0))';
+
+  static const _createBalances = '''CREATE TABLE balances(
+            customer_id INTEGER NOT NULL REFERENCES customers(id) ON DELETE CASCADE,
+            currency TEXT NOT NULL,
+            balance INTEGER NOT NULL,
+            PRIMARY KEY (customer_id, currency)) WITHOUT ROWID''';
+
   static Future<LedgerDb> open({DatabaseFactory? factory, String? path}) async {
     final f = factory ?? databaseFactory;
     final file = path ?? p.join(await f.getDatabasesPath(), 'ledger.db');
     final db = await f.openDatabase(
       file,
       options: OpenDatabaseOptions(
-        version: 1,
+        version: 2,
         singleInstance: file != inMemoryDatabasePath,
         onConfigure: (db) => db.execute('PRAGMA foreign_keys = ON'),
         onCreate: (db, _) async {
@@ -42,13 +58,22 @@ class LedgerDb {
             amount INTEGER NOT NULL,
             note TEXT NOT NULL DEFAULT '',
             at INTEGER NOT NULL,
-            created INTEGER NOT NULL)''');
+            created INTEGER NOT NULL,
+            currency TEXT NOT NULL DEFAULT '')''');
+          b.execute(_createBalances);
           b.execute('CREATE INDEX entries_customer_at ON entries(customer_id, at DESC, id DESC)');
           b.execute('CREATE INDEX entries_at ON entries(at)');
           b.execute('CREATE INDEX customers_last ON customers(last_at DESC)');
           b.execute('CREATE INDEX customers_balance ON customers(balance DESC)');
           b.execute('CREATE INDEX customers_name ON customers(name_key)');
           await b.commit(noResult: true);
+        },
+        onUpgrade: (db, from, _) async {
+          // Version 2 adds other currencies; everything recorded before stays in the shop's own.
+          if (from < 2) {
+            await db.execute("ALTER TABLE entries ADD COLUMN currency TEXT NOT NULL DEFAULT ''");
+            await db.execute(_createBalances);
+          }
         },
       ),
     );
@@ -84,7 +109,25 @@ class LedgerDb {
 
   Future<Customer?> customer(int id) async {
     final r = await db.query('customers', where: 'id = ?', whereArgs: [id], limit: 1);
-    return r.isEmpty ? null : Customer.fromRow(r.first);
+    return r.isEmpty ? null : (await _withOthers(r)).first;
+  }
+
+  /// Customers from their rows plus their balances in other currencies, in one extra query.
+  Future<List<Customer>> _withOthers(List<Map<String, Object?>> rows) async {
+    if (rows.isEmpty) return [];
+    final ids = rows.map((r) => r['id'] as int).join(',');
+    final bs = await db.rawQuery('SELECT customer_id, currency, balance FROM balances WHERE customer_id IN ($ids) ORDER BY customer_id, currency');
+    final others = <int, Map<String, int>>{};
+    for (final b in bs) {
+      (others[b['customer_id'] as int] ??= {})[b['currency'] as String] = b['balance'] as int;
+    }
+    return [for (final r in rows) Customer.fromRow(r, others[r['id'] as int] ?? const {})];
+  }
+
+  /// Codes of the other currencies that have entries.
+  Future<List<String>> usedCurrencies() async {
+    final r = await db.rawQuery('SELECT DISTINCT currency FROM balances ORDER BY currency');
+    return [for (final x in r) x['currency'] as String];
   }
 
   (String, List<Object?>) _where(CustomerFilter filter, String query, int todayStart) {
@@ -94,12 +137,12 @@ class LedgerDb {
       case CustomerFilter.all:
         break;
       case CustomerFilter.owing:
-        parts.add('balance > 0');
+        parts.add(_owing);
       case CustomerFilter.overdue:
-        parts.add('balance > 0 AND due IS NOT NULL AND due < ?');
+        parts.add('$_owing AND due IS NOT NULL AND due < ?');
         args.add(todayStart);
       case CustomerFilter.settled:
-        parts.add('balance <= 0');
+        parts.add('NOT $_owing');
     }
     final q = searchKey(query);
     if (q.isNotEmpty) {
@@ -128,7 +171,8 @@ class LedgerDb {
     final (where, args) = _where(filter, query, today);
     final order = switch (sort) {
       CustomerSort.recent => 'last_at DESC, id DESC',
-      CustomerSort.highest => 'balance DESC, last_at DESC',
+      CustomerSort.highest =>
+        'balance DESC, (SELECT COALESCE(MAX(b.balance), 0) FROM balances b WHERE b.customer_id = customers.id) DESC, last_at DESC',
       CustomerSort.name => 'name_key ASC, id ASC',
     };
     final rows = await db.query(
@@ -139,7 +183,7 @@ class LedgerDb {
       limit: limit,
       offset: offset,
     );
-    return rows.map(Customer.fromRow).toList();
+    return _withOthers(rows);
   }
 
   Future<int> countCustomers({CustomerFilter filter = CustomerFilter.all, String query = '', DateTime? now}) async {
@@ -156,6 +200,7 @@ class LedgerDb {
     required int customerId,
     required EntryKind kind,
     required int amount,
+    String currency = '',
     String note = '',
     required int at,
     int? due,
@@ -167,6 +212,7 @@ class LedgerDb {
         'customer_id': customerId,
         'kind': Entry.kindValue(kind),
         'amount': amount,
+        'currency': currency,
         'note': note.trim(),
         'at': at,
         'created': now ?? DateTime.now().millisecondsSinceEpoch,
@@ -180,7 +226,8 @@ class LedgerDb {
   }
 
   Future<void> updateEntry(Entry e) => db.transaction((txn) async {
-        await txn.update('entries', {'kind': Entry.kindValue(e.kind), 'amount': e.amount, 'note': e.note.trim(), 'at': e.at},
+        await txn.update('entries',
+            {'kind': Entry.kindValue(e.kind), 'amount': e.amount, 'currency': e.currency, 'note': e.note.trim(), 'at': e.at},
             where: 'id = ?', whereArgs: [e.id]);
         await _recompute(txn, e.customerId);
       });
@@ -201,35 +248,57 @@ class LedgerDb {
       });
 
   Future<void> _recompute(Transaction txn, int customerId) async {
-    final r = await txn.rawQuery(
-      'SELECT COALESCE(SUM(CASE kind WHEN 1 THEN amount ELSE -amount END), 0) AS b, MAX(at) AS last FROM entries WHERE customer_id = ?',
+    final rows = await txn.rawQuery(
+      'SELECT currency, SUM($_signed) AS b, MAX(at) AS last FROM entries WHERE customer_id = ? GROUP BY currency',
       [customerId],
     );
-    final balance = (r.first['b'] as int?) ?? 0;
-    final last = r.first['last'] as int?;
+    var balance = 0;
+    int? last;
+    var owes = false;
+    await txn.delete('balances', where: 'customer_id = ?', whereArgs: [customerId]);
+    for (final r in rows) {
+      final currency = r['currency'] as String;
+      final v = r['b'] as int;
+      final at = r['last'] as int;
+      if (last == null || at > last) last = at;
+      if (v > 0) owes = true;
+      if (currency.isEmpty) {
+        balance = v;
+      } else {
+        await txn.insert('balances', {'customer_id': customerId, 'currency': currency, 'balance': v});
+      }
+    }
     await txn.rawUpdate(
-      'UPDATE customers SET balance = ?, last_at = COALESCE(?, created), due = CASE WHEN ? > 0 THEN due ELSE NULL END WHERE id = ?',
-      [balance, last, balance, customerId],
+      'UPDATE customers SET balance = ?, last_at = COALESCE(?, created), due = CASE WHEN ? = 1 THEN due ELSE NULL END WHERE id = ?',
+      [balance, last, owes ? 1 : 0, customerId],
     );
   }
 
-  /// One page of a customer's entries, newest first, each with the balance right after it.
-  /// [balanceBefore] is the balance after the newest entry of this page: the customer's balance
-  /// for the first page, then the value [nextBalance] returned for the previous page.
-  Future<List<EntryLine>> entries(int customerId, {required int balanceBefore, int limit = pageSize, int offset = 0}) async {
+  /// One page of a customer's entries, newest first, each with the balance right after it in its own currency.
+  /// [balances] are the balances after the newest entry of this page: the customer's balances
+  /// for the first page, then what [nextBalances] returned for the previous pages.
+  Future<List<EntryLine>> entries(int customerId, {required Map<String, int> balances, int limit = pageSize, int offset = 0}) async {
     final rows = await db.query('entries',
         where: 'customer_id = ?', whereArgs: [customerId], orderBy: 'at DESC, id DESC', limit: limit, offset: offset);
-    var running = balanceBefore;
+    final running = {...balances};
     final out = <EntryLine>[];
     for (final r in rows) {
       final e = Entry.fromRow(r);
-      out.add(EntryLine(e, running));
-      running -= e.signed;
+      final after = running[e.currency] ?? 0;
+      out.add(EntryLine(e, after));
+      running[e.currency] = after - e.signed;
     }
     return out;
   }
 
-  static int nextBalance(List<EntryLine> page) => page.isEmpty ? 0 : page.last.balanceAfter - page.last.entry.signed;
+  /// Balances just before the oldest line of [page], given the ones it started from.
+  static Map<String, int> nextBalances(Map<String, int> balances, List<EntryLine> page) {
+    final out = {...balances};
+    for (final l in page) {
+      out[l.entry.currency] = l.balanceAfter - l.entry.signed;
+    }
+    return out;
+  }
 
   Future<List<Entry>> allEntries(int customerId, {int? limit}) async {
     final rows = await db.query('entries', where: 'customer_id = ?', whereArgs: [customerId], orderBy: 'at ASC, id ASC');
@@ -243,24 +312,26 @@ class LedgerDb {
     return (r.first['n'] as int?) ?? 0;
   }
 
-  Future<(int, int)> customerTotals(int customerId) async {
-    final r = await db.rawQuery(
-      'SELECT COALESCE(SUM(CASE kind WHEN 1 THEN amount ELSE 0 END), 0) AS g, COALESCE(SUM(CASE kind WHEN 2 THEN amount ELSE 0 END), 0) AS p FROM entries WHERE customer_id = ?',
+  /// Total credit and total payments of a customer, by currency code.
+  Future<Map<String, (int, int)>> customerTotals(int customerId) async {
+    final rows = await db.rawQuery(
+      'SELECT currency, SUM(CASE kind WHEN 1 THEN amount ELSE 0 END) AS g, SUM(CASE kind WHEN 2 THEN amount ELSE 0 END) AS p FROM entries WHERE customer_id = ? GROUP BY currency ORDER BY currency',
       [customerId],
     );
-    return ((r.first['g'] as int?) ?? 0, (r.first['p'] as int?) ?? 0);
+    return {for (final r in rows) r['currency'] as String: (r['g'] as int, r['p'] as int)};
   }
 
   // ---------- totals ----------
 
-  Future<MonthTotals> monthTotals(DateTime month) async {
+  /// Totals of a month by currency code; currencies without entries that month are absent.
+  Future<Map<String, MonthTotals>> monthTotals(DateTime month) async {
     final from = DateTime(month.year, month.month).millisecondsSinceEpoch;
     final to = DateTime(month.year, month.month + 1).millisecondsSinceEpoch;
-    final r = await db.rawQuery(
-      'SELECT COALESCE(SUM(CASE kind WHEN 1 THEN amount ELSE 0 END), 0) AS g, COALESCE(SUM(CASE kind WHEN 2 THEN amount ELSE 0 END), 0) AS c, COUNT(*) AS n FROM entries WHERE at >= ? AND at < ?',
+    final rows = await db.rawQuery(
+      'SELECT currency, SUM(CASE kind WHEN 1 THEN amount ELSE 0 END) AS g, SUM(CASE kind WHEN 2 THEN amount ELSE 0 END) AS c, COUNT(*) AS n FROM entries WHERE at >= ? AND at < ? GROUP BY currency ORDER BY currency',
       [from, to],
     );
-    return MonthTotals((r.first['g'] as int?) ?? 0, (r.first['c'] as int?) ?? 0, (r.first['n'] as int?) ?? 0);
+    return {for (final r in rows) r['currency'] as String: MonthTotals(r['g'] as int, r['c'] as int, r['n'] as int)};
   }
 
   Future<LedgerSummary> summary({DateTime? now}) async {
@@ -270,10 +341,15 @@ class LedgerDb {
         COALESCE(SUM(CASE WHEN balance > 0 THEN balance ELSE 0 END), 0) AS owed,
         COALESCE(SUM(CASE WHEN balance < 0 THEN -balance ELSE 0 END), 0) AS adv,
         COUNT(*) AS n,
-        COALESCE(SUM(CASE WHEN balance > 0 THEN 1 ELSE 0 END), 0) AS owing,
-        COALESCE(SUM(CASE WHEN balance > 0 AND due IS NOT NULL AND due < ? THEN 1 ELSE 0 END), 0) AS late
+        COALESCE(SUM(CASE WHEN $_owing THEN 1 ELSE 0 END), 0) AS owing,
+        COALESCE(SUM(CASE WHEN due IS NOT NULL AND due < ? AND $_owing THEN 1 ELSE 0 END), 0) AS late
       FROM customers''', [today]);
+    final bs = await db.rawQuery('''SELECT currency,
+        SUM(CASE WHEN balance > 0 THEN balance ELSE 0 END) AS owed,
+        SUM(CASE WHEN balance < 0 THEN -balance ELSE 0 END) AS adv
+      FROM balances GROUP BY currency ORDER BY currency''');
     final m = await monthTotals(t);
+    final own = m[''] ?? const MonthTotals();
     final x = r.first;
     return LedgerSummary(
       owed: (x['owed'] as int?) ?? 0,
@@ -281,20 +357,31 @@ class LedgerDb {
       customers: (x['n'] as int?) ?? 0,
       owing: (x['owing'] as int?) ?? 0,
       overdue: (x['late'] as int?) ?? 0,
-      monthGiven: m.given,
-      monthCollected: m.collected,
+      monthGiven: own.given,
+      monthCollected: own.collected,
+      others: {
+        for (final b in bs)
+          b['currency'] as String: CurrencyTotals(
+            owed: b['owed'] as int,
+            advance: b['adv'] as int,
+            monthCollected: m[b['currency']]?.collected ?? 0,
+          ),
+      },
     );
   }
 
   // ---------- backup ----------
 
-  Future<Map<String, Object?>> exportData({DateTime? now}) async {
+  /// [country] and [currencies] are the shop's settings the amounts depend on; a restore puts them back.
+  Future<Map<String, Object?>> exportData({DateTime? now, String? country, List<String> currencies = const []}) async {
     final cs = await db.query('customers', orderBy: 'id ASC');
     final es = await db.query('entries', orderBy: 'id ASC');
     return {
-      'format': backupFormat,
-      'version': 1,
+      'format': es.any((r) => (r['currency'] as String).isNotEmpty) ? backupFormat2 : backupFormat,
+      'version': 2,
       'at': (now ?? DateTime.now()).toIso8601String(),
+      'country': ?country,
+      'currencies': currencies,
       'customers': [for (final r in cs) Customer.fromRow(r).toJson()],
       'entries': [for (final r in es) Entry.fromRow(r).toRow()],
     };
@@ -302,7 +389,7 @@ class LedgerDb {
 
   /// Checks a backup and returns (customers, entries), or null when it is not a usable backup.
   static (int, int)? inspect(Object? data) {
-    if (data is! Map || data['format'] != backupFormat) return null;
+    if (data is! Map || (data['format'] != backupFormat && data['format'] != backupFormat2)) return null;
     final cs = data['customers'];
     final es = data['entries'];
     if (cs is! List || es is! List) return null;
@@ -316,6 +403,7 @@ class LedgerDb {
       if (e is! Map || e['id'] is! int || e['customer_id'] is! int || !ids.contains(e['customer_id'])) return null;
       if (e['kind'] != 1 && e['kind'] != 2) return null;
       if (e['amount'] is! int || (e['amount'] as int) <= 0 || e['at'] is! int || e['created'] is! int) return null;
+      if (e['currency'] != null && e['currency'] is! String) return null;
     }
     return (cs.length, es.length);
   }
@@ -324,6 +412,7 @@ class LedgerDb {
   Future<void> importData(Map<String, Object?> data) async {
     if (inspect(data) == null) throw const FormatException('not a backup');
     await db.transaction((txn) async {
+      await txn.delete('balances');
       await txn.delete('entries');
       await txn.delete('customers');
       final b = txn.batch();
@@ -346,16 +435,19 @@ class LedgerDb {
           'customer_id': e['customer_id'],
           'kind': e['kind'],
           'amount': e['amount'],
+          'currency': (e['currency'] as String?) ?? '',
           'note': (e['note'] as String?) ?? '',
           'at': e['at'],
           'created': e['created'],
         });
       }
       await b.commit(noResult: true);
+      await txn.rawInsert('''INSERT INTO balances(customer_id, currency, balance)
+          SELECT customer_id, currency, SUM($_signed) FROM entries WHERE currency != '' GROUP BY customer_id, currency''');
       await txn.rawUpdate('''UPDATE customers SET
-          balance = COALESCE((SELECT SUM(CASE kind WHEN 1 THEN amount ELSE -amount END) FROM entries WHERE customer_id = customers.id), 0),
+          balance = COALESCE((SELECT SUM($_signed) FROM entries WHERE customer_id = customers.id AND currency = ''), 0),
           last_at = COALESCE((SELECT MAX(at) FROM entries WHERE customer_id = customers.id), created)''');
-      await txn.rawUpdate('UPDATE customers SET due = NULL WHERE balance <= 0');
+      await txn.rawUpdate('UPDATE customers SET due = NULL WHERE NOT $_owing');
     });
   }
 }

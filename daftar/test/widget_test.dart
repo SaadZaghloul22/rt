@@ -1,9 +1,13 @@
 import 'package:daftar/core/format.dart';
+import 'package:daftar/core/links.dart';
 import 'package:daftar/data/models.dart';
 import 'package:daftar/main.dart';
 import 'package:daftar/screens/lock_screen.dart';
+import 'package:daftar/services/backup.dart';
+import 'package:daftar/services/store_prompts.dart';
 import 'package:daftar/state/app_state.dart';
 import 'package:daftar/state/ledger.dart';
+import 'package:daftar/widgets/ask_sheet.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
@@ -132,5 +136,142 @@ void main() {
     await settle(tester);
     expect(app.lang, 'en');
     expect(find.text('Settings'), findsOneWidget);
+  });
+
+  testWidgets('record a credit in dollars next to riyals', (tester) async {
+    final (app, ledger) = await start(tester);
+    final now = DateTime.now().millisecondsSinceEpoch;
+    final id = await ledger.change((db) async {
+      final id = await db.addCustomer(name: 'صالح');
+      await db.addEntry(customerId: id, kind: EntryKind.credit, amount: 300 * unit, at: now - 1000);
+      return id;
+    });
+    await settle(tester);
+    await tester.tap(find.byKey(Key('customer-$id')));
+    await settle(tester);
+
+    await tester.tap(find.byKey(const Key('gave')));
+    await settle(tester);
+    // One currency: no choices to make, just a way to add another.
+    expect(find.byKey(const Key('cur-own')), findsNothing);
+    await tester.tap(find.byKey(const Key('add-currency')));
+    await settle(tester);
+    expect(find.byKey(const Key('currency-SAR')), findsNothing);
+    await tester.tap(find.byKey(const Key('currency-USD')));
+    await settle(tester);
+    expect(app.extras, ['USD']);
+    expect(tester.widget<ChoiceChip>(find.byKey(const Key('cur-USD'))).selected, isTrue);
+    await tester.enterText(find.byKey(const Key('amount')), '20');
+    await tester.tap(find.byKey(const Key('save-entry')));
+    await settle(tester);
+    var c = (await ledger.db.customer(id))!;
+    expect((c.balance, c.others), (300 * unit, {'USD': 20 * unit}));
+    expect(find.byKey(const Key('customer-balance')), findsOneWidget);
+    expect(find.byKey(const Key('customer-balance-USD')), findsOneWidget);
+    expect(find.text(r'20 $'), findsWidgets);
+
+    // The full-balance shortcut follows the chosen currency.
+    await tester.tap(find.byKey(const Key('got')));
+    await settle(tester);
+    await tester.tap(find.byKey(const Key('cur-own')));
+    await settle(tester, 3);
+    await tester.tap(find.byKey(const Key('pay-all')));
+    await tester.tap(find.byKey(const Key('save-entry')));
+    await settle(tester);
+    c = (await ledger.db.customer(id))!;
+    expect((c.balance, c.others), (0, {'USD': 20 * unit}));
+
+    await tester.pageBack();
+    await settle(tester);
+    expect(find.byKey(const Key('total-owed-USD')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('reports-btn')));
+    await settle(tester);
+    expect(find.byKey(const Key('month-USD')), findsOneWidget);
+  });
+
+  testWidgets('a unit named by the owner, and the list in settings', (tester) async {
+    final (app, ledger) = await start(tester);
+    await tester.tap(find.byKey(const Key('settings-btn')));
+    await settle(tester);
+    await tester.tap(find.byKey(const Key('currencies')));
+    await settle(tester);
+    await tester.tap(find.byKey(const Key('settings-add-currency')));
+    await settle(tester);
+    await tester.tap(find.byKey(const Key('currency-custom')));
+    await settle(tester);
+    await tester.enterText(find.byKey(const Key('custom-name')), 'جرام ذهب');
+    await settle(tester, 2);
+    await tester.tap(find.byKey(const Key('custom-save')));
+    await settle(tester);
+    expect(app.extras, ['#جرام ذهب']);
+    expect(find.byKey(const Key('extra-#جرام ذهب')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('remove-#جرام ذهب')));
+    await settle(tester, 4);
+    expect(app.extras, isEmpty);
+
+    // A currency already used as an extra one cannot become the shop's own.
+    await ledger.change((db) async {
+      final id = await db.addCustomer(name: 'x');
+      await db.addEntry(customerId: id, kind: EntryKind.credit, amount: unit, currency: 'AED', at: 1);
+    });
+    await tester.tapAt(const Offset(200, 60));
+    await settle(tester);
+    await tester.tap(find.byKey(const Key('country')));
+    await settle(tester);
+    await tester.tap(find.byKey(const Key('country-AE')));
+    await settle(tester);
+    expect(app.country.code, 'SA');
+    await tester.tap(find.byKey(const Key('country')));
+    await settle(tester);
+    await tester.tap(find.byKey(const Key('country-KW')));
+    await settle(tester);
+    expect(app.country.code, 'KW');
+  });
+
+  testWidgets('restoring a backup brings back its country and currencies', (tester) async {
+    final (app, _) = await start(tester);
+    await Backup.applySettings(app, {'country': 'YE', 'currencies': ['SAR', '#x', 5]});
+    expect((app.country.code, app.extras), ('YE', ['SAR', '#x']));
+    await Backup.applySettings(app, {'version': 1});
+    expect(app.country.code, 'YE');
+  });
+
+  testWidgets('the question card opens a ready message and closes for good', (tester) async {
+    final (app, ledger) = await start(tester);
+    await ledger.change((db) => db.addCustomer(name: 'x'));
+    expect(find.byKey(const Key('ask-open')), findsNothing);
+    StorePrompts.ask.value = true;
+    await settle(tester);
+    await tester.tap(find.byKey(const Key('ask-open')));
+    await settle(tester);
+    await tester.tap(find.byKey(const Key('ask-send')));
+    await settle(tester, 3);
+    expect(find.text('اختر شيئًا أو اكتب ما تحتاجه'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('ask_pdf')));
+    await tester.enterText(find.byKey(const Key('ask-details')), 'خط أكبر');
+    await settle(tester, 3);
+    final state = tester.state<AskSheetState>(find.byType(AskSheet));
+    final body = askText(app, state.topics, state.details.text);
+    expect(body, contains('• كشف حساب PDF'));
+    expect(body, contains('خط أكبر'));
+    final mail = askMail('س', body);
+    expect((mail.scheme, mail.path), ('mailto', developerEmail));
+    expect(Uri.decodeComponent(mail.query), contains('خط أكبر'));
+    await tester.tapAt(const Offset(200, 60));
+    await settle(tester);
+    await tester.tap(find.byKey(const Key('ask-close')));
+    await settle(tester);
+    expect(find.byKey(const Key('ask-open')), findsNothing);
+  });
+
+  test('the question waits for regular use and is asked once', () {
+    final now = DateTime(2026, 12, 22, 12);
+    bool ok(int launches, int days, {bool done = false}) =>
+        StorePrompts.askAllowed(launches: launches, first: now.subtract(Duration(days: days)), done: done, now: now);
+    expect(ok(3, 2), isTrue);
+    expect(ok(2, 9), isFalse);
+    expect(ok(9, 1), isFalse);
+    expect(ok(9, 9, done: true), isFalse);
+    expect(StorePrompts.askAllowed(launches: 9, done: false, now: now), isFalse);
   });
 }

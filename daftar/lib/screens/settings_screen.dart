@@ -9,7 +9,10 @@ import '../l10n/strings.dart';
 import '../services/backup.dart';
 import '../services/store_prompts.dart';
 import '../state/app_state.dart';
+import '../state/ledger.dart';
+import '../widgets/ask_sheet.dart';
 import '../widgets/common.dart';
+import '../widgets/currencies.dart';
 import 'lock_screen.dart';
 import '../ads/ads.dart';
 
@@ -50,6 +53,7 @@ class SettingsScreen extends StatelessWidget {
 
   Future<void> _country(BuildContext context) async {
     final app = context.read<AppState>();
+    final db = context.read<Ledger>().db;
     final code = await showModalBottomSheet<String>(
       context: context,
       isScrollControlled: true,
@@ -72,7 +76,14 @@ class SettingsScreen extends StatelessWidget {
         ),
       ),
     );
-    if (code != null) await app.setCountry(code);
+    if (code == null) return;
+    // Amounts already recorded in that currency as an extra one would look like the shop's own.
+    final currency = countryByCode(code).currency;
+    if (currency != app.country.currency && (await db.usedCurrencies()).contains(currency)) {
+      toast(tx(app.lang, 'currency_in_use', {'c': currency}), duration: const Duration(seconds: 6));
+      return;
+    }
+    await app.setCountry(code);
   }
 
   Future<void> _pin(BuildContext context, bool on) async {
@@ -117,6 +128,13 @@ class SettingsScreen extends StatelessWidget {
             title: Text(context.t('country')),
             subtitle: Text('${app.country.name(app.lang)} • ${app.country.currency}'),
             onTap: () => _country(context),
+          ),
+          ListTile(
+            key: const Key('currencies'),
+            leading: const Icon(Icons.currency_exchange_rounded),
+            title: Text(context.t('extra_currencies')),
+            subtitle: Text(app.extras.isEmpty ? context.t('extra_currencies_help') : app.extras.map(app.symbolOf).join('  •  ')),
+            onTap: () => showCurrencies(context),
           ),
           SectionTitle(context.t('language')),
           Padding(
@@ -215,6 +233,13 @@ class SettingsScreen extends StatelessWidget {
             title: Text(context.t('privacy')),
             subtitle: Text(context.t('privacy_note')),
             onTap: () => openExternal(Uri.parse(privacyUrl)),
+          ),
+          ListTile(
+            key: const Key('ask'),
+            leading: const Icon(Icons.lightbulb_outline_rounded),
+            title: Text(context.t('ask_title')),
+            subtitle: Text(context.t('ask_body')),
+            onTap: () => showAskSheet(context),
           ),
           ListTile(
             leading: const Icon(Icons.mail_outline_rounded),

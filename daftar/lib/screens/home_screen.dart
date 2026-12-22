@@ -11,6 +11,7 @@ import '../services/backup.dart';
 import '../services/store_prompts.dart';
 import '../state/app_state.dart';
 import '../state/ledger.dart';
+import '../widgets/ask_sheet.dart';
 import '../widgets/common.dart';
 import 'customer_form.dart';
 import 'customer_screen.dart';
@@ -158,9 +159,12 @@ class HomeScreenState extends State<HomeScreen> {
                       SliverToBoxAdapter(child: _SummaryCard(summary: s, onTap: setFilter)),
                       const SliverToBoxAdapter(child: _BackupNudge()),
                       SliverToBoxAdapter(
-                        child: ValueListenableBuilder<bool>(
-                          valueListenable: StorePrompts.card,
-                          builder: (_, show, _) => show ? const _RateCard() : const SizedBox.shrink(),
+                        // One card at a time: the rating first, the question once that is done.
+                        child: ListenableBuilder(
+                          listenable: Listenable.merge([StorePrompts.card, StorePrompts.ask]),
+                          builder: (_, _) => StorePrompts.card.value
+                              ? const _RateCard()
+                              : (StorePrompts.ask.value ? const AskCard() : const SizedBox.shrink()),
                         ),
                       ),
                       SliverToBoxAdapter(child: _searchBar(context)),
@@ -270,6 +274,11 @@ class _SummaryCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final s = summary;
     final white70 = Colors.white.withValues(alpha: .78);
+    final advance = [
+      if (s.advance > 0) moneyOf(context, s.advance),
+      for (final o in s.others.entries)
+        if (o.value.advance > 0) moneyOf(context, o.value.advance, o.key),
+    ];
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
       child: Container(
@@ -290,6 +299,12 @@ class _SummaryCard extends StatelessWidget {
             alignment: AlignmentDirectional.centerStart,
             child: Money(s.owed, key: const Key('total-owed'), size: 34, weight: FontWeight.w800, color: Colors.white),
           ),
+          if (s.others.values.any((o) => o.owed > 0))
+            Wrap(spacing: 16, children: [
+              for (final o in s.others.entries)
+                if (o.value.owed > 0)
+                  Money(o.value.owed, key: Key('total-owed-${o.key}'), currency: o.key, size: 21, weight: FontWeight.w800, color: Colors.white),
+            ]),
           const SizedBox(height: 10),
           Wrap(spacing: 8, runSpacing: 8, children: [
             _Pill(
@@ -312,11 +327,15 @@ class _SummaryCard extends StatelessWidget {
             Icon(Icons.south_west_rounded, size: 18, color: AppColors.amber.withValues(alpha: .95)),
             const SizedBox(width: 6),
             Expanded(child: Text(context.t('home_month'), style: TextStyle(color: white70, fontSize: 13.5))),
-            Money(s.monthCollected, size: 15, color: Colors.white),
+            Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
+              Money(s.monthCollected, size: 15, color: Colors.white),
+              for (final o in s.others.entries)
+                if (o.value.monthCollected > 0) Money(o.value.monthCollected, currency: o.key, size: 15, color: Colors.white),
+            ]),
           ]),
-          if (s.advance > 0) ...[
+          if (advance.isNotEmpty) ...[
             const SizedBox(height: 4),
-            Text(context.t('home_advance', {'v': moneyOf(context, s.advance)}), style: TextStyle(color: white70, fontSize: 12.5)),
+            Text(context.t('home_advance', {'v': advance.join(context.t('and_join'))}), style: TextStyle(color: white70, fontSize: 12.5)),
           ],
         ]),
       ),
@@ -359,7 +378,7 @@ class CustomerTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = customer;
     final isLate = c.overdue(DateTime.now());
-    final label = c.balance > 0 ? context.t('owes') : (c.balance < 0 ? context.t('advance') : context.t('settled'));
+    final open = c.open;
     final hint = Theme.of(context).hintColor;
     return InkWell(
       key: Key('customer-${c.id}'),
@@ -391,8 +410,9 @@ class CustomerTile extends StatelessWidget {
           ),
           const SizedBox(width: 8),
           Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-            Money(c.balance, size: 16),
-            Text(label, style: TextStyle(fontSize: 12, color: hint)),
+            if (open.isEmpty) const Money(0, size: 16),
+            for (final (currency, v) in open.take(3)) Money(v, currency: currency, size: 16),
+            Text(open.length > 3 ? '+${open.length - 3}' : standing(context, c), style: TextStyle(fontSize: 12, color: hint)),
           ]),
         ]),
       ),
@@ -467,6 +487,37 @@ class _BackupNudge extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Asks regular users, once, what they miss in the app.
+class AskCard extends StatelessWidget {
+  const AskCard({super.key});
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
+        child: Card(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 12, 8, 8),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(context.t('ask_title'), style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w700)),
+              const SizedBox(height: 4),
+              Text(context.t('ask_body'), style: TextStyle(fontSize: 13.5, color: Theme.of(context).hintColor, height: 1.5)),
+              Row(mainAxisAlignment: MainAxisAlignment.end, children: [
+                TextButton(key: const Key('ask-close'), onPressed: StorePrompts.closeAsk, child: Text(context.t('later'))),
+                FilledButton.tonal(
+                  key: const Key('ask-open'),
+                  style: FilledButton.styleFrom(minimumSize: const Size(64, 40)),
+                  onPressed: () async {
+                    if (await showAskSheet(context)) await StorePrompts.closeAsk();
+                  },
+                  child: Text(context.t('ask_open')),
+                ),
+              ]),
+            ]),
+          ),
+        ),
+      );
 }
 
 class _RateCard extends StatelessWidget {

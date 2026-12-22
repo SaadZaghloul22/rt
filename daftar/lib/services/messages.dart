@@ -1,4 +1,5 @@
 import '../core/format.dart';
+import '../data/currencies.dart';
 import '../data/models.dart';
 import '../l10n/strings.dart';
 
@@ -11,32 +12,53 @@ class Messages {
   final String template;
   const Messages({required this.lang, required this.shop, required this.symbol, required this.decimals, this.template = ''});
 
-  String m(int milli) => money(milli, symbol: symbol, lang: lang, decimals: decimals);
+  /// [symbol] and [decimals] are the shop's own currency ('').
+  String m(int milli, [String currency = '']) {
+    if (currency.isEmpty) return money(milli, symbol: symbol, lang: lang, decimals: decimals);
+    final c = currencyOf(currency);
+    return money(milli, symbol: c.symbol(lang), lang: lang, decimals: c.decimals);
+  }
+
+  /// "500 ر.س و20 $": everything the customer owes, one amount per currency.
+  String owedText(Customer c) {
+    final owed = [
+      for (final (currency, v) in c.open)
+        if (v > 0) m(v, currency),
+    ];
+    return owed.isEmpty ? m(0) : owed.join(tx(lang, 'and_join'));
+  }
+
+  String _balanceLine(int v, String currency) =>
+      v >= 0 ? tx(lang, 'receipt_balance', {'v': m(v, currency)}) : tx(lang, 'st_advance', {'v': m(v, currency)});
 
   String get shopName => shop.trim().isEmpty ? tx(lang, 'msg_shop_fallback') : shop.trim();
 
   String reminder(Customer c) {
     final base = template.trim().isEmpty ? tx(lang, 'msg_default') : template.trim();
-    final b = StringBuffer(base.replaceAll('{name}', c.name).replaceAll('{amount}', m(c.balance)).replaceAll('{shop}', shopName));
+    final b = StringBuffer(base.replaceAll('{name}', c.name).replaceAll('{amount}', owedText(c)).replaceAll('{shop}', shopName));
     final due = c.dueDate;
     if (due != null && c.owes) b.write('\n${tx(lang, 'msg_due', {'d': dateText(due, lang)})}');
     return b.toString();
   }
 
-  /// Sent right after recording an entry; [balance] is the customer's balance after it.
-  String receipt(Customer c, Entry e, int balance) {
+  /// Sent right after recording an entry; [c] already has the balances after it.
+  String receipt(Customer c, Entry e) {
+    final balance = c.balanceIn(e.currency);
     final lines = <String>[
       tx(lang, 'receipt_hello', {'name': c.name}),
-      tx(lang, e.kind == EntryKind.credit ? 'receipt_credit' : 'receipt_payment', {'amount': m(e.amount), 'd': dateText(e.date, lang)}),
+      tx(lang, e.kind == EntryKind.credit ? 'receipt_credit' : 'receipt_payment', {'amount': m(e.amount, e.currency), 'd': dateText(e.date, lang)}),
       if (e.note.trim().isNotEmpty) '(${e.note.trim()})',
-      balance == 0 ? tx(lang, 'receipt_clear') : (balance > 0 ? tx(lang, 'receipt_balance', {'v': m(balance)}) : tx(lang, 'st_advance', {'v': m(balance)})),
+      if (c.settled) tx(lang, 'receipt_clear') else _balanceLine(balance, e.currency),
+      for (final (currency, v) in c.open)
+        if (currency != e.currency) _balanceLine(v, currency),
       '— $shopName',
     ];
     return lines.join('\n');
   }
 
   /// A plain-text account statement, oldest entry first; long histories show the latest [max] entries.
-  String statement(Customer c, List<Entry> entries, {required int given, required int paid, required int total, DateTime? now, int max = 60}) {
+  /// [totals] are (credit, paid) by currency code; each currency gets its own totals.
+  String statement(Customer c, List<Entry> entries, {required Map<String, (int, int)> totals, required int total, DateTime? now, int max = 60}) {
     final b = StringBuffer()
       ..writeln(tx(lang, 'st_title', {'name': c.name}))
       ..writeln(tx(lang, 'st_from', {'shop': shopName}))
@@ -48,14 +70,18 @@ class Messages {
       final sign = e.kind == EntryKind.credit ? '+' : '−';
       final kind = tx(lang, e.kind == EntryKind.credit ? 'credit_word' : 'payment_word');
       final note = e.note.trim().isEmpty ? '' : ' — ${e.note.trim()}';
-      b.writeln('${shortDate(e.date, lang)} • $kind $sign${m(e.amount)}$note');
+      b.writeln('${shortDate(e.date, lang)} • $kind $sign${m(e.amount, e.currency)}$note');
     }
-    b
-      ..writeln('━━━━━━━━━━')
-      ..writeln(tx(lang, 'st_given', {'v': m(given)}))
-      ..writeln(tx(lang, 'st_paid', {'v': m(paid)}))
-      ..write(c.balance >= 0 ? tx(lang, 'st_balance', {'v': m(c.balance)}) : tx(lang, 'st_advance', {'v': m(c.balance)}));
-    return b.toString();
+    for (final t in (totals.isEmpty ? const {'': (0, 0)} : totals).entries) {
+      final (given, paid) = t.value;
+      final balance = given - paid;
+      b
+        ..writeln('━━━━━━━━━━')
+        ..writeln(tx(lang, 'st_given', {'v': m(given, t.key)}))
+        ..writeln(tx(lang, 'st_paid', {'v': m(paid, t.key)}))
+        ..writeln(tx(lang, balance >= 0 ? 'st_balance' : 'st_advance', {'v': m(balance, t.key)}));
+    }
+    return b.toString().trimRight();
   }
 }
 

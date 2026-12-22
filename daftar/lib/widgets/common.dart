@@ -5,6 +5,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../core/format.dart';
 import '../core/theme.dart';
+import '../data/models.dart';
 import '../l10n/strings.dart';
 import '../services/messages.dart';
 import '../state/app_state.dart';
@@ -45,14 +46,15 @@ Messages messagesOf(BuildContext context) {
   return Messages(lang: a.lang, shop: a.shop, symbol: a.symbol, decimals: a.decimals, template: a.template);
 }
 
-/// Money in the shop currency, coloured: red when owed, green when in credit.
+/// An amount in [currency] ('' is the shop's own), coloured: red when owed, green when in credit.
 class Money extends StatelessWidget {
   final int value;
+  final String currency;
   final double size;
   final bool colored;
   final FontWeight weight;
   final Color? color;
-  const Money(this.value, {super.key, this.size = 16, this.colored = true, this.weight = FontWeight.w700, this.color});
+  const Money(this.value, {super.key, this.currency = '', this.size = 16, this.colored = true, this.weight = FontWeight.w700, this.color});
 
   @override
   Widget build(BuildContext context) {
@@ -60,7 +62,7 @@ class Money extends StatelessWidget {
     final c = color ??
         (!colored || value == 0 ? Theme.of(context).colorScheme.onSurface : (value > 0 ? AppColors.debt(context) : AppColors.pay(context)));
     return Text(
-      money(value, symbol: a.symbol, lang: a.lang, decimals: a.decimals),
+      a.amount(value, currency),
       style: TextStyle(fontSize: size, fontWeight: weight, color: c, height: 1.25),
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
@@ -68,10 +70,10 @@ class Money extends StatelessWidget {
   }
 }
 
-String moneyOf(BuildContext context, int v) {
-  final a = context.read<AppState>();
-  return money(v, symbol: a.symbol, lang: a.lang, decimals: a.decimals);
-}
+String moneyOf(BuildContext context, int v, [String currency = '']) => context.read<AppState>().amount(v, currency);
+
+/// The word next to a balance: owes, in credit or settled.
+String standing(BuildContext context, Customer c) => context.t(c.owes ? 'owes' : (c.inCredit ? 'advance' : 'settled'));
 
 class Avatar extends StatelessWidget {
   final String name;

@@ -57,7 +57,7 @@ const Map<String, Map<String, String>> texts = {
     'theme_dark': 'داكن',
     'about': 'عن التطبيق',
     'about_body':
-        'يعمل التطبيق بالكامل بدون إنترنت ولا يجمع أي بيانات. تظهر الزخارف في أغلب الألعاب والتطبيقات، وقد لا تدعم بعض الألعاب كل الرموز؛ جرّب أكثر من شكل.',
+        'الزخرفة تتم على جهازك وتعمل بدون إنترنت، ولا نجمع النصوص التي تكتبها. التطبيق مجاني ويعرض إعلانات من Google. تظهر الزخارف في أغلب الألعاب والتطبيقات، وقد لا تدعم بعض الألعاب كل الرموز؛ جرّب أكثر من شكل.',
     'privacy': 'سياسة الخصوصية',
     'rate': 'قيّم التطبيق',
     'version': 'الإصدار {v}',
@@ -126,7 +126,7 @@ const Map<String, Map<String, String>> texts = {
     'theme_dark': 'Dark',
     'about': 'About',
     'about_body':
-        'The app works fully offline and collects no data. Styles show in most games and apps; some games do not support every symbol, so try a few.',
+        'Styling happens on your phone and works offline; we do not collect the text you type. The app is free and shows Google ads. Styles show in most games and apps; some games do not support every symbol, so try a few.',
     'privacy': 'Privacy policy',
     'rate': 'Rate the app',
     'version': 'Version {v}',

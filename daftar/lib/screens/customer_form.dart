@@ -8,6 +8,7 @@ import '../l10n/strings.dart';
 import '../state/app_state.dart';
 import '../state/ledger.dart';
 import '../widgets/common.dart';
+import '../widgets/currencies.dart';
 
 /// New customer (returns its id) or edit an existing one.
 class CustomerForm extends StatefulWidget {
@@ -25,6 +26,7 @@ class CustomerFormState extends State<CustomerForm> {
   final opening = TextEditingController();
   String? nameError;
   String? openingError;
+  String currency = '';
   bool saving = false;
 
   bool get editing => widget.customer != null;
@@ -51,7 +53,7 @@ class CustomerFormState extends State<CustomerForm> {
     final app = context.read<AppState>();
     final n = name.text.trim();
     int? open;
-    if (opening.text.trim().isNotEmpty) open = parseAmount(opening.text, decimals: app.decimals);
+    if (opening.text.trim().isNotEmpty) open = parseAmount(opening.text, decimals: app.decimalsOf(currency));
     setState(() {
       nameError = n.isEmpty ? context.tr('name_needed') : null;
       openingError = opening.text.trim().isNotEmpty && open == null ? context.tr('amount_bad') : null;
@@ -75,6 +77,7 @@ class CustomerFormState extends State<CustomerForm> {
           customerId: id,
           kind: EntryKind.credit,
           amount: first,
+          currency: currency,
           note: tx(app.lang, 'opening_note'),
           at: DateTime.now().millisecondsSinceEpoch,
         );
@@ -126,17 +129,27 @@ class CustomerFormState extends State<CustomerForm> {
             TextField(
               key: const Key('opening'),
               controller: opening,
-              keyboardType: TextInputType.numberWithOptions(decimal: app.decimals > 0),
+              keyboardType: TextInputType.numberWithOptions(decimal: app.decimalsOf(currency) > 0),
               inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9٠-٩۰-۹.,٫٬]'))],
               textInputAction: TextInputAction.next,
               decoration: InputDecoration(
                 labelText: context.t('opening'),
                 helperText: context.t('opening_help'),
-                suffixText: app.symbol,
+                suffixText: app.symbolOf(currency),
                 errorText: openingError,
                 prefixIcon: const Icon(Icons.history_edu_rounded),
               ),
             ),
+            if (app.extras.isNotEmpty) ...[
+              const SizedBox(height: 4),
+              CurrencyChips(
+                value: currency,
+                onChanged: (v) => setState(() {
+                  currency = v;
+                  openingError = null;
+                }),
+              ),
+            ],
           ],
           const SizedBox(height: 14),
           TextField(

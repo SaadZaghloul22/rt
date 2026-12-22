@@ -9,14 +9,16 @@ import '../l10n/strings.dart';
 import '../state/app_state.dart';
 import '../state/ledger.dart';
 import '../widgets/common.dart';
+import '../widgets/currencies.dart';
 
 /// Adds a credit or a payment for [customer], or edits [entry]. Returns the saved entry.
-Future<Entry?> showEntrySheet(BuildContext context, {required Customer customer, required EntryKind kind, Entry? entry}) =>
+/// A new entry starts in [currency], normally the one of the customer's latest entry.
+Future<Entry?> showEntrySheet(BuildContext context, {required Customer customer, required EntryKind kind, Entry? entry, String currency = ''}) =>
     showModalBottomSheet<Entry>(
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
-      builder: (_) => EntrySheet(customer: customer, kind: kind, entry: entry),
+      builder: (_) => EntrySheet(customer: customer, kind: kind, entry: entry, currency: currency),
     );
 
 enum DueChoice { none, week, month, pick }
@@ -25,7 +27,8 @@ class EntrySheet extends StatefulWidget {
   final Customer customer;
   final EntryKind kind;
   final Entry? entry;
-  const EntrySheet({super.key, required this.customer, required this.kind, this.entry});
+  final String currency;
+  const EntrySheet({super.key, required this.customer, required this.kind, this.entry, this.currency = ''});
 
   @override
   State<EntrySheet> createState() => EntrySheetState();
@@ -35,6 +38,7 @@ class EntrySheetState extends State<EntrySheet> {
   late final TextEditingController amount;
   late final TextEditingController note;
   late EntryKind kind;
+  late String currency;
   late DateTime date;
   DueChoice due = DueChoice.none;
   DateTime? dueDate;
@@ -47,11 +51,21 @@ class EntrySheetState extends State<EntrySheet> {
   void initState() {
     super.initState();
     final e = widget.entry;
-    final decimals = context.read<AppState>().decimals;
     kind = e?.kind ?? widget.kind;
+    currency = e?.currency ?? _startCurrency();
+    final decimals = context.read<AppState>().decimalsOf(currency);
     amount = TextEditingController(text: e == null ? '' : amountInput(e.amount, decimals: decimals));
     note = TextEditingController(text: e?.note ?? '');
     date = e?.date ?? DateTime.now();
+  }
+
+  /// A payment starts in the currency owed when there is only one.
+  String _startCurrency() {
+    final owed = [
+      for (final (c, v) in widget.customer.open)
+        if (v > 0) c,
+    ];
+    return widget.kind == EntryKind.payment && owed.length == 1 ? owed.single : widget.currency;
   }
 
   @override
@@ -102,7 +116,7 @@ class EntrySheetState extends State<EntrySheet> {
 
   Future<void> save() async {
     final app = context.read<AppState>();
-    final v = parseAmount(amount.text, decimals: app.decimals);
+    final v = parseAmount(amount.text, decimals: app.decimalsOf(currency));
     if (v == null) {
       setState(() => error = context.tr('amount_bad'));
       return;
@@ -114,7 +128,7 @@ class EntrySheetState extends State<EntrySheet> {
     final e = widget.entry;
     Entry saved;
     if (e != null) {
-      saved = e.copyWith(kind: kind, amount: v, note: note.text.trim(), at: date.millisecondsSinceEpoch);
+      saved = e.copyWith(kind: kind, amount: v, currency: currency, note: note.text.trim(), at: date.millisecondsSinceEpoch);
       await ledger.change((db) => db.updateEntry(saved));
     } else {
       final now = DateTime.now().millisecondsSinceEpoch;
@@ -122,12 +136,22 @@ class EntrySheetState extends State<EntrySheet> {
             customerId: widget.customer.id,
             kind: kind,
             amount: v,
+            currency: currency,
             note: note.text,
             at: date.millisecondsSinceEpoch,
             due: kind == EntryKind.credit ? dueValue : null,
             now: now,
           ));
-      saved = Entry(id: id, customerId: widget.customer.id, kind: kind, amount: v, note: note.text.trim(), at: date.millisecondsSinceEpoch, created: now);
+      saved = Entry(
+        id: id,
+        customerId: widget.customer.id,
+        kind: kind,
+        amount: v,
+        currency: currency,
+        note: note.text.trim(),
+        at: date.millisecondsSinceEpoch,
+        created: now,
+      );
     }
     nav.pop(saved);
   }
@@ -152,6 +176,7 @@ class EntrySheetState extends State<EntrySheet> {
     final credit = kind == EntryKind.credit;
     final color = credit ? AppColors.debt(context) : AppColors.pay(context);
     final c = widget.customer;
+    final owed = c.balanceIn(currency);
     final title = editing ? context.t('title_edit') : context.t(credit ? 'title_credit' : 'title_payment', {'name': c.name});
     return Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
@@ -175,7 +200,7 @@ class EntrySheetState extends State<EntrySheet> {
             key: const Key('amount'),
             controller: amount,
             autofocus: !editing,
-            keyboardType: TextInputType.numberWithOptions(decimal: app.decimals > 0),
+            keyboardType: TextInputType.numberWithOptions(decimal: app.decimalsOf(currency) > 0),
             inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9٠-٩۰-۹.,٫٬]'))],
             textInputAction: TextInputAction.next,
             style: TextStyle(fontSize: 30, fontWeight: FontWeight.w800, color: color),
@@ -184,27 +209,36 @@ class EntrySheetState extends State<EntrySheet> {
             },
             decoration: InputDecoration(
               labelText: context.t('amount'),
-              suffixText: app.symbol,
+              suffixText: app.symbolOf(currency),
               errorText: error,
               prefixIcon: Icon(credit ? Icons.north_east_rounded : Icons.south_west_rounded, color: color),
             ),
           ),
-          if (!credit && !editing && c.balance > 0) ...[
-            const SizedBox(height: 8),
+          const SizedBox(height: 4),
+          CurrencyChips(
+            value: currency,
+            also: c.others.keys,
+            onChanged: (v) => setState(() {
+              currency = v;
+              error = null;
+            }),
+          ),
+          if (!credit && !editing && owed > 0) ...[
+            const SizedBox(height: 4),
             Align(
               alignment: AlignmentDirectional.centerStart,
               child: ActionChip(
                 key: const Key('pay-all'),
                 avatar: Icon(Icons.done_all_rounded, size: 18, color: AppColors.pay(context)),
-                label: Text(context.t('pay_all', {'v': moneyOf(context, c.balance)})),
+                label: Text(context.t('pay_all', {'v': moneyOf(context, owed, currency)})),
                 onPressed: () => setState(() {
-                  amount.text = amountInput(c.balance, decimals: app.decimals);
+                  amount.text = amountInput(owed, decimals: app.decimalsOf(currency));
                   error = null;
                 }),
               ),
             ),
           ],
-          const SizedBox(height: 14),
+          const SizedBox(height: 10),
           TextField(
             key: const Key('note'),
             controller: note,
