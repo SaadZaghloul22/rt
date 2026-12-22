@@ -1,0 +1,150 @@
+00:00 +0: loading /home/runner/work/rt/rt/beads/test/beads_test.dart
+00:00 +0: (setUpAll)
+00:00 +0: every text exists in every language
+00:00 +1: CIEDE2000 matches the published check values
+00:00 +2: brands and ready patterns are complete
+00:00 +3: a photo becomes the right beads
+largest conversion: 16 ms
+00:00 +4: editing: pour, flip, other beads
+00:00 +5: patterns survive a restart; damaged ones are skipped
+00:00 +6: pictures and real-size sheets are real files
+00:01 +7: en on a phone: photo, word, ready pattern, editing
+00:04 +8: en on a small phone: photo, word, ready pattern, editing
+
+Warning: A call to tap() with finder "Found 1 widget with key [<'cut'>]: [
+  SwitchListTile-[<'cut'>](dependencies: [InheritedCupertinoTheme, _InheritedTheme, _LocalizationsScope-[GlobalKey#f9c8d]]),
+]" derived an Offset (Offset(160.0, 306.0)) that would not hit test on the specified widget.
+Maybe the widget is actually off-screen, or another widget is obscuring it, or the widget cannot receive pointer events.
+The finder corresponds to this RenderBox: RenderMergeSemantics#e4340 relayoutBoundary=up11
+The hit test result at that offset is: HitTestResult(_RenderInkFeatures#62b75@Offset(160.0, 306.0), RenderPhysicalModel#f8b25@Offset(160.0, 306.0), RenderSemanticsAnnotations#2485b@Offset(160.0, 306.0), RenderRepaintBoundary#aa653@Offset(160.0, 306.0), RenderIgnorePointer#d8c7a@Offset(160.0, 306.0), RenderAnimatedOpacity#4f374@Offset(160.0, 306.0), RenderAnimatedOpacity#c4eae@Offset(160.0, 306.0), _RenderColoredBox#c1924@Offset(160.0, 306.0), RenderAnimatedOpacity#dfdfe@Offset(160.0, 306.0), RenderIgnorePointer#2c50b@Offset(160.0, 306.0), RenderAnimatedOpacity#153d4@Offset(160.0, 306.0), RenderRepaintBoundary#bf476@Offset(160.0, 306.0), RenderSemanticsAnnotations#25237@Offset(160.0, 306.0), RenderOffstage#50a7e@Offset(160.0, 306.0), RenderSemanticsAnnotations#da403@Offset(160.0, 306.0), _RenderTheater#1ac00@Offset(160.0, 306.0), RenderAbsorbPointer#b3a22@Offset(160.0, 306.0), RenderPointerListener#76d74@Offset(160.0, 306.0), RenderSemanticsAnnotations#b0be4@Offset(160.0, 306.0), RenderFlex#1a68e@Offset(160.0, 306.0), _RenderColoredBox#579bc@Offset(160.0, 306.0), RenderSemanticsAnnotations#fe645@Offset(160.0, 306.0), RenderSemanticsAnnotations#93882@Offset(160.0, 306.0), RenderSemanticsAnnotations#54fbd@Offset(160.0, 306.0), RenderTapRegionSurface#27c78@Offset(160.0, 306.0), RenderSemanticsAnnotations#b95fb@Offset(160.0, 306.0), RenderSemanticsAnnotations#b5c8e@Offset(160.0, 306.0), HitTestEntry<HitTestTarget>#af092(_ReusableRenderView#f6b7f), HitTestEntry<HitTestTarget>#ba82e(<AutomatedTestWidgetsFlutterBinding>))
+#0      WidgetController._getElementPoint (package:flutter_test/src/controller.dart:2165:25)
+#1      WidgetController.getCenter (package:flutter_test/src/controller.dart:1947:12)
+#2      WidgetController.tap (package:flutter_test/src/controller.dart:1080:7)
+#3      main.<anonymous closure> (file:///home/runner/work/rt/rt/beads/test/beads_test.dart:200:19)
+<asynchronous suspension>
+#4      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#5      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1953:5)
+<asynchronous suspension>
+#6      StackZoneSpecification._registerCallback.<anonymous closure> (package:stack_trace/src/stack_zone_specification.dart:114:42)
+<asynchronous suspension>
+To silence this warning, pass "warnIfMissed: false" to "tap()".
+To make this warning fatal, set WidgetController.hitTestWarningShouldBeFatal to true.
+
+00:06 +9: de on a phone: photo, word, ready pattern, editing
+00:08 +10: de on a small phone: photo, word, ready pattern, editing
+
+Warning: A call to tap() with finder "Found 1 widget with key [<'cut'>]: [
+  SwitchListTile-[<'cut'>](dependencies: [InheritedCupertinoTheme, _InheritedTheme, _LocalizationsScope-[GlobalKey#0377c]]),
+]" derived an Offset (Offset(160.0, 306.0)) that would not hit test on the specified widget.
+Maybe the widget is actually off-screen, or another widget is obscuring it, or the widget cannot receive pointer events.
+The finder corresponds to this RenderBox: RenderMergeSemantics#38db6 relayoutBoundary=up11
+The hit test result at that offset is: HitTestResult(_RenderInkFeatures#70996@Offset(160.0, 306.0), RenderPhysicalModel#fdfeb@Offset(160.0, 306.0), RenderSemanticsAnnotations#eb8c7@Offset(160.0, 306.0), RenderRepaintBoundary#f7597@Offset(160.0, 306.0), RenderIgnorePointer#bd8be@Offset(160.0, 306.0), RenderAnimatedOpacity#ba3ec@Offset(160.0, 306.0), RenderAnimatedOpacity#9ca56@Offset(160.0, 306.0), _RenderColoredBox#6c5e0@Offset(160.0, 306.0), RenderAnimatedOpacity#559a5@Offset(160.0, 306.0), RenderIgnorePointer#6f0b7@Offset(160.0, 306.0), RenderAnimatedOpacity#82aaf@Offset(160.0, 306.0), RenderRepaintBoundary#511ea@Offset(160.0, 306.0), RenderSemanticsAnnotations#e7113@Offset(160.0, 306.0), RenderOffstage#18d83@Offset(160.0, 306.0), RenderSemanticsAnnotations#6ef44@Offset(160.0, 306.0), _RenderTheater#77ae5@Offset(160.0, 306.0), RenderAbsorbPointer#c247b@Offset(160.0, 306.0), RenderPointerListener#e39dd@Offset(160.0, 306.0), RenderSemanticsAnnotations#13b8e@Offset(160.0, 306.0), RenderFlex#d510d@Offset(160.0, 306.0), _RenderColoredBox#9cbb7@Offset(160.0, 306.0), RenderSemanticsAnnotations#ab6bc@Offset(160.0, 306.0), RenderSemanticsAnnotations#25d99@Offset(160.0, 306.0), RenderSemanticsAnnotations#8bcd8@Offset(160.0, 306.0), RenderTapRegionSurface#8bdd8@Offset(160.0, 306.0), RenderSemanticsAnnotations#c2bc3@Offset(160.0, 306.0), RenderSemanticsAnnotations#9b5f6@Offset(160.0, 306.0), HitTestEntry<HitTestTarget>#15bb0(_ReusableRenderView#f6b7f), HitTestEntry<HitTestTarget>#fc323(<AutomatedTestWidgetsFlutterBinding>))
+#0      WidgetController._getElementPoint (package:flutter_test/src/controller.dart:2165:25)
+#1      WidgetController.getCenter (package:flutter_test/src/controller.dart:1947:12)
+#2      WidgetController.tap (package:flutter_test/src/controller.dart:1080:7)
+#3      main.<anonymous closure> (file:///home/runner/work/rt/rt/beads/test/beads_test.dart:200:19)
+<asynchronous suspension>
+#4      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#5      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1953:5)
+<asynchronous suspension>
+#6      StackZoneSpecification._registerCallback.<anonymous closure> (package:stack_trace/src/stack_zone_specification.dart:114:42)
+<asynchronous suspension>
+To silence this warning, pass "warnIfMissed: false" to "tap()".
+To make this warning fatal, set WidgetController.hitTestWarningShouldBeFatal to true.
+
+00:09 +11: fr on a phone: photo, word, ready pattern, editing
+00:11 +12: fr on a small phone: photo, word, ready pattern, editing
+
+Warning: A call to tap() with finder "Found 1 widget with key [<'cut'>]: [
+  SwitchListTile-[<'cut'>](dependencies: [InheritedCupertinoTheme, _InheritedTheme, _LocalizationsScope-[GlobalKey#72e8d]]),
+]" derived an Offset (Offset(160.0, 306.0)) that would not hit test on the specified widget.
+Maybe the widget is actually off-screen, or another widget is obscuring it, or the widget cannot receive pointer events.
+The finder corresponds to this RenderBox: RenderMergeSemantics#791b9 relayoutBoundary=up11
+The hit test result at that offset is: HitTestResult(_RenderInkFeatures#9a0c7@Offset(160.0, 306.0), RenderPhysicalModel#d1634@Offset(160.0, 306.0), RenderSemanticsAnnotations#83b53@Offset(160.0, 306.0), RenderRepaintBoundary#46abf@Offset(160.0, 306.0), RenderIgnorePointer#f1304@Offset(160.0, 306.0), RenderAnimatedOpacity#a3dd9@Offset(160.0, 306.0), RenderAnimatedOpacity#d64b6@Offset(160.0, 306.0), _RenderColoredBox#2b5ed@Offset(160.0, 306.0), RenderAnimatedOpacity#41b8c@Offset(160.0, 306.0), RenderIgnorePointer#a2557@Offset(160.0, 306.0), RenderAnimatedOpacity#39d7d@Offset(160.0, 306.0), RenderRepaintBoundary#0fcbd@Offset(160.0, 306.0), RenderSemanticsAnnotations#e655e@Offset(160.0, 306.0), RenderOffstage#6d5f6@Offset(160.0, 306.0), RenderSemanticsAnnotations#6be3a@Offset(160.0, 306.0), _RenderTheater#75488@Offset(160.0, 306.0), RenderAbsorbPointer#69325@Offset(160.0, 306.0), RenderPointerListener#8fdbb@Offset(160.0, 306.0), RenderSemanticsAnnotations#6e766@Offset(160.0, 306.0), RenderFlex#5e8d8@Offset(160.0, 306.0), _RenderColoredBox#253f2@Offset(160.0, 306.0), RenderSemanticsAnnotations#7e099@Offset(160.0, 306.0), RenderSemanticsAnnotations#848a1@Offset(160.0, 306.0), RenderSemanticsAnnotations#0a059@Offset(160.0, 306.0), RenderTapRegionSurface#7c768@Offset(160.0, 306.0), RenderSemanticsAnnotations#24e39@Offset(160.0, 306.0), RenderSemanticsAnnotations#18c85@Offset(160.0, 306.0), HitTestEntry<HitTestTarget>#244ab(_ReusableRenderView#f6b7f), HitTestEntry<HitTestTarget>#a1bae(<AutomatedTestWidgetsFlutterBinding>))
+#0      WidgetController._getElementPoint (package:flutter_test/src/controller.dart:2165:25)
+#1      WidgetController.getCenter (package:flutter_test/src/controller.dart:1947:12)
+#2      WidgetController.tap (package:flutter_test/src/controller.dart:1080:7)
+#3      main.<anonymous closure> (file:///home/runner/work/rt/rt/beads/test/beads_test.dart:200:19)
+<asynchronous suspension>
+#4      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#5      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1953:5)
+<asynchronous suspension>
+#6      StackZoneSpecification._registerCallback.<anonymous closure> (package:stack_trace/src/stack_zone_specification.dart:114:42)
+<asynchronous suspension>
+To silence this warning, pass "warnIfMissed: false" to "tap()".
+To make this warning fatal, set WidgetController.hitTestWarningShouldBeFatal to true.
+
+00:12 +13: es on a phone: photo, word, ready pattern, editing
+00:14 +14: es on a small phone: photo, word, ready pattern, editing
+
+Warning: A call to tap() with finder "Found 1 widget with key [<'cut'>]: [
+  SwitchListTile-[<'cut'>](dependencies: [InheritedCupertinoTheme, _InheritedTheme, _LocalizationsScope-[GlobalKey#887fb]]),
+]" derived an Offset (Offset(160.0, 306.0)) that would not hit test on the specified widget.
+Maybe the widget is actually off-screen, or another widget is obscuring it, or the widget cannot receive pointer events.
+The finder corresponds to this RenderBox: RenderMergeSemantics#2ba5f relayoutBoundary=up11
+The hit test result at that offset is: HitTestResult(_RenderInkFeatures#3b7ab@Offset(160.0, 306.0), RenderPhysicalModel#edd2e@Offset(160.0, 306.0), RenderSemanticsAnnotations#c0017@Offset(160.0, 306.0), RenderRepaintBoundary#33dc7@Offset(160.0, 306.0), RenderIgnorePointer#49eee@Offset(160.0, 306.0), RenderAnimatedOpacity#f10df@Offset(160.0, 306.0), RenderAnimatedOpacity#1308b@Offset(160.0, 306.0), _RenderColoredBox#09b29@Offset(160.0, 306.0), RenderAnimatedOpacity#6b249@Offset(160.0, 306.0), RenderIgnorePointer#093a6@Offset(160.0, 306.0), RenderAnimatedOpacity#fce5f@Offset(160.0, 306.0), RenderRepaintBoundary#9c8f4@Offset(160.0, 306.0), RenderSemanticsAnnotations#82364@Offset(160.0, 306.0), RenderOffstage#49843@Offset(160.0, 306.0), RenderSemanticsAnnotations#9eabb@Offset(160.0, 306.0), _RenderTheater#8a9a2@Offset(160.0, 306.0), RenderAbsorbPointer#22d9b@Offset(160.0, 306.0), RenderPointerListener#b8013@Offset(160.0, 306.0), RenderSemanticsAnnotations#9acd3@Offset(160.0, 306.0), RenderFlex#5beed@Offset(160.0, 306.0), _RenderColoredBox#f6fa6@Offset(160.0, 306.0), RenderSemanticsAnnotations#d4b8c@Offset(160.0, 306.0), RenderSemanticsAnnotations#47632@Offset(160.0, 306.0), RenderSemanticsAnnotations#b70c5@Offset(160.0, 306.0), RenderTapRegionSurface#01b0b@Offset(160.0, 306.0), RenderSemanticsAnnotations#79ed8@Offset(160.0, 306.0), RenderSemanticsAnnotations#80fb5@Offset(160.0, 306.0), HitTestEntry<HitTestTarget>#5b0fa(_ReusableRenderView#f6b7f), HitTestEntry<HitTestTarget>#8ed38(<AutomatedTestWidgetsFlutterBinding>))
+#0      WidgetController._getElementPoint (package:flutter_test/src/controller.dart:2165:25)
+#1      WidgetController.getCenter (package:flutter_test/src/controller.dart:1947:12)
+#2      WidgetController.tap (package:flutter_test/src/controller.dart:1080:7)
+#3      main.<anonymous closure> (file:///home/runner/work/rt/rt/beads/test/beads_test.dart:200:19)
+<asynchronous suspension>
+#4      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#5      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1953:5)
+<asynchronous suspension>
+#6      StackZoneSpecification._registerCallback.<anonymous closure> (package:stack_trace/src/stack_zone_specification.dart:114:42)
+<asynchronous suspension>
+To silence this warning, pass "warnIfMissed: false" to "tap()".
+To make this warning fatal, set WidgetController.hitTestWarningShouldBeFatal to true.
+
+00:15 +15: ja on a phone: photo, word, ready pattern, editing
+00:17 +16: ja on a small phone: photo, word, ready pattern, editing
+
+Warning: A call to tap() with finder "Found 1 widget with key [<'cut'>]: [
+  SwitchListTile-[<'cut'>](dependencies: [InheritedCupertinoTheme, _InheritedTheme, _LocalizationsScope-[GlobalKey#bcc0d]]),
+]" derived an Offset (Offset(160.0, 306.0)) that would not hit test on the specified widget.
+Maybe the widget is actually off-screen, or another widget is obscuring it, or the widget cannot receive pointer events.
+The finder corresponds to this RenderBox: RenderMergeSemantics#08c1a relayoutBoundary=up11
+The hit test result at that offset is: HitTestResult(_RenderInkFeatures#062d4@Offset(160.0, 306.0), RenderPhysicalModel#ddf1d@Offset(160.0, 306.0), RenderSemanticsAnnotations#1fda4@Offset(160.0, 306.0), RenderRepaintBoundary#c8c83@Offset(160.0, 306.0), RenderIgnorePointer#9bb9e@Offset(160.0, 306.0), RenderAnimatedOpacity#8aa5d@Offset(160.0, 306.0), RenderAnimatedOpacity#19775@Offset(160.0, 306.0), _RenderColoredBox#19c3b@Offset(160.0, 306.0), RenderAnimatedOpacity#c8470@Offset(160.0, 306.0), RenderIgnorePointer#223eb@Offset(160.0, 306.0), RenderAnimatedOpacity#303e1@Offset(160.0, 306.0), RenderRepaintBoundary#81caa@Offset(160.0, 306.0), RenderSemanticsAnnotations#fed53@Offset(160.0, 306.0), RenderOffstage#d6718@Offset(160.0, 306.0), RenderSemanticsAnnotations#ee9d0@Offset(160.0, 306.0), _RenderTheater#7b153@Offset(160.0, 306.0), RenderAbsorbPointer#88fb8@Offset(160.0, 306.0), RenderPointerListener#3d1de@Offset(160.0, 306.0), RenderSemanticsAnnotations#fbd96@Offset(160.0, 306.0), RenderFlex#69144@Offset(160.0, 306.0), _RenderColoredBox#a1bc5@Offset(160.0, 306.0), RenderSemanticsAnnotations#964c3@Offset(160.0, 306.0), RenderSemanticsAnnotations#88624@Offset(160.0, 306.0), RenderSemanticsAnnotations#40dfd@Offset(160.0, 306.0), RenderTapRegionSurface#61943@Offset(160.0, 306.0), RenderSemanticsAnnotations#dd0e4@Offset(160.0, 306.0), RenderSemanticsAnnotations#9effe@Offset(160.0, 306.0), HitTestEntry<HitTestTarget>#f4917(_ReusableRenderView#f6b7f), HitTestEntry<HitTestTarget>#50e4c(<AutomatedTestWidgetsFlutterBinding>))
+#0      WidgetController._getElementPoint (package:flutter_test/src/controller.dart:2165:25)
+#1      WidgetController.getCenter (package:flutter_test/src/controller.dart:1947:12)
+#2      WidgetController.tap (package:flutter_test/src/controller.dart:1080:7)
+#3      main.<anonymous closure> (file:///home/runner/work/rt/rt/beads/test/beads_test.dart:200:19)
+<asynchronous suspension>
+#4      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#5      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1953:5)
+<asynchronous suspension>
+#6      StackZoneSpecification._registerCallback.<anonymous closure> (package:stack_trace/src/stack_zone_specification.dart:114:42)
+<asynchronous suspension>
+To silence this warning, pass "warnIfMissed: false" to "tap()".
+To make this warning fatal, set WidgetController.hitTestWarningShouldBeFatal to true.
+
+00:18 +17: ar on a phone: photo, word, ready pattern, editing
+00:20 +18: ar on a small phone: photo, word, ready pattern, editing
+
+Warning: A call to tap() with finder "Found 1 widget with key [<'cut'>]: [
+  SwitchListTile-[<'cut'>](dependencies: [InheritedCupertinoTheme, _InheritedTheme, _LocalizationsScope-[GlobalKey#a66cc]]),
+]" derived an Offset (Offset(160.0, 306.0)) that would not hit test on the specified widget.
+Maybe the widget is actually off-screen, or another widget is obscuring it, or the widget cannot receive pointer events.
+The finder corresponds to this RenderBox: RenderMergeSemantics#302ef relayoutBoundary=up11
+The hit test result at that offset is: HitTestResult(_RenderInkFeatures#22b5e@Offset(160.0, 306.0), RenderPhysicalModel#fb93e@Offset(160.0, 306.0), RenderSemanticsAnnotations#ac835@Offset(160.0, 306.0), RenderRepaintBoundary#1b417@Offset(160.0, 306.0), RenderIgnorePointer#471bb@Offset(160.0, 306.0), RenderAnimatedOpacity#a8f45@Offset(160.0, 306.0), RenderAnimatedOpacity#84f93@Offset(160.0, 306.0), _RenderColoredBox#7dd63@Offset(160.0, 306.0), RenderAnimatedOpacity#0eeb6@Offset(160.0, 306.0), RenderIgnorePointer#b87b6@Offset(160.0, 306.0), RenderAnimatedOpacity#eff9b@Offset(160.0, 306.0), RenderRepaintBoundary#6345c@Offset(160.0, 306.0), RenderSemanticsAnnotations#a346c@Offset(160.0, 306.0), RenderOffstage#9d9e6@Offset(160.0, 306.0), RenderSemanticsAnnotations#63f73@Offset(160.0, 306.0), _RenderTheater#b6844@Offset(160.0, 306.0), RenderAbsorbPointer#b9ffd@Offset(160.0, 306.0), RenderPointerListener#e12ab@Offset(160.0, 306.0), RenderSemanticsAnnotations#8c07a@Offset(160.0, 306.0), RenderFlex#4a74e@Offset(160.0, 306.0), _RenderColoredBox#c21bc@Offset(160.0, 306.0), RenderSemanticsAnnotations#ffb5a@Offset(160.0, 306.0), RenderSemanticsAnnotations#40462@Offset(160.0, 306.0), RenderSemanticsAnnotations#cf5ca@Offset(160.0, 306.0), RenderTapRegionSurface#d5ea1@Offset(160.0, 306.0), RenderSemanticsAnnotations#2c9f9@Offset(160.0, 306.0), RenderSemanticsAnnotations#1892a@Offset(160.0, 306.0), HitTestEntry<HitTestTarget>#a580d(_ReusableRenderView#f6b7f), HitTestEntry<HitTestTarget>#46bce(<AutomatedTestWidgetsFlutterBinding>))
+#0      WidgetController._getElementPoint (package:flutter_test/src/controller.dart:2165:25)
+#1      WidgetController.getCenter (package:flutter_test/src/controller.dart:1947:12)
+#2      WidgetController.tap (package:flutter_test/src/controller.dart:1080:7)
+#3      main.<anonymous closure> (file:///home/runner/work/rt/rt/beads/test/beads_test.dart:200:19)
+<asynchronous suspension>
+#4      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#5      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1953:5)
+<asynchronous suspension>
+#6      StackZoneSpecification._registerCallback.<anonymous closure> (package:stack_trace/src/stack_zone_specification.dart:114:42)
+<asynchronous suspension>
+To silence this warning, pass "warnIfMissed: false" to "tap()".
+To make this warning fatal, set WidgetController.hitTestWarningShouldBeFatal to true.
+
+00:21 +19: (tearDownAll)
+00:21 +19: All tests passed!
