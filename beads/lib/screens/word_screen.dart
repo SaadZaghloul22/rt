@@ -2,7 +2,6 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 
-import '../data/beads.dart';
 import '../data/pattern.dart';
 import '../data/words.dart';
 import '../services/convert.dart';

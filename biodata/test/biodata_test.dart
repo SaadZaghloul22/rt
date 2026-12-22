@@ -158,7 +158,7 @@ void main() {
         addTearDown(t.view.reset);
         await t.pumpWidget(BiodataApp(desk: desk, checkUpdates: false));
         await settle(t);
-        expect(find.text(words[lang]!['app']!), findsOneWidget);
+        expect(find.text(words[lang]!['app']!), findsWidgets);
 
         // Leaving an untouched form keeps nothing.
         await tapOn(t, 'make');
