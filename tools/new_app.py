@@ -164,7 +164,7 @@ def main(name):
     icons(name, app)
     lib = ROOT / name / 'lib'
     for src, dst in (('_shared/ads.dart', 'ads/ads.dart'), (f'{TEMPLATE}/lib/services/store_prompts.dart', 'services/store_prompts.dart'),
-                     ('tools/kit/kit.dart', 'kit/kit.dart')):
+                     ('tools/kit/kit.dart', 'kit/kit.dart'), ('tools/kit/shot_kit.dart', '../test_shots/shot_kit.dart')):
         (lib / dst).parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(ROOT / src, lib / dst)
     write(lib / 'ad_ids.dart',
