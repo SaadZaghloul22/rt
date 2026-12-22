@@ -135,6 +135,9 @@ class Kit extends InheritedWidget {
   bool updateShouldNotify(Kit oldWidget) => oldWidget.info != info;
 }
 
+/// Phones bring their own fonts for these scripts; the names only matter for the store screenshots.
+const _shotFonts = ['ShotDevanagari', 'ShotBengali', 'ShotJapanese'];
+
 class KitApp extends StatefulWidget {
   final AppInfo info;
   final Widget home;
@@ -194,18 +197,17 @@ class _KitAppState extends State<KitApp> {
         theme: ThemeData(
           useMaterial3: true,
           fontFamily: 'Cairo',
-          // Phones bring their own fonts for these scripts; the names only matter for the store screenshots.
-          fontFamilyFallback: const ['ShotDevanagari', 'ShotBengali', 'ShotJapanese'],
+          fontFamilyFallback: _shotFonts,
           colorScheme: scheme,
           appBarTheme: AppBarTheme(
             centerTitle: false,
-            titleTextStyle: TextStyle(fontFamily: 'Cairo', fontSize: 20, fontWeight: FontWeight.w800, color: scheme.onSurface),
+            titleTextStyle: TextStyle(fontFamily: 'Cairo', fontFamilyFallback: _shotFonts, fontSize: 20, fontWeight: FontWeight.w800, color: scheme.onSurface),
           ),
           filledButtonTheme: FilledButtonThemeData(
             style: FilledButton.styleFrom(
               minimumSize: const Size(64, 52),
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-              textStyle: const TextStyle(fontFamily: 'Cairo', fontSize: 17, fontWeight: FontWeight.w800),
+              textStyle: const TextStyle(fontFamily: 'Cairo', fontFamilyFallback: _shotFonts, fontSize: 17, fontWeight: FontWeight.w800),
             ),
           ),
         ),

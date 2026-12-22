@@ -1,4 +1,5 @@
 // Shared helpers for the store screenshots (copied into each app's test_shots/ by tools/new_app.py).
+import 'dart:convert';
 import 'dart:io';
 import 'dart:ui' as ui;
 
@@ -10,13 +11,15 @@ import 'package:flutter_test/flutter_test.dart';
 final shotKey = GlobalKey();
 const shotRatio = 2.625;
 
+/// Every font in the app's pubspec, and the icons.
 Future<void> loadFonts() async {
-  final cairo = FontLoader('Cairo');
-  for (final w in ['400Regular', '600SemiBold', '700Bold', '800ExtraBold']) {
-    cairo.addFont(rootBundle.load('assets/fonts/Cairo_$w.ttf'));
+  for (final f in jsonDecode(await rootBundle.loadString('FontManifest.json')) as List) {
+    final loader = FontLoader((f as Map)['family'] as String);
+    for (final a in f['fonts'] as List) {
+      loader.addFont(rootBundle.load((a as Map)['asset'] as String));
+    }
+    await loader.load();
   }
-  await cairo.load();
-  await (FontLoader('MaterialIcons')..addFont(rootBundle.load('fonts/MaterialIcons-Regular.otf'))).load();
   // Scripts the app's own font lacks: on a phone the system brings them.
   final extra = Directory('test_shots/fonts');
   if (extra.existsSync()) {
@@ -27,11 +30,15 @@ Future<void> loadFonts() async {
   }
 }
 
+/// Sets a phone-sized window with real shadows; call [phoneOff] at the end of the test.
 void phone(WidgetTester t, [Size size = const Size(412, 915)]) {
+  debugDisableShadows = false;
   t.view.physicalSize = size * shotRatio;
   t.view.devicePixelRatio = shotRatio;
   addTearDown(t.view.reset);
 }
+
+void phoneOff() => debugDisableShadows = true;
 
 Future<void> settle(WidgetTester t, [int ms = 800]) async {
   for (var i = 0; i < ms ~/ 50; i++) {

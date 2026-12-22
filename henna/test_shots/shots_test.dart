@@ -67,6 +67,7 @@ void main() {
       await shot(t, '${lang}_06_learn');
       await t.pumpWidget(const SizedBox());
       await settle(t, 300);
+      phoneOff();
     });
   }
 }

@@ -389,12 +389,16 @@ void maghribi(Pen p, Body o, bool named) {
   for (final limb in o.limbs) {
     finger(p, limb, 'maghribi', kinds);
   }
+  final teeth = 5 + 2 * r.pick(3);
+  final grid = 3 + r.pick(3);
+  final core = r.pick(3);
+  final rays = 12 + 4 * r.pick(3);
   void tile(double w, double h, bool withName) {
     // Diamonds inside diamonds, edged with teeth.
     p.stage('diamond');
     p.diamond(0, 0, w, h, 4);
     p.diamond(0, 0, w * .92, h * .92, 2);
-    final n = 7;
+    final n = teeth;
     for (final sx in [-1.0, 1.0]) {
       for (final sy in [-1.0, 1.0]) {
         for (var i = 0; i < n; i++) {
@@ -421,7 +425,7 @@ void maghribi(Pen p, Body o, bool named) {
       });
       return;
     }
-    final k = 4;
+    final k = grid;
     for (var i = 0; i < k; i++) {
       for (var j = 0; j < k; j++) {
         final x = (i - j) * w * .74 / k;
@@ -473,20 +477,42 @@ void maghribi(Pen p, Body o, bool named) {
       });
       p.nameBox.addAll([p.e, p.f, size * .92, size * .58]);
     } else {
-      p.ring(16, size * .59, 0, () {
-        p.m(-size * .1, 0);
+      p.ring(rays, size * .59, 0, () {
+        p.m(-size * 1.6 / rays, 0);
         p.l(0, size * .16);
-        p.l(size * .1, 0);
+        p.l(size * 1.6 / rays, 0);
         p.z();
         p.line(2);
         p.diamond(0, size * .045, size * .028, size * .038, 0);
       });
       p.circle(size * .4, 2.6);
-      p.ring(8, size * .06, 0, () {
-        p.diamond(0, -size * .15, size * .058, size * .15, 2.4);
-        p.diamond(0, -size * .15, size * .028, size * .08, 0);
-      });
-      p.dot(0, 0, size * .045);
+      if (core == 0) {
+        p.ring(8, size * .06, 0, () {
+          p.diamond(0, -size * .15, size * .058, size * .15, 2.4);
+          p.diamond(0, -size * .15, size * .028, size * .08, 0);
+        });
+        p.dot(0, 0, size * .045);
+      } else if (core == 1) {
+        for (final turn in [0.0, 45.0]) {
+          p.at(0, 0, turn, 1, () {
+            p.m(-size * .23, -size * .23);
+            p.l(size * .23, -size * .23);
+            p.l(size * .23, size * .23);
+            p.l(-size * .23, size * .23);
+            p.z();
+          });
+        }
+        p.line(2.8);
+        p.ring(8, size * .02, 0, () {
+          p.petal(size * .19, size * .045, 'full');
+        });
+      } else {
+        for (var i = -1; i < 2; i++) {
+          for (var j = -1; j < 2; j++) {
+            p.diamond((i - j) * size * .115, (i + j) * size * .115, size * .1, size * .1, (i + j) % 2 == 0 ? 0 : 2.4);
+          }
+        }
+      }
     }
     p.stage('corners');
     p.ring(8, size * 1.1, 22.5, () {
