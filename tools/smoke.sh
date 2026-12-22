@@ -23,6 +23,20 @@ if [ -s "$OUT/crash.txt" ] || [ ! -s "$OUT/pid.txt" ]; then
 fi
 echo "alive=yes" > "$OUT/status.txt"
 
+# Then use it blindly: 700 random taps, swipes and back presses in one fixed order. Any crash fails the run.
+adb logcat -c
+adb shell monkey -p "$PKG" -s 7 --throttle 120 --pct-syskeys 0 --pct-appswitch 4 --ignore-security-exceptions -v 700 > "$OUT/monkey.txt" 2>&1
+sleep 3
+adb exec-out screencap -p > "$OUT/monkey.png" 2>/dev/null
+adb logcat -d > "$OUT/monkey_logcat.txt"
+grep -n -A40 "FATAL EXCEPTION" "$OUT/monkey_logcat.txt" | grep -A40 -B2 "$PKG" > "$OUT/monkey_crash.txt" || true
+grep -n "E flutter\|E/flutter" "$OUT/monkey_logcat.txt" | head -80 > "$OUT/monkey_flutter.txt" || true
+rm -f "$OUT/monkey_logcat.txt"
+if [ -s "$OUT/monkey_crash.txt" ] || grep -q "CRASH: $PKG" "$OUT/monkey.txt"; then
+  echo "monkey=crash" >> "$OUT/status.txt"; cat "$OUT/monkey_crash.txt"; tail -30 "$OUT/monkey.txt"; exit 1
+fi
+echo "monkey=ok flutter_errors=$(wc -l < "$OUT/monkey_flutter.txt")" >> "$OUT/status.txt"
+
 # Apps that offer "style text in any app" (ACTION_PROCESS_TEXT): open the sheet the way
 # another app would, tap a style, and check the sheet closes without crashing.
 COMP=$( { adb shell cmd package query-activities --brief -a android.intent.action.PROCESS_TEXT -t text/plain 2>/dev/null; adb shell dumpsys package "$PKG" 2>/dev/null | grep -A4 "android.intent.action.PROCESS_TEXT:"; } | tr -d '\r' | grep -oE "$PKG/[A-Za-z0-9_.]+" | head -1)
