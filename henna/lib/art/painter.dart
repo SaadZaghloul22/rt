@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import '../data/look.dart';
 import 'bodies.dart';
 import 'henna.dart';
+import 'pen.dart';
 
 const box = Size(780, 1290);
 
@@ -206,15 +207,15 @@ Future<Uint8List> renderPicture(Look look, String footer, {Ground ground = Groun
 }
 
 /// A design drawn once into a picture, so long lists scroll smoothly.
-class Thumb extends StatefulWidget {
+class DesignThumb extends StatefulWidget {
   final Look look;
-  const Thumb(this.look, {super.key});
+  const DesignThumb(this.look, {super.key});
 
   @override
-  State<Thumb> createState() => _ThumbState();
+  State<DesignThumb> createState() => _DesignThumbState();
 }
 
-class _ThumbState extends State<Thumb> {
+class _DesignThumbState extends State<DesignThumb> {
   static final _cache = LinkedHashMap<Look, ui.Image>();
   ui.Image? _image;
 
@@ -225,7 +226,7 @@ class _ThumbState extends State<Thumb> {
   }
 
   @override
-  void didUpdateWidget(Thumb old) {
+  void didUpdateWidget(DesignThumb old) {
     super.didUpdateWidget(old);
     if (old.look != widget.look) _load();
   }

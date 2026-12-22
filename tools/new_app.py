@@ -61,8 +61,8 @@ EXTRA_DEPS = {
     'kiosk': [AUDIO],
     'haircut': ["google_mlkit_face_detection: '>=0.13.0 <1.0.0'", 'image_picker: ^1.2.0'],
     'henna': ['image_picker: ^1.2.0', GALLERY],
-    'biodata': ['image_picker: ^1.2.0', 'pdf: ^3.11.1', 'printing: ^5.14.2', GALLERY],
-    'beads': ['image_picker: ^1.2.0', 'image: ^4.5.4', 'pdf: ^3.11.1', 'printing: ^5.14.2', GALLERY],
+    'biodata': ['image_picker: ^1.2.0', 'image: ^4.5.4', 'pdf: ^3.11.3', GALLERY],
+    'beads': ['image_picker: ^1.2.0', 'image: ^4.5.4', 'pdf: ^3.11.3', GALLERY],
     'worktalk': ['flutter_tts: ^4.2.3'],
 }
 
@@ -199,6 +199,9 @@ def main(name):
                      ('tools/kit/kit.dart', 'kit/kit.dart'), ('tools/kit/shot_kit.dart', '../test_shots/shot_kit.dart')):
         (lib / dst).parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(ROOT / src, lib / dst)
+    if name in ('henna', 'biodata'):
+        (lib / 'art').mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(ROOT / 'tools/kit/pen.dart', lib / 'art/pen.dart')
     if AUDIO in EXTRA_DEPS.get(name, []):
         shutil.copyfile(ROOT / 'tools/kit/sound.dart', lib / 'kit/sound.dart')
     write(lib / 'ad_ids.dart',

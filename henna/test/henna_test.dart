@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:henna/art/bodies.dart';
 import 'package:henna/art/henna.dart';
 import 'package:henna/art/painter.dart';
+import 'package:henna/art/pen.dart';
 import 'package:henna/data/look.dart';
 import 'package:henna/data/words.dart';
 import 'package:henna/kit/kit.dart';

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../art/henna.dart';
 import '../art/painter.dart';
+import '../art/pen.dart';
 import '../data/look.dart';
 import '../data/words.dart';
 import '../kit/kit.dart';
@@ -141,7 +142,7 @@ class _HomeScreenState extends State<HomeScreen> {
       child: InkWell(
         onTap: () => _open(look),
         child: Stack(fit: StackFit.expand, children: [
-          Padding(padding: const EdgeInsets.fromLTRB(4, 8, 4, 0), child: Thumb(look)),
+          Padding(padding: const EdgeInsets.fromLTRB(4, 8, 4, 0), child: DesignThumb(look)),
           PositionedDirectional(
             top: 2,
             end: 2,

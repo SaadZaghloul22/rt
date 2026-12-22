@@ -34,7 +34,7 @@ const args = (a) => a.replace(/void Function\(\) /g, '').replace(new RegExp(`${T
 const LOCAL = new Set(['cap', 'shape', 'bloom', 'spray', 'tile', 'corners', 'star', 'wide']);
 const inClass = (n) => !LOCAL.has(n);
 
-let made = 0;
+// --- shims ---
 globalThis.Path = function () {
   const d = [];
   const f = (v) => v.toFixed(1);
@@ -43,7 +43,6 @@ globalThis.Path = function () {
     quadraticBezierTo: (a, b, x, y) => d.push(`Q${f(a)} ${f(b)} ${f(x)} ${f(y)}`),
     cubicTo: (a, b, c, e, x, y) => d.push(`C${f(a)} ${f(b)} ${f(c)} ${f(e)} ${f(x)} ${f(y)}`), close: () => d.push('Z'), get d() { return d.join(''); },
   };
-  made++;
   return p;
 };
 for (const k of ['sin', 'cos', 'max', 'min', 'sqrt', 'atan2', 'pow']) globalThis[k] = Math[k];
@@ -56,17 +55,18 @@ Array.prototype.clear = function () { this.length = 0; };
 Array.prototype.removeWhere = function (f) { for (let i = this.length; i--;) if (f(this[i])) this.splice(i, 1); };
 Object.defineProperty(Array.prototype, 'last', { get() { return this[this.length - 1]; } });
 Object.defineProperty(Array.prototype, 'isEmpty', { get() { return this.length === 0; } });
+// --- end shims ---
 
 let code = '';
-for (const f of ['bodies.dart', 'henna.dart']) code += js(readFileSync(join(art, f), 'utf8')) + '\n';
+for (const f of [...['bodies.dart', 'pen.dart', 'henna.dart'].map((f) => join(art, f)), ...(process.env.EXTRA ? [process.env.EXTRA] : [])]) code += js(readFileSync(f, 'utf8')) + '\n';
 // Dart needs no "new"; map literals are already objects.
 code = code.replace(/(?<![\w.])(Limb|Body|Stage|Mark|Pen|Rand)\(/g, 'new $1(').replace(/class new /g, 'class ').replace(/  const wide = \((.*?)\) => (?!\{)/g, '  const wide = ($1) => ');
 code = code.replace(/^  double wide\(double t\) => (.*);$/gm, '  const wide = (t) => $1;').replace(/^  wide\(t\) \{ return (.*); \}$/gm, '  const wide = (t) => $1;');
-writeFileSync('/tmp/henna/engine.js', code);
+if (process.env.CODE) writeFileSync(process.env.CODE, code);
 (0, eval)(code + '\nglobalThis.Pen = Pen;');
 
 const [out, ...items] = process.argv.slice(2);
-const cols = Math.min(items.length, 5), rows = Math.ceil(items.length / cols);
+const cols = Math.min(items.length, 5) || 1, rows = Math.ceil(items.length / cols);
 const INK = process.env.INK || '#5A1E10', SKIN = process.env.SKIN || '#C98C62';
 let svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${780 * cols} ${1290 * rows}"><rect width="100%" height="100%" fill="#F7EFE2"/>`;
 items.forEach((it, i) => {
