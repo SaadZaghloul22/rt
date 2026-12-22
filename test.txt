@@ -1,0 +1,24 @@
+00:00 +0: loading /home/runner/work/rt/rt/zakhrafa/test/zakhrafa_test.dart
+00:00 +0: arabic styles tatweel only between joining letters
+00:00 +1: arabic styles marks follow every Arabic letter
+00:00 +2: arabic styles generate gives many unique results without the input itself
+00:00 +3: latin styles unicode alphabets
+00:00 +4: latin styles English fonts added in 1.1
+00:00 +5: latin styles text art wraps Latin names in a font and Arabic names as typed
+00:00 +6: latin styles random nicknames are short, Latin and varied
+00:00 +7: latin styles upside down reverses
+00:00 +8: latin styles mixed text keeps Arabic as typed
+00:00 +9: latin styles every style maps every letter (no gaps)
+00:00 +10: latin styles visible length ignores combining marks
+00:00 +11: state favourites, recent and copies persist
+00:00 +12: app typing shows styles; tap copies
+00:01 +13: app sample chip, save and saved tab
+00:01 +14: app long-press a symbol adds it to the name
+00:02 +15: app gamer names, clan tag and invisible name
+00:02 +16: app game names cover Arabic and Latin
+00:02 +17: app english interface
+00:02 +18: style text in any app tapping a style returns it to the calling app
+00:02 +19: style text in any app editing regenerates; close returns nothing
+00:02 +20: style text in any app read-only text is copied, then the sheet closes
+00:03 +21: style text in any app home shows the tip once until dismissed
+00:03 +22: All tests passed!
