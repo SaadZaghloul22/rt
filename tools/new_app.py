@@ -30,7 +30,7 @@ APPS = {
     'squishy': dict(package='com.squishy.akalat', ar='سكوشي أكلات', en='Squishy Bites', bg='#FF7A59', splash='#D9552F',
                     about='Soft Arabic snacks to squeeze and collect.', assets=['assets/sounds/']),
     'stickers': dict(package='com.mulsaqat.dahk', ar='ملصقات ضحك', en='Arabic Stickers', bg='#12A150', splash='#0B7238',
-                     about='Original Arabic sticker packs for WhatsApp.', assets=['assets/stickers/']),
+                     about='Original Arabic sticker packs for WhatsApp.', assets=['assets/stickers/'] + [f'assets/stickers/{p}/' for p in ('shay', 'jamal', 'sambousa', 'rodood', 'shoghl', 'monasbat')]),
     'haircut': dict(package='com.qassa.washak', ar='قصة لوشك', en='Haircut Finder', bg='#1F3A5F', splash='#14263F',
                     about='Finds your face shape on the phone and suggests matching haircuts.', assets=[]),
     'remote': dict(package='com.remote.ashaa', ar='ريموت البيت', en='Home IR Remote', bg='#2B2F77', splash='#1B1E52',
@@ -95,6 +95,7 @@ def pubspec(name, app):
         version = re.search(r'^version:\s*(\S+)', path.read_text(encoding='utf-8'), re.M).group(1)
     extra = ''.join(f'  {d}\n' for d in EXTRA_DEPS.get(name, []))
     assets = ''.join(f'    - {a}\n' for a in app['assets'])
+    driven = '  integration_test:\n    sdk: flutter\n' if (ROOT / name / 'integration_test').exists() else ''
     write(path, f'''name: {name}
 description: "{app['about']}"
 publish_to: 'none'
@@ -118,7 +119,7 @@ dependencies:
 dev_dependencies:
   flutter_test:
     sdk: flutter
-  flutter_lints: ^6.0.0
+{driven}  flutter_lints: ^6.0.0
 
 flutter:
   uses-material-design: true
