@@ -51,7 +51,7 @@ Pen ornament(String kind, int seed) {
     _frame(p, 19, .8);
   } else if (kind == 'roses') {
     // Both on the side where lines end; the page is mirrored for Urdu and Arabic.
-    vine(p, [pageW + 10, 250, 520, 170, 540, 92, 470, 40, 380, 44, 290, 10], .52, false);
+    vine(p, [pageW + 10, 250, 522, 170, 542, 92, 486, 36, 420, 18, 350, -12], .52, false);
     vine(p, [pageW + 12, pageH - 170, 556, pageH - 116, 560, pageH - 62, 500, pageH - 26, 420, pageH - 32, 330, pageH - 6], .4, false);
     p.stage('line');
     _frame(p, 16, 1);

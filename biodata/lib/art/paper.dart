@@ -241,7 +241,7 @@ class Paper extends StatelessWidget {
                   padding: const EdgeInsets.only(top: 3),
                   child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                     if (l.label.isNotEmpty) Text(l.label, style: quiet.copyWith(fontSize: s.size * .9)),
-                    Text(l.value),
+                    _value(l.value),
                   ]),
                 )
               : Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -249,10 +249,17 @@ class Paper extends StatelessWidget {
                     Expanded(flex: narrow ? 42 : 34, child: Text(l.label, style: quiet)),
                     const SizedBox(width: 8),
                   ],
-                  Expanded(flex: narrow ? 58 : 66, child: Text(l.value)),
+                  Expanded(flex: narrow ? 58 : 66, child: _value(l.value)),
                 ]),
       ]),
     );
+  }
+
+  /// Phone numbers, heights and blood groups keep their order on an Urdu or Arabic page.
+  Widget _value(String text) {
+    final rtl = bio.lang == 'ur' || bio.lang == 'ar';
+    if (!rtl || RegExp('[\u0590-\u08FF]').hasMatch(text)) return Text(text);
+    return Text(text, textDirection: TextDirection.ltr, textAlign: TextAlign.right);
   }
 
   Widget _picture(Design d, double w, double h, BorderRadius shape, {Color? edge}) => Container(
