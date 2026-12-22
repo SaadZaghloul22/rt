@@ -1,0 +1,3 @@
+00:00 +0: loading /home/runner/work/rt/rt/citizen/test_shots/shots_test.dart
+00:00 +0: screenshots
+00:06 +1: All tests passed!
