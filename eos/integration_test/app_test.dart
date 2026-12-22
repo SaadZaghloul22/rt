@@ -32,6 +32,11 @@ void main() {
 
     await tester.enterText(find.byKey(const Key('wage')), '12500');
     await settle(tester, 500);
+    // The keyboard covers the button until it is closed.
+    FocusManager.instance.primaryFocus?.unfocus();
+    await settle(tester);
+    await tester.ensureVisible(find.byKey(const Key('calculate')));
+    await settle(tester, 500);
     await tester.tap(find.byKey(const Key('calculate')));
     await settle(tester, 1500);
     expect(find.byKey(const Key('result-total')), findsOneWidget);
