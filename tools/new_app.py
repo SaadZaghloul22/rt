@@ -44,6 +44,7 @@ EXTRA_DEPS = {
     'tablon': [AUDIO],
     'squishy': [AUDIO],
     'kiosk': [AUDIO],
+    'haircut': ["google_mlkit_face_detection: '>=0.13.0 <1.0.0'", 'image_picker: ^1.2.0'],
 }
 
 DENSITIES = {'mdpi': 1, 'hdpi': 1.5, 'xhdpi': 2, 'xxhdpi': 3, 'xxxhdpi': 4}
