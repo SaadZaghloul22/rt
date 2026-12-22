@@ -1,0 +1,29 @@
+00:00 +0: loading /home/runner/work/rt/rt/eos/test/eos_test.dart
+00:00 +0: Saudi (Art. 84/85/87) 8 years, 10,000, employer → 55,000
+00:00 +1: Saudi (Art. 84/85/87) resignation thresholds
+00:00 +2: Saudi (Art. 84/85/87) article 87 full, article 80 and probation nothing
+00:00 +3: Saudi (Art. 84/85/87) fractions of a year count
+00:00 +4: UAE (Art. 51) 3 years on 5,000 basic → 10,500
+00:00 +5: UAE (Art. 51) 7 years on 6,000 → 33,000; resignation the same
+00:00 +6: UAE (Art. 51) under one year and probation: nothing
+00:00 +7: UAE (Art. 51) capped at two years of wage
+00:00 +8: Kuwait (Art. 51/52/53) 7 years on 600 → 15 days ÷ 26 for five years + a month for two
+00:00 +9: Kuwait (Art. 51/52/53) resignation tiers
+00:00 +10: Kuwait (Art. 51/52/53) marriage resignation full, Art. 41(a) nothing, capped at 18 months
+00:00 +11: Qatar (Art. 54) 3 years on 10,000 basic → 21,000
+00:00 +12: Qatar (Art. 54) under a year and Art. 61: nothing; fractions count
+00:00 +13: Bahrain (Art. 116) 6 years on 500 → 750 + 1,500; resignation the same
+00:00 +14: Bahrain (Art. 116) part of a year counts; Art. 107 nothing
+00:00 +15: Oman (old law before 31 Jul 2023, new law after) Ministry example: from 1 Aug 2021 on RO 500 → half a month a year, then a month a year
+00:00 +16: Oman (old law before 31 Jul 2023, new law after) long service before 2023 uses the old tiers
+00:00 +17: Oman (old law before 31 Jul 2023, new law after) service from 19 Jul 2027 is left to the savings system
+00:00 +18: Oman (old law before 31 Jul 2023, new law after) excluded days come off the later period first
+00:00 +19: service and helpers dates inclusive, excluded days removed
+00:00 +20: service and helpers leave pay and number parsing
+00:00 +21: service and helpers every text exists in both languages
+00:00 +22: state history persists, survives bad data
+00:00 +23: calculator end to end (English)
+00:01 +24: about page lists official government sources and non-affiliation
+00:01 +25: picking Kuwait shows its wage label and resignation tiers
+00:01 +26: official source links are gov domains
+00:01 +27: All tests passed!
