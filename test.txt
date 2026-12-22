@@ -1,0 +1,37 @@
+00:00 +0: loading /home/runner/work/rt/rt/kiosk/test/app_test.dart
+00:00 +0: (setUpAll)
+00:00 +0: goods, people and pictures fit together
+00:00 +1: orders read like speech
+00:00 +2: twenty owners run the kiosk for thirty days
+seed 0: sold 13038, drawer 849, stars 5.0, upgrades 9, debts 3, best day 840
+seed 1: sold 12594, drawer 736, stars 5.0, upgrades 9, debts 1, best day 800
+seed 2: sold 12135, drawer 614, stars 5.0, upgrades 9, debts 3, best day 705
+seed 3: sold 12078, drawer 1238, stars 5.0, upgrades 8, debts 3, best day 715
+seed 4: sold 13615, drawer 903, stars 4.95, upgrades 9, debts 3, best day 885
+seed 5: sold 12754, drawer 619, stars 5.0, upgrades 9, debts 2, best day 810
+seed 6: sold 12478, drawer 1393, stars 5.0, upgrades 8, debts 2, best day 801
+seed 7: sold 12388, drawer 1407, stars 5.0, upgrades 8, debts 3, best day 813
+seed 8: sold 12840, drawer 557, stars 5.0, upgrades 9, debts 1, best day 725
+seed 9: sold 13807, drawer 830, stars 5.0, upgrades 9, debts 2, best day 780
+seed 10: sold 12877, drawer 745, stars 5.0, upgrades 9, debts 1, best day 725
+seed 11: sold 12267, drawer 615, stars 5.0, upgrades 9, debts 3, best day 720
+seed 12: sold 13413, drawer 716, stars 5.0, upgrades 9, debts 1, best day 755
+seed 13: sold 11887, drawer 1159, stars 5.0, upgrades 8, debts 3, best day 667
+seed 14: sold 12280, drawer 753, stars 5.0, upgrades 9, debts 3, best day 735
+seed 15: sold 13323, drawer 938, stars 5.0, upgrades 9, debts 1, best day 820
+seed 16: sold 13132, drawer 579, stars 5.0, upgrades 9, debts 5, best day 855
+seed 17: sold 12572, drawer 691, stars 5.0, upgrades 9, debts 1, best day 1060
+seed 18: sold 12078, drawer 1029, stars 5.0, upgrades 8, debts 3, best day 830
+seed 19: sold 12871, drawer 701, stars 5.0, upgrades 9, debts 2, best day 845
+00:00 +3: money adds up over a day
+00:00 +4: every happening has an answer that is always possible, and says something
+00:00 +5: wrong goods, short change and too much change
+00:00 +6: a customer who waits too long goes
+00:00 +7: a day left in the middle starts again
+00:00 +8: a broken save starts fresh instead of crashing
+save: type 'String' is not a subtype of type 'int' in type cast
+00:00 +9: day one by hand
+00:04 +10: nothing overflows on a small phone, text x1.0
+00:09 +11: nothing overflows on a small phone, text x1.35
+00:13 +12: (tearDownAll)
+00:13 +12: All tests passed!

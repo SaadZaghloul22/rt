@@ -1,0 +1,7 @@
+Analyzing kiosk...                                              
+
+   info • Don't use 'BuildContext's across async gaps. Try rewriting the code to not use the 'BuildContext', or guard the use with a 'mounted' check • test_shots/shots_test.dart:41:71 • use_build_context_synchronously
+   info • Don't use 'BuildContext's across async gaps. Try rewriting the code to not use the 'BuildContext', or guard the use with a 'mounted' check • test_shots/shots_test.dart:44:54 • use_build_context_synchronously
+   info • Don't use 'BuildContext's across async gaps. Try rewriting the code to not use the 'BuildContext', or guard the use with a 'mounted' check • test_shots/shots_test.dart:46:72 • use_build_context_synchronously
+
+3 issues found. (ran in 13.4s)
