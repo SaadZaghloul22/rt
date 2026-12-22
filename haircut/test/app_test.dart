@@ -128,7 +128,13 @@ void main() {
 
       Future<void> tapKey(String key) async {
         final f = find.byKey(Key(key));
-        if (f.evaluate().isEmpty) await t.scrollUntilVisible(f, 100, scrollable: find.byType(Scrollable).first);
+        final page = find.byType(Scrollable).first;
+        for (final step in [120.0, -120.0]) {
+          for (var i = 0; i < 25 && f.evaluate().isEmpty; i++) {
+            await t.drag(page, Offset(0, -step), warnIfMissed: false);
+            await t.pump(const Duration(milliseconds: 50));
+          }
+        }
         await t.ensureVisible(f);
         await t.pump();
         await t.tap(f);
