@@ -49,7 +49,7 @@ APPS = {
     'worktalk': dict(package='com.kalam.shoghl', ar='كلام الشغل', en='Work Talk Arabic', bg='#E4572E', splash='#A63A1B',
                      labels={'ur': 'کام کی عربی', 'hi': 'काम की अरबी', 'bn': 'কাজের আরবি', 'in': 'Arab Kerja', 'fil': 'Arabic sa Trabaho'},
                      about='Picture and voice phrases between Arabic-speaking homes and the people who work there.', assets=['assets/data/']),
-    'citizen': dict(package='com.jinsiya.bilarabi', ar='امتحان الجنسية', en='Citizenship Test in Arabic', bg='#12284B', splash='#0B1930',
+    'citizen': dict(package='com.jinsiya.bilarabi', ar='امتحان الجنسية', en='Citizenship Test in Arabic', bg='#E3B64C', splash='#12284B',
                     about='German and US citizenship questions with Arabic translation and explanation.', assets=['assets/data/']),
 }
 
@@ -64,6 +64,7 @@ EXTRA_DEPS = {
     'biodata': ['image_picker: ^1.2.0', 'image: ^4.5.4', 'pdf: ^3.11.3', GALLERY],
     'beads': ['image_picker: ^1.2.0', 'image: ^4.5.4', 'pdf: ^3.11.3', GALLERY],
     'worktalk': ['flutter_tts: ^4.2.3'],
+    'citizen': ['flutter_tts: ^4.2.3'],
 }
 
 # Fonts besides Cairo: family, then the files in assets/fonts.
