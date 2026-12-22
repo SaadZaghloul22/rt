@@ -26,7 +26,7 @@ APPS = {
     'fareeqen': dict(package='com.qaada.fareeqen', ar='فريقين', en='Two Teams Quiz', bg='#5B2A86', splash='#3D1A5E',
                      about='Two-team quiz and party challenges on one phone.', assets=['assets/data/']),
     'tablon': dict(package='com.tablon.simulator', ar='محاكي الطبلون', en='Dashboard Simulator', bg='#14181F', splash='#0B0E13',
-                   about='Car dashboard simulator that explains every warning light.', assets=[]),
+                   about='Car dashboard simulator that explains every warning light.', assets=['assets/symbols/', 'assets/sounds/']),
     'squishy': dict(package='com.squishy.akalat', ar='سكوشي أكلات', en='Squishy Bites', bg='#FF7A59', splash='#D9552F',
                     about='Soft Arabic snacks to squeeze and collect.', assets=['assets/sounds/']),
     'stickers': dict(package='com.mulsaqat.dahk', ar='ملصقات ضحك', en='Arabic Stickers', bg='#12A150', splash='#0B7238',
@@ -39,8 +39,11 @@ APPS = {
                   about='Run a small neighbourhood kiosk and deal with its customers.', assets=['assets/data/']),
 }
 
+AUDIO = 'audioplayers: ^6.5.0'
 EXTRA_DEPS = {
-    'squishy': ['audioplayers: ^6.5.0'],
+    'tablon': [AUDIO],
+    'squishy': [AUDIO],
+    'kiosk': [AUDIO],
 }
 
 DENSITIES = {'mdpi': 1, 'hdpi': 1.5, 'xhdpi': 2, 'xxhdpi': 3, 'xxxhdpi': 4}
@@ -167,6 +170,8 @@ def main(name):
                      ('tools/kit/kit.dart', 'kit/kit.dart'), ('tools/kit/shot_kit.dart', '../test_shots/shot_kit.dart')):
         (lib / dst).parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(ROOT / src, lib / dst)
+    if AUDIO in EXTRA_DEPS.get(name, []):
+        shutil.copyfile(ROOT / 'tools/kit/sound.dart', lib / 'kit/sound.dart')
     write(lib / 'ad_ids.dart',
           "// Written by tools/new_app.py from ADMOB.json.\nimport 'ads/ads.dart';\n\n"
           f"const adIds = AdIds('{ads['banner']}', '{ads['interstitial']}');\n")
