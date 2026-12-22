@@ -15,7 +15,7 @@ const names = {'ar': 'نورة', 'en': 'Sara', 'ur': 'عائشہ', 'hi': 'प्
 void main() {
   for (final lang in spoken) {
     testWidgets('screenshots $lang', (t) async {
-      await loadFonts();
+      await t.runAsync(loadFonts);
       phone(t);
       SharedPreferences.setMockInitialValues({'name': names[lang]!});
       final prefs = await SharedPreferences.getInstance();

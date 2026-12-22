@@ -13,7 +13,7 @@ import 'shot_kit.dart';
 void main() {
   for (final lang in spoken) {
     testWidgets('screenshots $lang', (t) async {
-      await loadFonts();
+      await t.runAsync(loadFonts);
       phone(t);
       SharedPreferences.setMockInitialValues({});
       final prefs = await SharedPreferences.getInstance();

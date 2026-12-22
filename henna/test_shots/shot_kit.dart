@@ -12,6 +12,7 @@ final shotKey = GlobalKey();
 const shotRatio = 2.625;
 
 /// Every font in the app's pubspec, and the icons.
+/// Inside a testWidgets body call it through `t.runAsync`, or it waits forever.
 Future<void> loadFonts() async {
   for (final f in jsonDecode(await rootBundle.loadString('FontManifest.json')) as List) {
     final loader = FontLoader((f as Map)['family'] as String);
