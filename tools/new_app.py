@@ -36,7 +36,7 @@ APPS = {
     'remote': dict(package='com.remote.ashaa', ar='ريموت البيت', en='Home IR Remote', bg='#2B2F77', splash='#1B1E52',
                    about='Infrared remote for ACs, TVs and receivers.', assets=['assets/data/']),
     'kiosk': dict(package='com.sahib.kiosk', ar='صاحب الكشك', en='Kiosk Owner', bg='#C8452D', splash='#8F2D1B',
-                  about='Run a small neighbourhood kiosk and deal with its customers.', assets=['assets/data/']),
+                  about='Run a small neighbourhood kiosk and deal with its customers.', assets=['assets/art/', 'assets/sounds/']),
 }
 
 AUDIO = 'audioplayers: ^6.5.0'
