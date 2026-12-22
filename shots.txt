@@ -1,0 +1,8 @@
+00:00 +0: loading /home/runner/work/rt/rt/beads/test_shots/shots_test.dart
+00:00 +0: screenshots en
+00:03 +1: screenshots de
+00:05 +2: screenshots fr
+00:07 +3: screenshots es
+00:10 +4: screenshots ja
+00:12 +5: screenshots ar
+00:14 +6: All tests passed!
