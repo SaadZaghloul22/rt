@@ -128,15 +128,13 @@ void main() {
 
       Future<void> tapKey(String key) async {
         final f = find.byKey(Key(key));
-        final page = find.byType(Scrollable).first;
-        for (final step in [120.0, -120.0]) {
-          for (var i = 0; i < 25 && f.evaluate().isEmpty; i++) {
-            await t.drag(page, Offset(0, -step), warnIfMissed: false);
-            await t.pump(const Duration(milliseconds: 50));
+        for (final step in [90.0, -90.0]) {
+          for (var i = 0; i < 40 && f.hitTestable().evaluate().isEmpty; i++) {
+            await t.drag(find.byType(Scrollable).first, Offset(0, -step), warnIfMissed: false);
+            await t.pump(const Duration(milliseconds: 60));
           }
         }
-        await t.ensureVisible(f);
-        await t.pump();
+        await settle(t, 3);
         await t.tap(f);
         await settle(t);
       }
