@@ -58,9 +58,12 @@ class _WordsScreenState extends State<WordsScreen> {
                     onTap: () => speak(context, widget.voice, list[i].german, german: true, slow: true),
                     child: Row(textDirection: TextDirection.ltr, children: [
                       const Padding(padding: EdgeInsets.all(10), child: Icon(Icons.volume_up_rounded, color: Pal.arabic, size: 22)),
-                      Expanded(child: Foreign(list[i].german, style: const TextStyle(fontSize: 16.5, height: 1.5, fontWeight: FontWeight.w700, color: Pal.ink))),
+                      Expanded(
+                        flex: 6,
+                        child: FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Foreign(list[i].german, style: const TextStyle(fontSize: 16.5, height: 1.5, fontWeight: FontWeight.w700, color: Pal.ink))),
+                      ),
                       const SizedBox(width: 10),
-                      Flexible(child: Text(list[i].arabic, textAlign: TextAlign.right, style: const TextStyle(fontSize: 16, height: 1.5, fontWeight: FontWeight.w600, color: Pal.arabic))),
+                      Expanded(flex: 5, child: Text(list[i].arabic, textAlign: TextAlign.right, style: const TextStyle(fontSize: 16, height: 1.5, fontWeight: FontWeight.w600, color: Pal.arabic))),
                     ]),
                   ),
                 ),

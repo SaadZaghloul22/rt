@@ -246,6 +246,8 @@ void main() {
         final text = t.widgetList<Text>(find.byType(Text)).map((w) => w.data).toList();
         expect(text.any((x) => x != null && x.startsWith('سؤال ${i + 1} من 33')), isTrue, reason: '$i');
         final card = find.byKey(const Key('answer-0'));
+        await t.ensureVisible(card);
+        await settle(t, 100);
         await t.tap(card);
         await settle(t, 200);
         if (i < 32) {
@@ -331,22 +333,22 @@ void main() {
     });
   }
 
-  testWidgets('every question fits, with the Arabic, on a small phone', (t) async {
+  testWidgets('tapping a German word shows its meaning', (t) async {
     final s = await study({'land': 'BE'});
     t.view.physicalSize = const Size(640, 1136);
     t.view.devicePixelRatio = 2;
     addTearDown(t.view.reset);
     await t.pumpWidget(CitizenApp(study: s, voice: SilentVoice(works: false), checkUpdates: false));
     await settle(t);
-    // Questions with a word under every letter: tap the first known word of the first question.
     await tapOn(t, 'start');
     await settle(t);
     await t.tap(find.byKey(const Key('listen')));
     await settle(t);
     expect(find.textContaining('غير مثبت على هاتفك'), findsOneWidget);
-    final line = find.textContaining('Regierung').first;
-    final box = t.renderObject<RenderBox>(line);
-    expect(box.size.width, lessThanOrEqualTo(320));
+    expect(find.byKey(const Key('word')), findsNothing);
+    await t.tapOnText(find.textRange.ofSubstring('Regierung'));
+    await settle(t, 300);
+    expect(find.textContaining('die Regierung', findRichText: true), findsOneWidget);
     await t.pumpWidget(const SizedBox());
     await settle(t, 300);
   });

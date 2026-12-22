@@ -49,7 +49,7 @@ void main() {
     // One question, answered, with a word opened.
     await tapOn(t, 'topic-state');
     await settle(t);
-    while (find.textContaining('Welches Tier ist das Wappentier').evaluate().isEmpty) {
+    while (find.textContaining('zuständig für die Auslegung').evaluate().isEmpty) {
       final next = find.byKey(const Key('next'));
       if (next.evaluate().isEmpty) {
         await t.tap(find.byKey(const Key('answer-0')));
@@ -59,7 +59,9 @@ void main() {
       await t.tap(next);
       await settle(t, 200);
     }
-    await t.tap(find.byKey(const Key('answer-1')));
+    await t.tapOnText(find.textRange.ofSubstring('Grundgesetzes'));
+    await settle(t, 300);
+    await t.tap(find.byKey(const Key('answer-2')));
     await settle(t);
     await shot(t, 'ar_02_question');
     await goBack(t);
@@ -90,6 +92,8 @@ void main() {
     await t.scrollUntilVisible(find.byKey(const Key('america')), -300, scrollable: find.byType(Scrollable).first);
     await settle(t);
     await t.tap(find.byKey(const Key('america')));
+    await settle(t);
+    await t.drag(find.byType(Scrollable).first, const Offset(0, 900));
     await settle(t);
     await shot(t, 'ar_07_america');
     await tapOn(t, 'topic-a');

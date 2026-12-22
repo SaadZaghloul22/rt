@@ -26,6 +26,7 @@ class CivicsScreen extends StatefulWidget {
 }
 
 class _CivicsScreenState extends State<CivicsScreen> {
+  static const _count = TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: Pal.gold);
   final _scroll = ScrollController(), _mine = TextEditingController();
   int _at = 0, _right = 0, _wrong = 0;
   bool _open = false, _over = false;
@@ -71,7 +72,14 @@ class _CivicsScreenState extends State<CivicsScreen> {
         Center(
           child: Padding(
             padding: const EdgeInsetsDirectional.only(end: 16),
-            child: Text(widget.interview ? '✓ $_right   ✗ $_wrong' : '${_at + 1} / $n', textDirection: TextDirection.ltr, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: Pal.gold)),
+            child: widget.interview
+                ? Row(textDirection: TextDirection.ltr, children: [
+                    const Icon(Icons.check_rounded, size: 19, color: Pal.gold),
+                    Text(' $_right   ', style: _count),
+                    const Icon(Icons.close_rounded, size: 19, color: Pal.gold),
+                    Text(' $_wrong', style: _count),
+                  ])
+                : Text('${_at + 1} / $n', textDirection: TextDirection.ltr, style: _count),
           ),
         ),
       ]),
@@ -80,7 +88,9 @@ class _CivicsScreenState extends State<CivicsScreen> {
           padding: const EdgeInsets.fromLTRB(18, 12, 18, 18),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Row(children: [
-              Expanded(child: Text('السؤال ${c.number} من 128${c.senior ? ' ★' : ''}', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: Pal.soft))),
+              Text('السؤال ${c.number} من 128', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: Pal.soft)),
+              if (c.senior) const Padding(padding: EdgeInsetsDirectional.only(start: 6), child: Icon(Icons.star_rounded, size: 18, color: Pal.gold)),
+              const Spacer(),
               IconButton(key: const Key('listen'), tooltip: 'استمع', onPressed: () => speak(context, widget.voice, c.text, german: false), icon: const Icon(Icons.volume_up_rounded, color: Pal.arabic)),
             ]),
             Foreign(c.text, style: const TextStyle(fontSize: 21, height: 1.45, fontWeight: FontWeight.w700, color: Pal.ink)),

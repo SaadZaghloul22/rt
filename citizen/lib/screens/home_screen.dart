@@ -234,7 +234,8 @@ class HomeScreen extends StatelessWidget {
           child: SwitchListTile(
             key: const Key('senior'),
             activeTrackColor: Pal.arabic,
-            title: const Text('القائمة القصيرة ★ (20 سؤالًا)', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: Pal.ink)),
+            secondary: const Icon(Icons.star_rounded, color: Pal.gold, size: 28),
+            title: const Text('القائمة القصيرة (20 سؤالًا)', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: Pal.ink)),
             subtitle: const Text('لمن عمره 65 سنة أو أكثر ومعه الإقامة الدائمة منذ 20 سنة', style: TextStyle(fontSize: 13.5, height: 1.5)),
             value: study.senior,
             onChanged: (v) => study.choose(senior: v),

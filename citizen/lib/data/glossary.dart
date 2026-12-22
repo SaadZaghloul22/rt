@@ -128,6 +128,9 @@ der Feiertag|feiertag|يوم العطلة
 Weihnachten|weihnachten|عيد الميلاد
 Ostern|ostern|عيد الفصح
 die Flagge|flagge,landesflagge|العلم
+das Wappentier|wappentier|حيوان الشعار
+die Auslegung|auslegung|التفسير
+zuständig|zuständig|مسؤول أو مختص
 die Diskriminierung|diskriminierung|التمييز
 die Toleranz|toleranz|التسامح
 die Zwangsarbeit|zwangsarbeit|العمل القسري

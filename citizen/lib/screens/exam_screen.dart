@@ -24,10 +24,11 @@ class ExamScreen extends StatefulWidget {
 }
 
 class _ExamScreenState extends State<ExamScreen> {
+  static const _cell = 44.0;
   late final List<Question> _questions = widget.study.exam(widget.random ?? Random());
   late final List<int?> _answers = List.filled(_questions.length, null);
   late final DateTime _end = widget.study.now().add(const Duration(minutes: Study.examMinutes));
-  final _scroll = ScrollController();
+  final _scroll = ScrollController(), _strip = ScrollController();
   Timer? _clock;
   int _at = 0;
   Duration _left = const Duration(minutes: Study.examMinutes);
@@ -48,12 +49,18 @@ class _ExamScreenState extends State<ExamScreen> {
     _clock?.cancel();
     widget.voice.stop();
     _scroll.dispose();
+    _strip.dispose();
     super.dispose();
   }
 
   void _go(int i) {
     widget.voice.stop();
     if (_scroll.hasClients) _scroll.jumpTo(0);
+    if (_strip.hasClients) {
+      // Keep the current number in sight.
+      final at = (i * _cell - _strip.position.viewportDimension / 2 + _cell).clamp(0.0, _strip.position.maxScrollExtent);
+      _strip.animateTo(at, duration: const Duration(milliseconds: 250), curve: Curves.easeOut);
+    }
     setState(() => _at = i.clamp(0, _questions.length - 1));
   }
 
@@ -122,6 +129,8 @@ class _ExamScreenState extends State<ExamScreen> {
           SizedBox(
             height: 54,
             child: ListView.builder(
+              controller: _strip,
+              itemExtent: _cell,
               scrollDirection: Axis.horizontal,
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
               itemCount: n,
@@ -134,7 +143,7 @@ class _ExamScreenState extends State<ExamScreen> {
                     key: Key('to-$i'),
                     borderRadius: BorderRadius.circular(10),
                     onTap: () => _go(i),
-                    child: SizedBox(width: 38, child: Center(child: Text('${i + 1}', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: i == _at ? Colors.white : Pal.ink)))),
+                    child: Center(child: Text('${i + 1}', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: i == _at ? Colors.white : Pal.ink))),
                   ),
                 ),
               ),
@@ -216,12 +225,12 @@ class ExamResult extends StatelessWidget {
                   Foreign(q.text, style: const TextStyle(fontSize: 16, height: 1.5, fontWeight: FontWeight.w700, color: Pal.ink)),
                   Text(q.arabic, style: const TextStyle(fontSize: 15, height: 1.6, fontWeight: FontWeight.w600, color: Pal.arabic)),
                   const SizedBox(height: 8),
-                  Foreign('✓ ${q.answers[q.right]}', style: const TextStyle(fontSize: 15.5, height: 1.5, fontWeight: FontWeight.w700, color: Pal.green)),
+                  _mark(Icons.check_rounded, q.answers[q.right], Pal.green, FontWeight.w700),
                   Text(q.arabicAnswers[q.right], style: const TextStyle(fontSize: 14.5, height: 1.6, color: Pal.green)),
                   const SizedBox(height: 4),
                   a == null
                       ? const Text('لم تجب عن هذا السؤال', style: TextStyle(fontSize: 14.5, height: 1.6, color: Pal.red))
-                      : Foreign('✗ ${q.answers[a]}', style: const TextStyle(fontSize: 15, height: 1.5, color: Pal.red)),
+                      : _mark(Icons.close_rounded, q.answers[a], Pal.red, FontWeight.w500),
                 ]),
               ),
             ),
@@ -229,4 +238,9 @@ class ExamResult extends StatelessWidget {
       ]),
     );
   }
+
+  Widget _mark(IconData icon, String text, Color color, FontWeight weight) => Row(textDirection: TextDirection.ltr, crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Padding(padding: const EdgeInsets.only(top: 2, right: 6), child: Icon(icon, size: 20, color: color)),
+        Expanded(child: Foreign(text, style: TextStyle(fontSize: 15.5, height: 1.5, fontWeight: weight, color: color))),
+      ]);
 }
