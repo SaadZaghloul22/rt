@@ -172,7 +172,7 @@ void main() {
         expect(desk.bios.single.lang, lang);
         Future<void> see(String key) async {
           await t.scrollUntilVisible(find.byKey(Key(key)), 120, scrollable: find.descendant(of: find.byKey(const Key('form')), matching: find.byType(Scrollable)).first);
-          await settle(t, 200);
+          await settle(t);
         }
 
         await see('f-name');

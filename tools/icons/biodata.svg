@@ -8,12 +8,12 @@
     <path d="M45.600 45.600 a6.600 6.600 0 0 1 12.800 0 a8.200 8.200 0 0 1 -12.800 0 Z" fill="#0F5A4A"/>
     <path d="M40 54 H64 M40 60.500 H58 M40 67 H52" stroke="#9CBFB2" stroke-width="3" stroke-linecap="round"/>
   </g>
-  <g fill="none" stroke-width="5.200">
+  <g transform="translate(8.500 9) scale(.82)"><g fill="none" stroke-width="5.200">
     <circle cx="66" cy="72" r="11" stroke="#0F5A4A" stroke-width="10"/>
     <circle cx="79" cy="72" r="11" stroke="#0F5A4A" stroke-width="10"/>
     <circle cx="66" cy="72" r="11" stroke="#F0C765"/>
     <circle cx="79" cy="72" r="11" stroke="#FFFBF0"/>
     <path d="M72.500 63.200 A11 11 0 0 1 77 72" stroke="#F0C765"/>
   </g>
-  <path d="M66 54.800 l4 4.600 l-4 4.400 l-4 -4.400 Z" fill="#BDEBDD"/>
+  <path d="M66 54.800 l4 4.600 l-4 4.400 l-4 -4.400 Z" fill="#BDEBDD"/></g>
 </svg>

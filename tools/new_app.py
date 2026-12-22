@@ -42,7 +42,7 @@ APPS = {
                   about='Draws new henna designs, with a name hidden inside, and teaches them step by step.', assets=['assets/fonts/']),
     'biodata': dict(package='com.rishta.nikahbiodata', ar='سيرة الزواج', en='Nikah Biodata', bg='#0F5A4A', splash='#0A3F34',
                     labels={'ur': 'نکاح بائیو ڈیٹا', 'hi': 'निकाह बायोडाटा', 'bn': 'বিয়ের বায়োডাটা', 'in': 'CV Taaruf'},
-                    about='Makes a one-page marriage biodata as a PDF or picture, in five languages.', assets=['assets/art/']),
+                    about='Makes a one-page marriage biodata as a PDF or picture, in six languages.', assets=[]),
     'beads': dict(package='com.photobeads.pattern', ar='صورتك بالخرز', en='Fuse Bead Pattern', bg='#22306B', splash='#161F48',
                   labels={'de': 'Bügelperlen Vorlagen', 'fr': 'Perles à repasser', 'es': 'Patrones de Beads', 'ja': 'アイロンビーズ図案'},
                   about='Turns a photo into a fuse-bead pattern with bead counts per colour.', assets=['assets/data/']),

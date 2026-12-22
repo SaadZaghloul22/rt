@@ -1,5 +1,5 @@
 name: biodata
-description: "Makes a one-page marriage biodata as a PDF or picture, in five languages."
+description: "Makes a one-page marriage biodata as a PDF or picture, in six languages."
 publish_to: 'none'
 version: 1.0.0+1
 
@@ -29,8 +29,6 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
-  assets:
-    - assets/art/
   fonts:
     - family: Cairo
       fonts:

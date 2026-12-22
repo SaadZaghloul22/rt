@@ -1,7 +1,5 @@
 // ignore_for_file: unnecessary_this
 // The decorations of the biodata pages, in page units (595 x 842, an A4 sheet).
-import 'dart:math';
-
 import 'pen.dart';
 
 const pageW = 595.0;
