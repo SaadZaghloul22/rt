@@ -114,11 +114,16 @@ void main() {
         List<int> p(AcState s, {bool starting = false}) => codes.signal(codes.acSignal(a, s.key, starting: starting)).pattern;
         const cool = AcState(on: true, temp: 18), warm = AcState(on: true, temp: 28), heat = AcState(on: true, temp: 28, mode: AcMode.heat);
         expect(p(cool), isNot(p(warm)), reason: a.id);
-        expect(a.modes.contains('H'), isNot('SHARP_AC_2' == a.id), reason: a.id);
         if (a.modes.contains('H')) expect(p(warm), isNot(p(heat)), reason: a.id);
         expect(a.minTemp, inInclusiveRange(16, 18), reason: a.id);
         expect(p(const AcState(on: true)), isNot(codes.signal(a.off).pattern), reason: '${a.id} runs and stops');
       }
+    });
+
+    test('modes a unit does not have are not offered', () {
+      expect({for (final a in codes.ac.values) if (!a.modes.contains('H')) a.id}, {'SHARP_AC_2', 'DELONGHI_AC'});
+      expect(codes.ac.values.every((a) => a.modes.contains('C')), isTrue);
+      expect(codes.ac['COOLIX']!.minTemp, 17);
     });
 
     test('every brand and protocol the lists name exists', () {

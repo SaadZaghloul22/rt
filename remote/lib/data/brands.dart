@@ -139,7 +139,7 @@ class Candidate {
 List<Candidate> candidatesFor(Codes codes, Kind kind, String brand) {
   if (kind == Kind.ac) {
     final own = acBrands[brand] ?? const <String>[];
-    final rest = [...acCommon, ...codes.ac.keys].toSet().difference(own.toSet());
+    final rest = {...acCommon, ...codes.ac.keys}.difference(own.toSet());
     return [for (final p in own) Candidate('ac:$p', documented: true), for (final p in rest) Candidate('ac:$p', documented: false)];
   }
   final cat = kind.name;
