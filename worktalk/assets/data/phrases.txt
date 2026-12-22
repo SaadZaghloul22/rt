@@ -1,0 +1,174 @@
+; id|picture|Arabic|Arabic in Latin letters|Bengali|Hindi|Urdu|Indonesian|Filipino|English
+; {..} is added when the listener is a woman, [..] when the speaker is a woman.
+# greet|👋
+hello|👋|السلام عليكم|as-salaamu 'alaykum|আসসালামু আলাইকুম|नमस्ते, अस्सलामु अलैकुम|السلام علیکم|Assalamualaikum|Kumusta po|Hello
+morning_hi|🌅|صباح الخير|sabaah al-khayr|শুভ সকাল|सुप्रभात|صبح بخیر|Selamat pagi|Magandang umaga po|Good morning
+howareyou|🙂|كيف حالك؟|kayf haalak{i}?|আপনি কেমন আছেন?|आप कैसे हैं?|آپ کیسے ہیں؟|Apa kabar?|Kumusta po kayo?|How are you?
+thanks|🙏|شكرًا جزيلًا|shukran jazeelan|অনেক ধন্যবাদ|बहुत धन्यवाद|بہت شکریہ|Terima kasih banyak|Maraming salamat po|Thank you very much
+welldone|🌟|أحسنت، شغل ممتاز|ahsant{i}, shughl mumtaaz|খুব ভালো কাজ হয়েছে|बहुत अच्छा काम किया|بہت اچھا کام کیا|Bagus sekali kerjanya|Ang ganda po ng trabaho ninyo|Well done, great work
+sorry|😔|أنا آسف[ة]|ana aasif[a]|আমি দুঃখিত|माफ़ कीजिए|معاف کیجیے|Maaf|Pasensya na po|I am sorry
+name|🏷️|ما اسمك؟|maa ismak{i}?|আপনার নাম কী?|आपका नाम क्या है?|آپ کا نام کیا ہے؟|Siapa nama Anda?|Ano po ang pangalan ninyo?|What is your name?
+notunderstand|🤔|لم أفهم|lam afham|আমি বুঝতে পারিনি|मुझे समझ नहीं आया|مجھے سمجھ نہیں آیا|Saya tidak mengerti|Hindi ko po naintindihan|I did not understand
+repeat|🔁|ممكن تعيد{ين} الكلام ببطء؟|mumkin tu'eed{een} al-kalaam bi-but'?|আবার একটু আস্তে বলুন|फिर से धीरे बोलिए|دوبارہ آہستہ بولیے|Tolong ulangi pelan-pelan|Pakiulit po nang dahan-dahan|Please say it again slowly
+wait|✋|انتظر{ي} قليلًا من فضلك|intazir{i} qaleelan min fadlak{i}|একটু অপেক্ষা করুন|थोड़ा इंतज़ार कीजिए|تھوڑا انتظار کریں|Tunggu sebentar|Sandali lang po|Please wait a moment
+come|🫴|تعال{ي} إلى هنا من فضلك|ta'aal{i} ila huna min fadlak{i}|দয়া করে এখানে আসুন|कृपया यहाँ आइए|براہِ کرم یہاں آئیں|Tolong ke sini sebentar|Pumunta po kayo rito|Please come here
+needhelp|🆘|هل تحتاج{ين} مساعدة؟|hal tahtaaj{een} musaa'ada?|আপনার কি সাহায্য লাগবে?|क्या आपको मदद चाहिए?|کیا آپ کو مدد چاہیے؟|Apakah Anda perlu bantuan?|Kailangan po ba ninyo ng tulong?|Do you need help?
+# clean|🧹
+room|🛏️|نظّف{ي} الغرفة من فضلك|nazzif{i} al-ghurfa min fadlak{i}|ঘরটা পরিষ্কার করুন|कमरा साफ़ कर दीजिए|کمرہ صاف کر دیں|Tolong bersihkan kamar|Pakilinis po ang kwarto|Please clean the room
+bathroom|🚿|نظّف{ي} الحمّام من فضلك|nazzif{i} al-hammaam min fadlak{i}|বাথরুম পরিষ্কার করুন|बाथरूम साफ़ कर दीजिए|باتھ روم صاف کر دیں|Tolong bersihkan kamar mandi|Pakilinis po ang banyo|Please clean the bathroom
+sweep|🧹|اكنس{ي} الأرض من فضلك|uknus{i} al-ard min fadlak{i}|মেঝে ঝাড়ু দিন|फ़र्श पर झाड़ू लगा दीजिए|فرش پر جھاڑو لگا دیں|Tolong sapu lantai|Pakiwalis po ang sahig|Please sweep the floor
+mop|🪣|امسح{ي} الأرض بالماء|imsah{i} al-ard bil-maa'|মেঝে মুছে দিন|फ़र्श पर पोछा लगा दीजिए|فرش پر پونچھا لگا دیں|Tolong pel lantai|Paki-mop po ang sahig|Please mop the floor
+dust|🪑|امسح{ي} الغبار عن الأثاث|imsah{i} al-ghubaar 'an al-athaath|আসবাবের ধুলো মুছে দিন|फ़र्नीचर की धूल साफ़ कर दीजिए|فرنیچر کی گرد صاف کر دیں|Tolong lap debu di perabot|Pakipunasan po ang alikabok sa mga muwebles|Please dust the furniture
+windows|🪟|نظّف{ي} النوافذ من فضلك|nazzif{i} an-nawaafidh min fadlak{i}|জানালা পরিষ্কার করুন|खिड़कियाँ साफ़ कर दीजिए|کھڑکیاں صاف کر دیں|Tolong bersihkan jendela|Pakilinis po ang mga bintana|Please clean the windows
+trash|🗑️|أخرج{ي} القمامة من فضلك|akhrij{i} al-qumaama min fadlak{i}|ময়লা বাইরে ফেলে দিন|कचरा बाहर फेंक दीजिए|کچرا باہر پھینک دیں|Tolong buang sampah|Pakitapon po ang basura|Please take out the trash
+bed|🛌|رتّب{ي} السرير من فضلك|rattib{i} as-sareer min fadlak{i}|বিছানা গুছিয়ে দিন|बिस्तर ठीक कर दीजिए|بستر ٹھیک کر دیں|Tolong rapikan tempat tidur|Pakiayos po ang kama|Please make the bed
+sheets|🧺|غيّر{ي} شراشف السرير|ghayyir{i} sharaashif as-sareer|বিছানার চাদর বদলে দিন|बिस्तर की चादर बदल दीजिए|بستر کی چادر بدل دیں|Tolong ganti seprai|Pakipalitan po ang bed sheet|Please change the bed sheets
+bleach|⚠️|لا تخلط{ي} الكلور مع أي منظّف آخر|laa takhlit{i} al-kloor ma' ayy munazzif aakhar|ব্লিচের সঙ্গে অন্য কোনো ক্লিনার মেশাবেন না|ब्लीच को किसी और क्लीनर के साथ मत मिलाइए|بلیچ کو کسی اور کلینر کے ساتھ نہ ملائیں|Jangan campur pemutih dengan pembersih lain|Huwag pong ihalo ang bleach sa ibang panlinis|Never mix bleach with another cleaner
+supplies|🧴|أين أدوات التنظيف؟|ayna adawaat at-tanzeef?|পরিষ্কার করার জিনিস কোথায়?|सफ़ाई का सामान कहाँ है?|صفائی کا سامان کہاں ہے؟|Di mana alat kebersihan?|Nasaan po ang mga panlinis?|Where are the cleaning supplies?
+# kitchen|🍳
+dishes|🍽️|اغسل{ي} الصحون من فضلك|ighsil{i} as-suhoon min fadlak{i}|থালাবাসন ধুয়ে দিন|बर्तन धो दीजिए|برتن دھو دیں|Tolong cuci piring|Pakihugasan po ang mga plato|Please wash the dishes
+kitchen_clean|🧽|نظّف{ي} المطبخ من فضلك|nazzif{i} al-matbakh min fadlak{i}|রান্নাঘর পরিষ্কার করুন|रसोई साफ़ कर दीजिए|کچن صاف کر دیں|Tolong bersihkan dapur|Pakilinis po ang kusina|Please clean the kitchen
+rice_cook|🍚|اطبخ{ي} الأرز من فضلك|itbakh{i} al-aruzz min fadlak{i}|ভাত রান্না করুন|चावल पका दीजिए|چاول پکا دیں|Tolong masak nasi|Pakiluto po ng kanin|Please cook the rice
+chop|🥕|قطّع{ي} الخضار من فضلك|qatti'{i} al-khudaar min fadlak{i}|সবজি কেটে দিন|सब्ज़ी काट दीजिए|سبزی کاٹ دیں|Tolong potong sayur|Pakihiwa po ang mga gulay|Please chop the vegetables
+tea_make|🍵|ممكن تعمل{ين} الشاي؟|mumkin ta'mal{een} ash-shaay?|চা বানিয়ে দিন|चाय बना दीजिए|چائے بنا دیں|Tolong buatkan teh|Pakitimpla po ng tsaa|Please make tea
+coffee|☕|ممكن تعمل{ين} القهوة؟|mumkin ta'mal{een} al-qahwa?|কফি বানিয়ে দিন|कॉफ़ी बना दीजिए|کافی بنا دیں|Tolong buatkan kopi|Pakitimpla po ng kape|Please make coffee
+lesssalt|🧂|ملح أقل من فضلك|milh aqall min fadlak{i}|লবণ কম দিন|नमक कम डालिए|نمک کم ڈالیں|Garamnya sedikit saja|Bawasan po ang asin|Less salt, please
+notspicy|🌶️|بدون فلفل حار|bidoon filfil haarr|ঝাল দেবেন না|मिर्च मत डालिए|مرچ نہ ڈالیں|Jangan pakai cabai|Huwag pong lagyan ng sili|No chilli, please
+fridge|🧊|ضع{ي} الأكل في الثلاجة|da'{i} al-akl fi ath-thallaaja|খাবার ফ্রিজে রাখুন|खाना फ़्रिज में रख दीजिए|کھانا فریج میں رکھ دیں|Tolong simpan makanan di kulkas|Pakilagay po ang pagkain sa ref|Please put the food in the fridge
+gasoff|🔥|أطفئ{ي} الغاز بعد الطبخ|atfi'{i} al-ghaaz ba'd at-tabkh|রান্নার পরে গ্যাস বন্ধ করুন|खाना पकाने के बाद गैस बंद कर दीजिए|کھانا پکانے کے بعد گیس بند کر دیں|Matikan gas setelah memasak|Patayin po ang gas pagkatapos magluto|Turn off the gas after cooking
+lunch|🕛|متى يجهز الغداء؟|mata yajhaz al-ghadaa'?|দুপুরের খাবার কখন তৈরি হবে?|दोपहर का खाना कब तैयार होगा?|دوپہر کا کھانا کب تیار ہوگا؟|Kapan makan siang siap?|Kailan po magiging handa ang tanghalian?|When will lunch be ready?
+whatcook|👩‍🍳|ماذا أطبخ اليوم؟|maadha atbakh al-yawm?|আজ কী রান্না করব?|आज क्या पकाना है?|آج کیا پکانا ہے؟|Hari ini masak apa?|Ano po ang lulutuin ko ngayon?|What should I cook today?
+# laundry|👕
+washclothes|🧺|اغسل{ي} الملابس من فضلك|ighsil{i} al-malaabis min fadlak{i}|কাপড় ধুয়ে দিন|कपड़े धो दीजिए|کپڑے دھو دیں|Tolong cuci baju|Pakilaba po ang mga damit|Please wash the clothes
+iron|👔|كي الملابس من فضلك|kayy al-malaabis min fadlak{i}|কাপড় ইস্ত্রি করে দিন|कपड़े इस्त्री कर दीजिए|کپڑے استری کر دیں|Tolong setrika baju|Pakiplantsa po ang mga damit|Please iron the clothes
+separate|⚪|افصل{ي} الأبيض عن الملوّن|ifsil{i} al-abyad 'an al-mulawwan|সাদা আর রঙিন কাপড় আলাদা করুন|सफ़ेद और रंगीन कपड़े अलग कीजिए|سفید اور رنگین کپڑے الگ کریں|Pisahkan baju putih dan baju berwarna|Paghiwalayin po ang puti at de-kolor|Separate the whites from the colours
+coldwater|❄️|بالماء البارد فقط|bil-maa' al-baarid faqat|শুধু ঠান্ডা পানিতে|सिर्फ़ ठंडे पानी में|صرف ٹھنڈے پانی میں|Hanya dengan air dingin|Sa malamig na tubig lang po|In cold water only
+hang|☀️|انشر{ي} الغسيل من فضلك|unshur{i} al-ghaseel min fadlak{i}|কাপড় শুকাতে দিন|कपड़े सुखाने डाल दीजिए|کپڑے سکھانے ڈال دیں|Tolong jemur baju|Pakisampay po ang mga damit|Please hang out the laundry
+fold|🗄️|رتّب{ي} الملابس في الخزانة|rattib{i} al-malaabis fi al-khizaana|কাপড় ভাঁজ করে আলমারিতে রাখুন|कपड़े तह करके अलमारी में रख दीजिए|کپڑے تہہ کر کے الماری میں رکھ دیں|Tolong lipat baju dan simpan di lemari|Pakitupi po ang mga damit at ilagay sa aparador|Please fold the clothes and put them away
+byhand|✋|هذه القطعة تُغسل باليد|haadhihi al-qit'a tughsal bil-yad|এটা হাতে ধুতে হবে|इसे हाथ से धोना है|اسے ہاتھ سے دھونا ہے|Yang ini dicuci dengan tangan|Kamay lang po ang paglaba nito|This one is washed by hand
+# kids|👶
+feed|🥣|أطعم{ي} الطفل من فضلك|at'im{i} at-tifl min fadlak{i}|বাচ্চাকে খাইয়ে দিন|बच्चे को खाना खिला दीजिए|بچے کو کھانا کھلا دیں|Tolong suapi anak|Pakipakain po ang bata|Please feed the child
+milk_make|🍼|جهّز{ي} الحليب للطفل|jahhiz{i} al-haleeb lit-tifl|বাচ্চার দুধ তৈরি করুন|बच्चे का दूध तैयार कर दीजिए|بچے کا دودھ تیار کر دیں|Tolong siapkan susu anak|Pakihanda po ang gatas ng bata|Please prepare the child's milk
+diaper|👶|غيّر{ي} حفاض الطفل|ghayyir{i} haffaad at-tifl|বাচ্চার ডায়াপার বদলে দিন|बच्चे का डायपर बदल दीजिए|بچے کا ڈائپر بدل دیں|Tolong ganti popok anak|Pakipalitan po ang diaper ng bata|Please change the diaper
+bath|🛁|حمّم{ي} الطفل بماء دافئ|hammim{i} at-tifl bi-maa' daafi'|বাচ্চাকে কুসুম গরম পানিতে গোসল করান|बच्चे को गुनगुने पानी से नहला दीजिए|بچے کو نیم گرم پانی سے نہلا دیں|Tolong mandikan anak dengan air hangat|Pakipaliguan po ang bata sa maligamgam na tubig|Please bathe the child in warm water
+neveralone|👀|لا تترك{ي} الطفل وحده أبدًا|laa tatruk{i} at-tifl wahdahu abadan|বাচ্চাকে কখনো একা রাখবেন না|बच्चे को कभी अकेला मत छोड़िए|بچے کو کبھی اکیلا نہ چھوڑیں|Jangan pernah tinggalkan anak sendirian|Huwag na huwag pong iwan nang mag-isa ang bata|Never leave the child alone
+bedtime|🌙|حان وقت نوم الأطفال|haana waqt nawm al-atfaal|বাচ্চাদের ঘুমের সময় হয়েছে|बच्चों के सोने का समय हो गया|بچوں کے سونے کا وقت ہو گیا|Sudah waktunya anak-anak tidur|Oras na po ng tulog ng mga bata|It is the children's bedtime
+schoolbag|🎒|جهّز{ي} حقيبة المدرسة|jahhiz{i} haqeebat al-madrasa|স্কুলের ব্যাগ গুছিয়ে দিন|स्कूल का बैग तैयार कर दीजिए|اسکول کا بیگ تیار کر دیں|Tolong siapkan tas sekolah|Pakihanda po ang bag pang-eskwela|Please get the school bag ready
+allergy|🥜|الطفل عنده حساسية، ممنوع المكسرات|at-tifl 'indahu hasaasiyya, mamnoo' al-mukassaraat|বাচ্চার অ্যালার্জি আছে, বাদাম একদম দেবেন না|बच्चे को एलर्जी है, मेवे बिल्कुल मत दीजिए|بچے کو الرجی ہے، خشک میوے بالکل نہ دیں|Anak ini alergi, jangan beri kacang sama sekali|May allergy po ang bata, huwag bigyan ng kahit anong mani|The child has an allergy, no nuts at all
+crying|😢|لماذا يبكي الطفل؟|limaadha yabki at-tifl?|বাচ্চা কাঁদছে কেন?|बच्चा क्यों रो रहा है?|بچہ کیوں رو رہا ہے؟|Kenapa anak menangis?|Bakit po umiiyak ang bata?|Why is the child crying?
+childfever|🌡️|الطفل عنده حرارة|at-tifl 'indahu haraara|বাচ্চার জ্বর এসেছে|बच्चे को बुखार है|بچے کو بخار ہے|Anak demam|May lagnat po ang bata|The child has a fever
+# elder|👵
+medtime|💊|حان وقت الدواء|haana waqt ad-dawaa'|ওষুধের সময় হয়েছে|दवा का समय हो गया|دوا کا وقت ہو گیا|Sudah waktunya minum obat|Oras na po ng gamot|It is time for the medicine
+askmed|❗|اسأل{ي}نا قبل إعطاء أي دواء|is'al{ee}na qabl i'taa' ayy dawaa'|কোনো ওষুধ দেওয়ার আগে আমাদের জিজ্ঞেস করুন|कोई भी दवा देने से पहले हमसे पूछिए|کوئی بھی دوا دینے سے پہلے ہم سے پوچھیں|Tanya kami dulu sebelum memberi obat apa pun|Magtanong po muna sa amin bago magbigay ng kahit anong gamot|Ask us before giving any medicine
+helpwalk|🚶|ساعد{ي} أمي على المشي|saa'id{i} ummi 'ala al-mashy|আমার মাকে হাঁটতে সাহায্য করুন|मेरी माँ को चलने में मदद कीजिए|میری امی کو چلنے میں مدد کریں|Tolong bantu ibu saya berjalan|Pakitulungan po ang nanay ko na maglakad|Please help my mother walk
+givewater|🥛|قدّم{ي} لها الماء من فضلك|qaddim{i} laha al-maa' min fadlak{i}|ওনাকে পানি দিন|उन्हें पानी दीजिए|انہیں پانی دیں|Tolong beri beliau air minum|Pakibigyan po siya ng tubig|Please give her some water
+wheelchair|🦽|أحضر{ي} الكرسي المتحرك|ahdir{i} al-kursi al-mutaharrik|হুইলচেয়ার নিয়ে আসুন|व्हीलचेयर ले आइए|وہیل چیئر لے آئیں|Tolong ambilkan kursi roda|Pakikuha po ang wheelchair|Please bring the wheelchair
+fell|🩹|لقد وقعت، نحتاج مساعدة بسرعة|laqad waqa'at, nahtaaj musaa'ada bi-sur'a|উনি পড়ে গেছেন, তাড়াতাড়ি সাহায্য দরকার|वे गिर गई हैं, जल्दी मदद चाहिए|وہ گر گئی ہیں، جلدی مدد چاہیے|Beliau jatuh, kami butuh bantuan segera|Natumba po siya, kailangan namin agad ng tulong|She fell, we need help quickly
+# driver|🚗
+carready|🚘|جهّز{ي} السيارة من فضلك|jahhiz{i} as-sayyaara min fadlak{i}|গাড়ি তৈরি রাখুন|गाड़ी तैयार रखिए|گاڑی تیار رکھیں|Tolong siapkan mobil|Pakihanda po ang sasakyan|Please get the car ready
+toschool|🏫|وصّل{ي} الأولاد إلى المدرسة|wassil{i} al-awlaad ila al-madrasa|বাচ্চাদের স্কুলে পৌঁছে দিন|बच्चों को स्कूल छोड़ दीजिए|بچوں کو اسکول چھوڑ دیں|Tolong antar anak-anak ke sekolah|Pakihatid po ang mga bata sa eskwela|Please take the children to school
+fromschool|🧒|أحضر{ي} الأولاد من المدرسة|ahdir{i} al-awlaad min al-madrasa|স্কুল থেকে বাচ্চাদের নিয়ে আসুন|बच्चों को स्कूल से ले आइए|بچوں کو اسکول سے لے آئیں|Tolong jemput anak-anak dari sekolah|Pakisundo po ang mga bata sa eskwela|Please pick the children up from school
+slowly|🐢|على مهلك، بدون سرعة|'ala mahlak{i}, bidoon sur'a|গাড়ি আস্তে চালান|गाड़ी धीरे चलाइए|گاڑی آہستہ چلائیں|Menyetirnya pelan-pelan saja|Dahan-dahan lang po sa pagmamaneho|Please drive slowly
+stophere|🛑|توقّف{ي} هنا من فضلك|tawaqqaf{i} huna min fadlak{i}|এখানে থামুন|यहाँ रुकिए|یہاں رکیں|Tolong berhenti di sini|Huminto po tayo rito|Please stop here
+right|➡️|إلى اليمين|ila al-yameen|ডানে|दाएँ|دائیں طرف|Ke kanan|Sa kanan|To the right
+left|⬅️|إلى اليسار|ila al-yasaar|বাঁয়ে|बाएँ|بائیں طرف|Ke kiri|Sa kaliwa|To the left
+straight|⬆️|على طول|'ala tool|সোজা|सीधे|سیدھا|Lurus|Diretso lang|Straight ahead
+fuel|⛽|تعبئة بنزين من فضلك|ta'bi'at banzeen min fadlak{i}|গাড়িতে পেট্রোল ভরুন|गाड़ी में पेट्रोल भरवा दीजिए|گاڑی میں پیٹرول بھروا دیں|Tolong isi bensin|Pakargahan po ng gasolina|Please fill up the car
+washcar|🧼|اغسل{ي} السيارة من فضلك|ighsil{i} as-sayyaara min fadlak{i}|গাড়ি ধুয়ে দিন|गाड़ी धो दीजिए|گاڑی دھو دیں|Tolong cuci mobil|Pakihugasan po ang sasakyan|Please wash the car
+whereareyou|📍|أين أنت الآن؟|ayna ant{i} al-aan?|আপনি এখন কোথায়?|आप अभी कहाँ हैं?|آپ ابھی کہاں ہیں؟|Anda di mana sekarang?|Nasaan po kayo ngayon?|Where are you now?
+arrived|✅|لقد وصلت|laqad wasalt|আমি পৌঁছে গেছি|मैं पहुँच चुका हूँ|میں پہنچ چکا ہوں|Saya sudah sampai|Nandito na po ako|I have arrived
+latetraffic|🚦|سأتأخر قليلًا، الطريق مزدحم|sa'ata'akhkhar qaleelan, at-tareeq muzdahim|একটু দেরি হবে, রাস্তায় জ্যাম|थोड़ी देर होगी, रास्ते में जाम है|تھوڑی دیر ہوگی، راستے میں رش ہے|Saya agak terlambat, jalan macet|Mahuhuli po ako nang kaunti, trapik|I will be a little late, there is traffic
+# shop|🛒
+buythese|📝|ممكن تشتري{ن} هذه الأشياء؟|mumkin tashtari{in} haadhihi al-ashyaa'?|এই জিনিসগুলো কিনে আনুন|ये चीज़ें ख़रीद लाइए|یہ چیزیں خرید لائیں|Tolong beli barang-barang ini|Pakibili po ang mga ito|Please buy these things
+receipt|🧾|أحضر{ي} الفاتورة معك|ahdir{i} al-faatoora ma'ak{i}|রসিদটা সঙ্গে আনুন|रसीद साथ ले आइए|رسید ساتھ لے آئیں|Tolong bawa struknya|Pakidala po ang resibo|Please bring the receipt
+howmuch|💰|بكم هذا؟|bi-kam haadha?|এটার দাম কত?|यह कितने का है?|یہ کتنے کا ہے؟|Berapa harganya?|Magkano po ito?|How much is this?
+notfound|🙅|لم أجده في المحل|lam ajidhu fi al-mahall|দোকানে পাইনি|दुकान में नहीं मिला|دکان میں نہیں ملا|Tidak ada di toko|Wala po sa tindahan|I could not find it in the shop
+change|🪙|هذا الباقي|haadha al-baaqi|এই নিন বাকি টাকা|ये रहे बाक़ी पैसे|یہ رہے باقی پیسے|Ini kembaliannya|Ito po ang sukli|Here is the change
+# health|🤒
+sick|🤒|أنا مريض[ة]|ana mareed[a]|আমি অসুস্থ|मेरी तबीयत ख़राब है|میری طبیعت خراب ہے|Saya sakit|May sakit po ako|I am sick
+headache|🤕|عندي صداع|'indi sudaa'|আমার মাথা ব্যথা করছে|मेरे सिर में दर्द है|میرے سر میں درد ہے|Saya sakit kepala|Masakit po ang ulo ko|I have a headache
+stomach|😣|بطني يؤلمني|batni yu'limuni|আমার পেট ব্যথা করছে|मेरे पेट में दर्द है|میرے پیٹ میں درد ہے|Perut saya sakit|Masakit po ang tiyan ko|My stomach hurts
+fever|🌡️|عندي حرارة|'indi haraara|আমার জ্বর হয়েছে|मुझे बुखार है|مجھے بخار ہے|Saya demam|May lagnat po ako|I have a fever
+tooth|🦷|أسناني تؤلمني|asnaani tu'limuni|আমার দাঁতে ব্যথা|मेरे दाँत में दर्द है|میرے دانت میں درد ہے|Gigi saya sakit|Masakit po ang ngipin ko|My tooth hurts
+backpain|🧍|ظهري يؤلمني|zahri yu'limuni|আমার পিঠে ব্যথা|मेरी पीठ में दर्द है|میری کمر میں درد ہے|Punggung saya sakit|Masakit po ang likod ko|My back hurts
+doctor|🩺|أحتاج إلى طبيب|ahtaaj ila tabeeb|আমার ডাক্তার দরকার|मुझे डॉक्टर की ज़रूरत है|مجھے ڈاکٹر کی ضرورت ہے|Saya perlu dokter|Kailangan ko po ng doktor|I need a doctor
+rest|🛋️|أحتاج إلى راحة|ahtaaj ila raaha|আমার বিশ্রাম দরকার|मुझे आराम की ज़रूरत है|مجھے آرام کی ضرورت ہے|Saya perlu istirahat|Kailangan ko pong magpahinga|I need to rest
+burned|🔥|احترقت يدي|ihtaraqat yadi|আমার হাত পুড়ে গেছে|मेरा हाथ जल गया है|میرا ہاتھ جل گیا ہے|Tangan saya terbakar|Napaso po ang kamay ko|I burned my hand
+helpme|🆘|ساعدوني!|saa'idooni!|আমাকে সাহায্য করুন!|मेरी मदद कीजिए!|میری مدد کریں!|Tolong saya!|Tulungan ninyo ako!|Help me!
+ambulance|🚑|اتصل{ي} بالإسعاف فورًا|ittasil{i} bil-is'aaf fawran|এখনই অ্যাম্বুলেন্স ডাকুন|तुरंत एम्बुलेंस बुलाइए|فوراً ایمبولینس بلائیں|Segera panggil ambulans|Tumawag po agad ng ambulansya|Call an ambulance now
+fire|🚒|حريق! اخرجوا من البيت|hareeq! ukhrujoo min al-bayt|আগুন! ঘর থেকে বের হন|आग! घर से बाहर निकलिए|آگ! گھر سے باہر نکلیں|Kebakaran! Keluar dari rumah|Sunog! Lumabas po kayo ng bahay|Fire! Get out of the house
+howfeel|💚|كيف صحتك الآن؟|kayf sihhatak{i} al-aan?|এখন কেমন লাগছে?|अब तबीयत कैसी है?|اب طبیعت کیسی ہے؟|Bagaimana keadaan Anda sekarang?|Kumusta na po ang pakiramdam ninyo?|How do you feel now?
+# pay|💵
+whenpaid|📅|متى يُدفع الراتب؟|mata yudfa' ar-raatib?|বেতন কবে দেওয়া হবে?|वेतन कब मिलेगा?|تنخواہ کب ملے گی؟|Kapan gaji dibayar?|Kailan po ang sweldo?|When is the salary paid?
+notpaid|😟|لم أستلم راتبي|lam astalim raatibi|আমি আমার বেতন পাইনি|मुझे मेरा वेतन नहीं मिला|مجھے میری تنخواہ نہیں ملی|Saya belum menerima gaji|Hindi ko pa po natatanggap ang sweldo ko|I have not received my salary
+yourpay|💵|هذا راتبك، شكرًا على عملك|haadha raatibak{i}, shukran 'ala 'amalik|এই নিন আপনার বেতন, কাজের জন্য ধন্যবাদ|यह रहा आपका वेतन, काम के लिए धन्यवाद|یہ رہی آپ کی تنخواہ، کام کا شکریہ|Ini gaji Anda, terima kasih atas kerjanya|Ito po ang sweldo ninyo, salamat sa trabaho|Here is your salary, thank you for your work
+sendmoney|🏦|أريد تحويل مال إلى أهلي|ureed tahweel maal ila ahli|আমি বাড়িতে টাকা পাঠাতে চাই|मुझे घर पैसे भेजने हैं|مجھے گھر پیسے بھیجنے ہیں|Saya mau kirim uang ke keluarga|Gusto ko pong magpadala ng pera sa pamilya ko|I want to send money to my family
+callhome|📞|أريد الاتصال بأهلي|ureed al-ittisaal bi-ahli|আমি পরিবারকে ফোন করতে চাই|मुझे घर फ़ोन करना है|مجھے گھر فون کرنا ہے|Saya mau menelepon keluarga|Gusto ko pong tawagan ang pamilya ko|I want to call my family
+yourdayoff|🌴|غدًا يوم إجازتك|ghadan yawm ijaazatak{i}|কাল আপনার ছুটি|कल आपकी छुट्टी है|کل آپ کی چھٹی ہے|Besok hari libur Anda|Day off po ninyo bukas|Tomorrow is your day off
+needdayoff|🗓️|أحتاج إلى يوم إجازة|ahtaaj ila yawm ijaaza|আমার একদিন ছুটি দরকার|मुझे एक दिन की छुट्टी चाहिए|مجھے ایک دن کی چھٹی چاہیے|Saya perlu libur satu hari|Kailangan ko po ng isang araw na day off|I need a day off
+gohome|✈️|أريد السفر إلى بلدي|ureed as-safar ila baladi|আমি দেশে যেতে চাই|मुझे अपने देश जाना है|مجھے اپنے ملک جانا ہے|Saya mau pulang ke negara saya|Gusto ko pong umuwi sa bansa ko|I want to travel to my country
+passport|🛂|أحتاج إلى جواز سفري|ahtaaj ila jawaaz safari|আমার পাসপোর্ট দরকার|मुझे अपना पासपोर्ट चाहिए|مجھے اپنا پاسپورٹ چاہیے|Saya perlu paspor saya|Kailangan ko po ang pasaporte ko|I need my passport
+takebreak|☕|خذ{ي} استراحة الآن|khudh{i} istiraaha al-aan|এখন একটু বিশ্রাম নিন|अब थोड़ा आराम कर लीजिए|اب تھوڑا آرام کر لیں|Istirahat dulu sekarang|Magpahinga po muna kayo|Take a break now
+finished|🏁|انتهى العمل اليوم|intaha al-'amal al-yawm|আজকের কাজ শেষ|आज का काम ख़त्म|آج کا کام ختم|Pekerjaan hari ini selesai|Tapos na po ang trabaho ngayong araw|Work is finished for today
+workstart|⏰|متى يبدأ العمل؟|mata yabda' al-'amal?|কাজ কখন শুরু হয়?|काम कब शुरू होता है?|کام کب شروع ہوتا ہے؟|Jam berapa mulai kerja?|Anong oras po nagsisimula ang trabaho?|What time does work start?
+# home|🏠
+closedoor|🚪|أغلق{ي} الباب من فضلك|aghliq{i} al-baab min fadlak{i}|দরজা বন্ধ করুন|दरवाज़ा बंद कर दीजिए|دروازہ بند کر دیں|Tolong tutup pintu|Pakisara po ang pinto|Please close the door
+strangers|🔒|لا تفتح{ي} الباب للغرباء|laa taftah{i} al-baab lil-ghurabaa'|অপরিচিত কাউকে দরজা খুলবেন না|अजनबी के लिए दरवाज़ा मत खोलिए|اجنبی کے لیے دروازہ نہ کھولیں|Jangan buka pintu untuk orang asing|Huwag pong buksan ang pinto sa hindi kilala|Do not open the door to strangers
+lightsoff|💡|أطفئ{ي} الأنوار من فضلك|atfi'{i} al-anwaar min fadlak{i}|বাতি নিভিয়ে দিন|बत्तियाँ बंद कर दीजिए|بتیاں بند کر دیں|Tolong matikan lampu|Pakipatay po ang mga ilaw|Please turn off the lights
+acon|🌬️|شغّل{ي} المكيّف من فضلك|shaghghil{i} al-mukayyif min fadlak{i}|এসি চালু করুন|एसी चालू कर दीजिए|اے سی چلا دیں|Tolong nyalakan AC|Pakibukas po ang aircon|Please turn on the air conditioner
+plants|🪴|اسق{ي} الزرع من فضلك|isq{i} az-zar' min fadlak{i}|গাছে পানি দিন|पौधों को पानी दीजिए|پودوں کو پانی دیں|Tolong siram tanaman|Pakidiligan po ang mga halaman|Please water the plants
+guests|🫖|عندنا ضيوف اليوم|'indana duyoof al-yawm|আজ মেহমান আসবেন|आज मेहमान आ रहे हैं|آج مہمان آ رہے ہیں|Hari ini ada tamu|May bisita po tayo ngayon|We have guests today
+broken|🔧|هذا الجهاز تعطّل|haadha al-jihaaz ta'attal|এই যন্ত্রটা নষ্ট হয়ে গেছে|यह मशीन ख़राब हो गई है|یہ مشین خراب ہو گئی ہے|Alat ini rusak|Sira po ang gamit na ito|This machine is broken
+leak|💧|يوجد تسريب ماء|yoojad tasreeb maa'|পানি লিক করছে|पानी टपक रहा है|پانی ٹپک رہا ہے|Ada air bocor|May tumutulo pong tubig|There is a water leak
+wetfloor|⚠️|انتبه{ي}، الأرض مبلولة|intabih{i}, al-ard mabloola|সাবধান, মেঝে ভেজা|सावधान, फ़र्श गीला है|احتیاط کریں، فرش گیلا ہے|Hati-hati, lantai basah|Ingat po, basa ang sahig|Careful, the floor is wet
+key|🔑|أين المفتاح؟|ayna al-miftaah?|চাবি কোথায়?|चाबी कहाँ है?|چابی کہاں ہے؟|Di mana kuncinya?|Nasaan po ang susi?|Where is the key?
+wifi|📶|ما كلمة سر الواي فاي؟|maa kalimat sirr al-waay faay?|ওয়াইফাই পাসওয়ার্ড কী?|वाई-फ़ाई का पासवर्ड क्या है?|وائی فائی کا پاس ورڈ کیا ہے؟|Apa kata sandi wifi?|Ano po ang password ng wifi?|What is the wifi password?
+# time|🕒
+now|⏱️|الآن|al-aan|এখন|अभी|ابھی|Sekarang|Ngayon na|Now
+later|⏳|بعد قليل|ba'd qaleel|একটু পরে|थोड़ी देर बाद|تھوڑی دیر بعد|Sebentar lagi|Mamaya po|A little later
+today|📆|اليوم|al-yawm|আজ|आज|آج|Hari ini|Ngayong araw|Today
+tomorrow|➡️|غدًا|ghadan|আগামীকাল|आने वाला कल|آنے والا کل|Besok|Bukas|Tomorrow
+morning|🌅|في الصباح|fi as-sabaah|সকালে|सुबह|صبح|Pagi hari|Sa umaga|In the morning
+noon|🌞|وقت الظهر|waqt az-zuhr|দুপুরে|दोपहर में|دوپہر میں|Siang hari|Sa tanghali|At noon
+evening|🌆|في المساء|fi al-masaa'|সন্ধ্যায়|शाम को|شام کو|Malam hari|Sa gabi|In the evening
+everyday|🔁|كل يوم|kull yawm|প্রতিদিন|हर रोज़|ہر روز|Setiap hari|Araw-araw|Every day
+everyweek|🗓️|كل أسبوع|kull usboo'|প্রতি সপ্তাহে|हर हफ़्ते|ہر ہفتے|Setiap minggu|Linggo-linggo|Every week
+whattime|🕒|كم الساعة؟|kam as-saa'a?|কয়টা বাজে?|कितने बजे हैं?|کتنے بجے ہیں؟|Jam berapa sekarang?|Anong oras na po?|What time is it?
+quick|🏃|بسرعة من فضلك|bi-sur'a min fadlak{i}|একটু তাড়াতাড়ি করুন|ज़रा जल्दी कीजिए|ذرا جلدی کریں|Tolong agak cepat|Pakibilisan po nang kaunti|Quickly, please
+# items|🛍️
+bread|🍞|خبز|khubz|রুটি|रोटी|روٹی|Roti|Tinapay|Bread
+milk|🥛|حليب|haleeb|দুধ|दूध|دودھ|Susu|Gatas|Milk
+eggs|🥚|بيض|bayd|ডিম|अंडे|انڈے|Telur|Itlog|Eggs
+rice|🍚|أرز|aruzz|চাল|चावल|چاول|Beras|Bigas|Rice
+chicken|🍗|دجاج|dajaaj|মুরগি|मुर्गी|مرغی|Ayam|Manok|Chicken
+meat|🥩|لحم|lahm|মাংস|गोश्त|گوشت|Daging|Karne|Meat
+fish|🐟|سمك|samak|মাছ|मछली|مچھلی|Ikan|Isda|Fish
+tomatoes|🍅|طماطم|tamaatim|টমেটো|टमाटर|ٹماٹر|Tomat|Kamatis|Tomatoes
+onions|🧅|بصل|basal|পেঁয়াজ|प्याज़|پیاز|Bawang bombai|Sibuyas|Onions
+potatoes|🥔|بطاطس|bataatis|আলু|आलू|آلو|Kentang|Patatas|Potatoes
+cucumber|🥒|خيار|khiyaar|শসা|खीरा|کھیرا|Timun|Pipino|Cucumbers
+lemons|🍋|ليمون|laymoon|লেবু|नींबू|لیموں|Lemon|Limon|Lemons
+apples|🍎|تفاح|tuffaah|আপেল|सेब|سیب|Apel|Mansanas|Apples
+bananas|🍌|موز|mawz|কলা|केले|کیلے|Pisang|Saging|Bananas
+dates|🌴|تمر|tamr|খেজুর|खजूर|کھجور|Kurma|Datiles|Dates
+sugar|🍬|سكر|sukkar|চিনি|चीनी|چینی|Gula|Asukal|Sugar
+salt|🧂|ملح|milh|লবণ|नमक|نمک|Garam|Asin|Salt
+oil|🫒|زيت|zayt|তেল|तेल|تیل|Minyak goreng|Mantika|Oil
+tea|🫖|شاي|shaay|চা|चाय|چائے|Teh|Tsaa|Tea
+water|💧|ماء|maa'|পানি|पानी|پانی|Air|Tubig|Water
+tissues|🧻|مناديل|manaadeel|টিস্যু|टिश्यू|ٹشو|Tisu|Tissue|Tissues
+soap|🧼|صابون|saaboon|সাবান|साबुन|صابن|Sabun|Sabon|Soap
+detergent|🫧|مسحوق غسيل|mashooq ghaseel|ডিটারজেন্ট|डिटर्जेंट|ڈٹرجنٹ|Deterjen|Sabong panlaba|Detergent
+trashbags|🗑️|أكياس قمامة|akyaas qumaama|ময়লার ব্যাগ|कचरे की थैलियाँ|کچرے کے تھیلے|Kantong sampah|Trash bag|Trash bags
+diapers|👶|حفاضات|haffaadaat|ডায়াপার|डायपर|ڈائپر|Popok|Diaper|Diapers
+# answers|💬
+yes|👍|نعم|na'am|হ্যাঁ|जी हाँ|جی ہاں|Ya|Opo|Yes
+no|👎|لا|laa|না|जी नहीं|جی نہیں|Tidak|Hindi po|No
+ok|👌|تمام|tamaam|ঠিক আছে|ठीक है|ٹھیک ہے|Baik|Sige po|All right
+done|✅|انتهيت|intahayt|হয়ে গেছে|हो गया|ہو گیا|Sudah selesai|Tapos na po|Done
+a_later|⏳|بعد قليل|ba'd qaleel|একটু পরে|थोड़ी देर बाद|تھوڑی دیر بعد|Sebentar lagi|Mamaya po|A little later
+a_again|🤔|لم أفهم، مرة أخرى|lam afham, marra ukhra|বুঝিনি, আবার বলুন|समझ नहीं आया, फिर से|سمجھ نہیں آیا، دوبارہ|Saya tidak mengerti, sekali lagi|Hindi ko po naintindihan, pakiulit|I did not understand, once more
+howmany|🔢|كم؟|kam?|কয়টা?|कितने?|کتنے؟|Berapa?|Ilan po?|How many?
+where|📍|أين؟|ayna?|কোথায়?|कहाँ?|کہاں؟|Di mana?|Saan po?|Where?
+when|🕒|متى؟|mata?|কখন?|कब?|کب؟|Kapan?|Kailan po?|When?
+a_help|🆘|أحتاج إلى مساعدة|ahtaaj ila musaa'ada|আমার সাহায্য দরকার|मुझे मदद चाहिए|مجھے مدد چاہیے|Saya perlu bantuan|Kailangan ko po ng tulong|I need help
