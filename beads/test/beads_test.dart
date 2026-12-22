@@ -224,12 +224,11 @@ void main() {
         await settle(t, 200);
         await t.tap(find.byKey(const Key('colour')));
         await settle(t);
-        await t.tap(find.byKey(const Key('bead-3')).hitTestable().first, warnIfMissed: false);
+        final offered = find.byWidgetPredicate((w) => w.key is ValueKey<String> && (w.key! as ValueKey<String>).value.startsWith('bead-'));
+        expect(offered, findsWidgets);
+        await t.tap(offered.hitTestable().first);
         await settle(t);
-        if (find.byKey(const Key('bead-3')).evaluate().isNotEmpty) {
-          await t.tapAt(const Offset(10, 60));
-          await settle(t);
-        }
+        expect(offered, findsNothing);
         await t.tapAt(t.getCenter(board));
         await settle(t, 200);
         final c = p.counts.first.key;

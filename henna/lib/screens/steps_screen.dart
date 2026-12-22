@@ -106,6 +106,8 @@ class _StepsScreenState extends State<StepsScreen> with SingleTickerProviderStat
     final key = _at < _pen.stages.length ? _pen.stages[_at].key : 'name';
     final finished = !_playing && _at == _count - 1 && _time.isCompleted;
     final look = widget.look;
+    // The arrows point the way the page reads.
+    final rtl = Directionality.of(context) == TextDirection.rtl;
     return Scaffold(
       backgroundColor: look?.body == 'motif' ? skins[look!.skin] : Pal.cream,
       appBar: AppBar(
@@ -167,7 +169,7 @@ class _StepsScreenState extends State<StepsScreen> with SingleTickerProviderStat
                           _playing = false;
                           _go(_at - 1);
                         },
-                  icon: const Icon(Icons.skip_previous_rounded),
+                  icon: Icon(rtl ? Icons.skip_next_rounded : Icons.skip_previous_rounded),
                 ),
                 const SizedBox(width: 10),
                 Expanded(
@@ -189,7 +191,7 @@ class _StepsScreenState extends State<StepsScreen> with SingleTickerProviderStat
                           _playing = false;
                           _go(_at + 1);
                         },
-                  icon: const Icon(Icons.skip_next_rounded),
+                  icon: Icon(rtl ? Icons.skip_previous_rounded : Icons.skip_next_rounded),
                 ),
               ]),
             ]),

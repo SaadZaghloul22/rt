@@ -216,11 +216,13 @@ class _PhotoScreenState extends State<PhotoScreen> {
 
   static const _head = TextStyle(fontSize: 15.5, fontWeight: FontWeight.w800, color: Pal.deep);
 
-  Widget _panel(List<Widget> children) => Container(
-        margin: const EdgeInsets.only(bottom: 12),
-        padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
-        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20)),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: children),
+  Widget _panel(List<Widget> children) => Padding(
+        padding: const EdgeInsets.only(bottom: 12),
+        child: Material(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(20),
+          child: Padding(padding: const EdgeInsets.fromLTRB(16, 14, 16, 12), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: children)),
+        ),
       );
 
   Widget _toggle(String key, bool value, void Function(bool) set) => SwitchListTile(
