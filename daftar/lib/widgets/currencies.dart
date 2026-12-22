@@ -68,7 +68,7 @@ class _CurrencyPicker extends StatelessWidget {
                   child: Text(currencyOf(c.currency).symbol(app.lang), style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800)),
                 ),
               ),
-              title: Text(c.name(app.lang)),
+              title: Text(currencyOf(c.currency).name(app.lang)),
               subtitle: Text(c.currency),
               onTap: () => Navigator.pop(context, c.currency),
             ),
@@ -216,8 +216,8 @@ class _CurrenciesSheet extends StatelessWidget {
             return ListTile(
               key: Key('extra-$code'),
               contentPadding: EdgeInsets.zero,
-              title: Text(c.symbol(app.lang), style: const TextStyle(fontWeight: FontWeight.w700)),
-              subtitle: c.country == null ? null : Text('${c.country!.name(app.lang)} • $code'),
+              title: Text(c.name(app.lang), style: const TextStyle(fontWeight: FontWeight.w700)),
+              subtitle: c.country == null ? null : Text('$code • ${c.symbol(app.lang)}'),
               trailing: IconButton(
                 key: Key('remove-$code'),
                 tooltip: context.t('delete'),

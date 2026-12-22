@@ -183,7 +183,7 @@ void main() {
     expect(c.balance, 0);
     expect(c.others, {'USD': 20 * unit});
 
-    await tester.pageBack();
+    await tester.tap(find.byType(BackButton));
     await settle(tester);
     expect(find.byKey(const Key('total-owed-USD')), findsOneWidget);
     await tester.tap(find.byKey(const Key('reports-btn')));

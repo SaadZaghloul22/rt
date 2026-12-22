@@ -119,6 +119,9 @@ void main() {
     for (final l in ['ar', 'en', 'ur']) {
       final marks = [for (final c in countries) currencyOf(c.currency).symbol(l)];
       expect(marks.toSet().length, marks.length, reason: l);
+      final names = {for (final c in countries) currencyOf(c.currency).name(l)};
+      expect(names.length, countries.length, reason: l);
+      expect(names.where((n) => RegExp(r'^[A-Z]{3}\$').hasMatch(n)), isEmpty, reason: l);
     }
   });
 

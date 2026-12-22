@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../core/format.dart';
 import '../core/theme.dart';
+import '../data/currencies.dart';
 import '../data/models.dart';
 import '../l10n/strings.dart';
 import '../state/app_state.dart';
@@ -158,7 +159,7 @@ class _OtherCurrency extends StatelessWidget {
       child: Card(
         child: ListTile(
           key: Key('month-$currency'),
-          title: Text(app.symbolOf(currency), style: const TextStyle(fontWeight: FontWeight.w700)),
+          title: Text(currencyOf(currency).name(app.lang), style: const TextStyle(fontWeight: FontWeight.w700)),
           subtitle: Text('${context.t('r_given')}: ${app.amount(totals.given, currency)}\n'
               '${context.t('r_collected')}: ${app.amount(totals.collected, currency)}'),
           isThreeLine: true,

@@ -498,7 +498,7 @@ class AskCard extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
         child: Card(
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 8, 8),
+            padding: const EdgeInsetsDirectional.fromSTEB(16, 12, 8, 8),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(context.t('ask_title'), style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w700)),
               const SizedBox(height: 4),
@@ -528,7 +528,7 @@ class _RateCard extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
         child: Card(
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 8, 8),
+            padding: const EdgeInsetsDirectional.fromSTEB(16, 12, 8, 8),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(context.t('rate_title'), style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w700)),
               const SizedBox(height: 4),
