@@ -158,7 +158,7 @@ class _Option extends StatelessWidget {
     return Opacity(
       opacity: dim ? .5 : 1,
       child: Material(
-        color: state == null ? Colors.white : color.withValues(alpha: .1),
+        color: state == null ? Colors.white : Color.alphaBlend(color.withValues(alpha: .1), Colors.white),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(14),
           side: BorderSide(color: state == null ? const Color(0xFFD9D0BE) : color, width: state == null ? 1.5 : 2.5),
@@ -167,9 +167,9 @@ class _Option extends StatelessWidget {
           borderRadius: BorderRadius.circular(14),
           onTap: onTap,
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
             child: Row(children: [
-              Expanded(child: Text(text, style: TextStyle(fontSize: 17, height: 1.4, fontWeight: FontWeight.w600, color: color))),
+              Expanded(child: Text(text, style: TextStyle(fontSize: 18, height: 1.4, fontWeight: FontWeight.w600, color: color))),
               if (state != null) Icon(state! ? Icons.check_circle_rounded : Icons.cancel_rounded, color: color),
             ]),
           ),

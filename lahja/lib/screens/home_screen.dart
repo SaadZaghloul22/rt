@@ -97,8 +97,13 @@ class _DialectSign extends StatelessWidget {
               Row(children: [
                 Icon(best == null ? Icons.arrow_circle_left_outlined : Icons.verified_rounded, size: 17, color: Colors.white),
                 const SizedBox(width: 6),
-                Text(best == null ? 'ابدأ' : 'أحسن نتيجة $best%',
-                    style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: Colors.white)),
+                Flexible(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(best == null ? 'ابدأ' : 'أحسن نتيجة $best%',
+                        style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: Colors.white)),
+                  ),
+                ),
               ]),
             ]),
           ),

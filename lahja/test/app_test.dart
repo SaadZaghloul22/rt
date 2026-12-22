@@ -2,6 +2,7 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lahja/data/dialects.dart';
 import 'package:lahja/main.dart';
@@ -16,6 +17,15 @@ Future<void> settle(WidgetTester t, [int steps = 8]) async {
 }
 
 void main() {
+  setUpAll(() async {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    final cairo = FontLoader('Cairo');
+    for (final w in ['400Regular', '600SemiBold', '700Bold', '800ExtraBold']) {
+      cairo.addFont(rootBundle.load('assets/fonts/Cairo_$w.ttf'));
+    }
+    await cairo.load();
+  });
+
   test('every dialect has enough well-formed questions', () {
     final all = load();
     expect(all.length, 12);
@@ -78,7 +88,9 @@ void main() {
       for (var i = 0; i < Quiz.length; i++) {
         final word = t.widget<Text>(find.byKey(const Key('word'))).data!;
         final answer = find.text(saidi.questions.firstWhere((q) => q.word == word).answer);
-        await t.scrollUntilVisible(answer, 80, scrollable: find.byType(Scrollable).first);
+        if (answer.evaluate().isEmpty) await t.scrollUntilVisible(answer, 80, scrollable: find.byType(Scrollable).first);
+        await t.ensureVisible(answer);
+        await t.pump();
         await t.tap(answer);
         await settle(t, 3);
         expect(find.text('صح عليك!'), findsOneWidget);
@@ -90,7 +102,9 @@ void main() {
       expect(prefs.getInt('best_saidi'), 100);
 
       final others = find.byKey(const Key('others'));
-      await t.scrollUntilVisible(others, 120, scrollable: find.byType(Scrollable).first);
+      if (others.evaluate().isEmpty) await t.scrollUntilVisible(others, 120, scrollable: find.byType(Scrollable).first);
+      await t.ensureVisible(others);
+      await t.pump();
       await t.tap(others);
       await settle(t);
       expect(find.text('أحسن نتيجة 100%'), findsOneWidget);

@@ -61,6 +61,7 @@ class _Road extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size s) {
+    canvas.clipRect(Offset.zero & s);
     canvas.drawRect(Offset.zero & s, Paint()..color = Tones.asphalt);
     final edge = Paint()..color = const Color(0xFFE9E4D8);
     canvas.drawRect(Rect.fromLTWH(0, 3, s.width, 2), edge);

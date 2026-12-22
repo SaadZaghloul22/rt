@@ -1,3 +1,4 @@
+// ignore_for_file: invalid_use_of_visible_for_testing_member
 // Renders the store screens. Run by the CI screenshots job.
 import 'dart:io';
 import 'dart:ui' as ui;
