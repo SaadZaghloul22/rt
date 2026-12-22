@@ -226,7 +226,10 @@ class _SimScreenState extends State<SimScreen> with SingleTickerProviderStateMix
         Power.running => 'اضغط على أي لمبة منوّرة تعرف معناها.',
       };
 
-  Widget _panel() => Container(
+  // The dashboard keeps its real left and right whatever the language.
+  Widget _panel() => Directionality(textDirection: TextDirection.ltr, child: _panelBox());
+
+  Widget _panelBox() => Container(
         margin: const EdgeInsets.fromLTRB(8, 4, 8, 0),
         padding: const EdgeInsets.fromLTRB(8, 10, 8, 8),
         decoration: BoxDecoration(
@@ -236,7 +239,7 @@ class _SimScreenState extends State<SimScreen> with SingleTickerProviderStateMix
         ),
         child: Column(children: [
           AspectRatio(
-            aspectRatio: 1.98,
+            aspectRatio: 2.25,
             child: RepaintBoundary(child: CustomPaint(painter: DialsPainter(car, DialStyle.all[_style]), size: Size.infinite)),
           ),
           const SizedBox(height: 6),
@@ -268,7 +271,13 @@ class _SimScreenState extends State<SimScreen> with SingleTickerProviderStateMix
 
   Widget _switches() => ListenableBuilder(
         listenable: car.discrete,
-        builder: (context, _) => Padding(
+        builder: (context, _) => Directionality(
+          textDirection: TextDirection.ltr,
+          child: _switchGrid(),
+        ),
+      );
+
+  Widget _switchGrid() => Padding(
           padding: const EdgeInsets.symmetric(horizontal: 10),
           child: Wrap(alignment: WrapAlignment.center, spacing: 8, runSpacing: 8, children: [
             _switch('turn_left', 'شمال', car.left, car.toggleLeft),
@@ -281,8 +290,7 @@ class _SimScreenState extends State<SimScreen> with SingleTickerProviderStateMix
             _switch('door', 'الباب', car.doorOpen, () => car.set(() => car.doorOpen = !car.doorOpen)),
             _switch('handbrake', 'فرامل يد', car.handbrake, () => car.set(() => car.handbrake = !car.handbrake)),
           ]),
-        ),
-      );
+        );
 
   Widget _switch(String id, String label, bool on, VoidCallback onTap) => Semantics(
         button: true,

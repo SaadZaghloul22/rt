@@ -30,18 +30,18 @@ class DialsPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size s) {
-    final r = min(s.width * .247, s.height * .47);
+    final r = min(s.width * .212, s.height * .48);
     final on = car.power != Power.off;
     final cy = s.height * .5;
     _dial(canvas, Offset(r + 4, cy), r, car.rpm / 1000, 8, 1, on, red: 6.5, caption: 'x1000 rpm');
     _dial(canvas, Offset(s.width - r - 4, cy), r, car.speed, 240, 20, on, caption: 'km/h');
     final x = s.width / 2;
     final gap = s.width - 4 * r - 8;
-    _bar(canvas, Rect.fromCenter(center: Offset(x, cy + r * .78), width: max(54, gap * .94), height: 7), car.fuel, on, 'E', 'F', lowRed: true);
-    _bar(canvas, Rect.fromCenter(center: Offset(x, cy - r * .66), width: max(54, gap * .94), height: 7), car.temp, on, 'C', 'H', lowRed: false);
-    _text(canvas, on ? car.gear.label : '', Offset(x, cy - r * .2), r * .5, style.mark, FontWeight.w800);
-    if (on && car.gear == Gear.d && car.running) _text(canvas, '${car.step}', Offset(x + r * .27, cy - r * .06), r * .2, Tones.soft, FontWeight.w700);
-    if (on) _text(canvas, car.km.toStringAsFixed(0), Offset(x, cy + r * .28), r * .165, Tones.soft, FontWeight.w600);
+    _bar(canvas, Rect.fromCenter(center: Offset(x, cy + r * .72), width: gap * .84, height: 7), car.fuel, on, 'E', 'F', lowRed: true);
+    _bar(canvas, Rect.fromCenter(center: Offset(x, cy - r * .78), width: gap * .84, height: 7), car.temp, on, 'C', 'H', lowRed: false);
+    _text(canvas, on ? car.gear.label : '', Offset(x, cy - r * .1), r * .54, style.mark, FontWeight.w800);
+    if (on && car.gear == Gear.d && car.running) _text(canvas, '${car.step}', Offset(x + r * .3, cy + r * .06), r * .22, Tones.soft, FontWeight.w700);
+    if (on) _text(canvas, car.km.toStringAsFixed(0), Offset(x, cy + r * .36), r * .17, Tones.soft, FontWeight.w600);
   }
 
   void _dial(Canvas canvas, Offset c, double r, double value, double top, double every, bool on, {double? red, required String caption}) {
@@ -73,7 +73,7 @@ class DialsPainter extends CustomPainter {
       final label = top > 100 ? v % 40 == 0 : major;
       if (label) _text(canvas, v.toStringAsFixed(0), c + dir * (r * .61), r * .17, hot ? const Color(0xFFFF4B3E) : mark, FontWeight.w700);
     }
-    _text(canvas, caption, c + Offset(0, r * .74), r * .125, Tones.soft, FontWeight.w600);
+    _text(canvas, caption, c + Offset(0, r * .74), r * .13, Tones.soft, FontWeight.w600);
     if (on) {
       final shown = top > 100 ? value.round() : (value * 20).round() * 50;
       _text(canvas, '$shown', c + Offset(0, r * .4), r * .24, style.mark, FontWeight.w800);
