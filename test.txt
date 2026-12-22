@@ -1,0 +1,19 @@
+00:00 +0: loading /home/runner/work/rt/rt/henna/test/henna_test.dart
+00:00 +0: (setUpAll)
+00:00 +0: every style works on every body, with and without a name
+00:01 +1: a design is always the same for its seed, and neighbours differ
+00:01 +2: every stage has a name and a tip in every language
+00:02 +3: kept designs survive a restart and damaged ones are skipped
+00:02 +4: pictures to share are drawn
+00:02 +5: ar on a phone: wall, design, steps, photo, lessons, kept
+00:05 +6: ar on a small phone: wall, design, steps, photo, lessons, kept
+00:07 +7: en on a phone: wall, design, steps, photo, lessons, kept
+00:08 +8: en on a small phone: wall, design, steps, photo, lessons, kept
+00:09 +9: ur on a phone: wall, design, steps, photo, lessons, kept
+00:10 +10: ur on a small phone: wall, design, steps, photo, lessons, kept
+00:11 +11: hi on a phone: wall, design, steps, photo, lessons, kept
+00:12 +12: hi on a small phone: wall, design, steps, photo, lessons, kept
+00:13 +13: bn on a phone: wall, design, steps, photo, lessons, kept
+00:14 +14: bn on a small phone: wall, design, steps, photo, lessons, kept
+00:15 +15: (tearDownAll)
+00:15 +15: All tests passed!
