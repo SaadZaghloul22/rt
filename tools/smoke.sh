@@ -6,14 +6,20 @@ mkdir -p "$OUT"
 adb install -r -g "$APK" > "$OUT/install.txt" 2>&1 || { cat "$OUT/install.txt"; echo "alive=install-failed" > "$OUT/status.txt"; exit 1; }
 # The emulator's own launcher sometimes stops responding; its dialog would cover the app and swallow taps.
 adb shell settings put global hide_error_dialogs 1
-adb logcat -c
-adb shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1 > /dev/null 2>&1
-for t in 5 15 30 45; do
-  sleep $(( t == 5 ? 5 : (t == 15 ? 10 : 15) ))
-  adb exec-out screencap -p > "$OUT/screen_${t}s.png" 2>/dev/null
+for try in 1 2 3; do
+  adb logcat -c
+  adb shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1 > /dev/null 2>&1
+  for t in 5 15 30 45; do
+    sleep $(( t == 5 ? 5 : (t == 15 ? 10 : 15) ))
+    adb exec-out screencap -p > "$OUT/screen_${t}s.png" 2>/dev/null
+  done
+  adb shell pidof "$PKG" > "$OUT/pid.txt" 2>/dev/null
+  adb logcat -d > "$OUT/logcat.txt"
+  # A fresh emulator updates Google Play services, and Android then closes every app that was using them.
+  # That is not the app's fault: launch it again.
+  grep -E "Killing [0-9]+:$PKG/.*depends on provider com.google.android.gms" "$OUT/logcat.txt" || break
+  echo "closed by a Play services update, launching again"
 done
-adb shell pidof "$PKG" > "$OUT/pid.txt" 2>/dev/null
-adb logcat -d > "$OUT/logcat.txt"
 grep -n -A60 "FATAL EXCEPTION" "$OUT/logcat.txt" > "$OUT/crash.txt" || true
 grep -n "E/flutter\|F libc\|DEBUG   :\|AndroidRuntime" "$OUT/logcat.txt" | head -200 > "$OUT/errors.txt" || true
 if [ -s "$OUT/crash.txt" ] || [ ! -s "$OUT/pid.txt" ]; then
