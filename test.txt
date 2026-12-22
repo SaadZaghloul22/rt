@@ -1,0 +1,9 @@
+00:00 +0: loading /home/runner/work/rt/rt/squishy/test/app_test.dart
+00:00 +0: (setUpAll)
+00:00 +0: foam: moves under a finger, never blows up, and comes back to rest
+00:00 +1: every snack is a proper shape with its face inside
+00:00 +2: boxes always give something new until the shelf is full, and progress is kept
+00:00 +3: squeeze, open a box and pick from the shelf on a phone
+00:00 +4: squeeze, open a box and pick from the shelf on a small phone
+00:01 +5: (tearDownAll)
+00:01 +5: All tests passed!
