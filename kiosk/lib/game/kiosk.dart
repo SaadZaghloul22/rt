@@ -11,7 +11,7 @@ import 'people.dart';
 enum Kind { plain, haggle, later, short, pays, talk }
 
 /// What the player has to do now.
-enum Step { order, change, answer, bye }
+enum Turn { order, change, answer, bye }
 
 class Visit {
   final Person who;
@@ -76,7 +76,7 @@ class Kiosk extends ChangeNotifier {
   int visits = 0;
   int gone = 0;
   Visit? now;
-  Step step = Step.bye;
+  Turn step = Turn.bye;
   String line = '';
   String mood = 'ok';
   double patience = 1;
@@ -313,7 +313,7 @@ class Kiosk extends ChangeNotifier {
     sounds.add('bell');
     switch (v.kind) {
       case Kind.pays:
-        step = Step.answer;
+        step = Turn.answer;
         line = 'خد يا ريس، الـ${v.amount} جنيه اللي عليا في النوتة.';
         mood = 'happy';
         choices = [
@@ -330,11 +330,11 @@ class Kiosk extends ChangeNotifier {
           })
         ];
       case Kind.talk:
-        step = Step.answer;
+        step = Turn.answer;
         line = v.talk!.text;
         choices = v.talk!.choices;
       default:
-        step = Step.order;
+        step = Turn.order;
         line = '${_any(v.who.hello)} ${_any(v.who.asks).replaceAll('{x}', orderText(v.order))}';
     }
     notifyListeners();
@@ -344,7 +344,7 @@ class Kiosk extends ChangeNotifier {
   void tick(double dt) {
     final v = now;
     if (v == null) return;
-    if (step == Step.bye) {
+    if (step == Turn.bye) {
       _bye -= dt;
       if (_bye <= 0) {
         gone++;
@@ -352,7 +352,7 @@ class Kiosk extends ChangeNotifier {
       }
       return;
     }
-    if (step == Step.answer || day == 1) return;
+    if (step == Turn.answer || day == 1) return;
     final seconds = (34 + 5 * v.order.length) * v.who.patience * (owned.contains('chair') ? 1.35 : 1);
     patience -= dt / seconds;
     if (patience <= 0) {
@@ -366,7 +366,7 @@ class Kiosk extends ChangeNotifier {
     line = words;
     mood = face;
     feel(feeling);
-    step = Step.bye;
+    step = Turn.bye;
     choices = const [];
     _bye = 1.7;
     sounds.add(sound);
@@ -375,20 +375,20 @@ class Kiosk extends ChangeNotifier {
 
   /// Skips the goodbye.
   void hurry() {
-    if (step == Step.bye) _bye = 0;
+    if (step == Turn.bye) _bye = 0;
   }
 
   int free(String id) => have(id) - (tray[id] ?? 0);
 
   void put(String id) {
-    if (step != Step.order || free(id) <= 0) return;
+    if (step != Turn.order || free(id) <= 0) return;
     tray[id] = (tray[id] ?? 0) + 1;
     sounds.add('item');
     notifyListeners();
   }
 
   void take(String id) {
-    if (step != Step.order || (tray[id] ?? 0) == 0) return;
+    if (step != Turn.order || (tray[id] ?? 0) == 0) return;
     tray[id] = tray[id]! - 1;
     if (tray[id] == 0) tray.remove(id);
     sounds.add('item');
@@ -400,7 +400,7 @@ class Kiosk extends ChangeNotifier {
   /// "I do not have that": the customer takes what there is, or goes.
   void sorry() {
     final v = now;
-    if (v == null || step != Step.order || !missing) return;
+    if (v == null || step != Turn.order || !missing) return;
     for (final id in v.order.keys.toList()) {
       final n = min(v.order[id]!, have(id));
       n == 0 ? v.order.remove(id) : v.order[id] = n;
@@ -421,7 +421,7 @@ class Kiosk extends ChangeNotifier {
 
   void serve() {
     final v = now;
-    if (v == null || step != Step.order) return;
+    if (v == null || step != Turn.order) return;
     if (!mapEquals(tray, v.order)) {
       sounds.add('wrong');
       mood = 'angry';
@@ -448,7 +448,7 @@ class Kiosk extends ChangeNotifier {
   }
 
   void _pay(Visit v) {
-    step = Step.change;
+    step = Turn.change;
     final next = [10, 20, 50, 100, 200].where((n) => n > total).toList();
     final exact = rnd.nextDouble() < .35;
     paid = day == 1 && v.who.id == 'hamada' ? 20 : (exact || next.isEmpty ? total : next[min(next.length - 1, rnd.nextInt(2))]);
@@ -469,7 +469,7 @@ class Kiosk extends ChangeNotifier {
   }
 
   void _haggle(Visit v) {
-    step = Step.answer;
+    step = Turn.answer;
     final off = max(5, (total * .2 / 5).round() * 5), want = total - off;
     line = _any(v.who.bargain).replaceAll('{t}', '$total').replaceAll('{y}', '$want');
     choices = [
@@ -497,7 +497,7 @@ class Kiosk extends ChangeNotifier {
   }
 
   void _later(Visit v) {
-    step = Step.answer;
+    step = Turn.answer;
     line = _any(v.who.later);
     final old = debts.where((d) => d.who == v.who.id).firstOrNull;
     if (old != null) line += ' (عليه ${old.amount} من قبل كده)';
@@ -523,7 +523,7 @@ class Kiosk extends ChangeNotifier {
   }
 
   void _short(Visit v) {
-    step = Step.answer;
+    step = Turn.answer;
     line = 'بس أنا معايا ${v.amount} جنيه بس يا عمو..';
     choices = [
       Choice('خدها يا بطل', (k) {
@@ -540,20 +540,20 @@ class Kiosk extends ChangeNotifier {
   }
 
   void answer(Choice c) {
-    if (step != Step.answer || !(c.possible?.call(this) ?? true)) return;
+    if (step != Turn.answer || !(c.possible?.call(this) ?? true)) return;
     final (words, face) = c.act(this);
     _leave(words, face, 0, sound: face == 'angry' ? 'wrong' : 'happy');
   }
 
   void addNote(int n) {
-    if (step != Step.change || given.length >= 8) return;
+    if (step != Turn.change || given.length >= 8) return;
     given.add(n);
     sounds.add('coin');
     notifyListeners();
   }
 
   void dropNote(int i) {
-    if (step != Step.change || i >= given.length) return;
+    if (step != Turn.change || i >= given.length) return;
     given.removeAt(i);
     sounds.add('coin');
     notifyListeners();
@@ -563,7 +563,7 @@ class Kiosk extends ChangeNotifier {
 
   void giveChange() {
     final v = now;
-    if (v == null || step != Step.change) return;
+    if (v == null || step != Turn.change) return;
     final due = paid - total, g = givenSum;
     if (g < due) {
       sounds.add('wrong');

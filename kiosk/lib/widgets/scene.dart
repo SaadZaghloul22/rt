@@ -69,7 +69,7 @@ class WindowScene extends StatelessWidget {
                 child: v == null
                     ? const SizedBox()
                     : SizedBox(
-                        key: ValueKey(kiosk.gone * 2 + (kiosk.step == Step.bye ? 0 : 0)),
+                        key: ValueKey(kiosk.gone * 2 + (kiosk.step == Turn.bye ? 0 : 0)),
                         height: person,
                         child: Image.asset(v.who.picture(kiosk.mood), gaplessPlayback: true, fit: BoxFit.contain),
                       ),
@@ -92,7 +92,7 @@ class Bubble extends StatelessWidget {
   Widget build(BuildContext context) {
     final v = kiosk.now;
     if (v == null) return const SizedBox();
-    final showOrder = kiosk.step == Step.order;
+    final showOrder = kiosk.step == Turn.order;
     return AnimatedSize(
       duration: const Duration(milliseconds: 160),
       alignment: Alignment.topRight,

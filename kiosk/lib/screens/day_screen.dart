@@ -93,18 +93,18 @@ class _DayScreenState extends State<DayScreen> with SingleTickerProviderStateMix
   String? get _hint {
     if (k.day != 1 || k.now == null) return null;
     switch (k.step) {
-      case Step.order:
+      case Turn.order:
         if (k.missing) return 'الصنف خلص: دوس «مفيش عندي».';
         return k.tray.isEmpty ? 'دوس على الحاجة في الرف عشان تتحط على الكاونتر.' : 'خلصت الطلب؟ دوس «اتفضل».';
-      case Step.change:
+      case Turn.change:
         return 'الباقي = اللي دفعه ناقص تمن الطلب. دوس على الفلوس، وبعدين «إدّيله الباقي».';
-      case Step.answer:
+      case Turn.answer:
         return switch (k.now!.kind) {
           Kind.haggle => 'بيفاصل! تقبل فالناس تحبك، أو تثبّت السعر وممكن يمشي.',
           Kind.later => 'النوتة: ياخد دلوقتي ويدفع بعدين. في ناس بتسدد وناس بتنسى.',
           _ => null,
         };
-      case Step.bye:
+      case Turn.bye:
         return null;
     }
   }
@@ -134,7 +134,7 @@ class _DayScreenState extends State<DayScreen> with SingleTickerProviderStateMix
             child: Stack(fit: StackFit.expand, children: [
               WindowScene(kiosk: k),
               PositionedDirectional(top: 40, start: 10, width: box.maxWidth * .6, bottom: 4, child: SingleChildScrollView(child: Bubble(kiosk: k))),
-              if (k.step == Step.order || k.step == Step.change)
+              if (k.step == Turn.order || k.step == Turn.change)
                 if (k.day > 1) PositionedDirectional(bottom: 8, end: 12, child: _Patience(k.patience)),
             ]),
           ),
@@ -149,8 +149,8 @@ class _DayScreenState extends State<DayScreen> with SingleTickerProviderStateMix
           ),
         Expanded(
           child: switch (k.step) {
-            Step.change => _Drawer(kiosk: k),
-            Step.answer => _Answers(kiosk: k),
+            Turn.change => _Drawer(kiosk: k),
+            Turn.answer => _Answers(kiosk: k),
             _ => _Shelves(kiosk: k),
           },
         ),
@@ -237,7 +237,7 @@ class _Counter extends StatelessWidget {
   Widget build(BuildContext context) {
     final k = kiosk;
     Widget child;
-    if (k.step == Step.change) {
+    if (k.step == Turn.change) {
       child = Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
         _Figure('الطلب', '${k.total}'),
         const Icon(Icons.payments_rounded, color: cream, size: 26),
@@ -246,7 +246,7 @@ class _Counter extends StatelessWidget {
     } else if (k.tray.isEmpty) {
       child = Center(
         child: Text(
-          k.step == Step.order ? 'الكاونتر فاضي' : '',
+          k.step == Turn.order ? 'الكاونتر فاضي' : '',
           style: const TextStyle(color: Color(0xCCFBF1DE), fontSize: 15, fontWeight: FontWeight.w600),
         ),
       );
@@ -268,7 +268,7 @@ class _Counter extends StatelessWidget {
                     Image.asset('assets/art/g_${e.key}.png', width: 42),
                     const SizedBox(width: 4),
                     Text('${e.value}', style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: Colors.white)),
-                    if (k.step == Step.order) const Padding(padding: EdgeInsetsDirectional.only(start: 4), child: Icon(Icons.remove_circle_outline_rounded, size: 19, color: cream)),
+                    if (k.step == Turn.order) const Padding(padding: EdgeInsetsDirectional.only(start: 4), child: Icon(Icons.remove_circle_outline_rounded, size: 19, color: cream)),
                   ]),
                 ),
               ),
@@ -304,7 +304,7 @@ class _Shelves extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final k = kiosk, list = k.openGoods, on = k.step == Step.order;
+    final k = kiosk, list = k.openGoods, on = k.step == Turn.order;
     return Column(children: [
       Expanded(
         child: LayoutBuilder(builder: (context, box) {

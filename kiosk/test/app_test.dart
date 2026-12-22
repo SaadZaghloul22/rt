@@ -2,7 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
 
-import 'package:flutter/material.dart' hide Step;
+import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kiosk/game/events.dart';
@@ -21,7 +21,7 @@ Future<Kiosk> game({int seed = 1, Map<String, Object> saved = const {}}) async {
 void playStep(Kiosk k, Random r) {
   final v = k.now!;
   switch (k.step) {
-    case Step.order:
+    case Turn.order:
       if (k.missing) {
         k.sorry();
         return;
@@ -32,7 +32,7 @@ void playStep(Kiosk k, Random r) {
         }
       }
       k.serve();
-    case Step.change:
+    case Turn.change:
       var due = k.paid - k.total;
       for (final n in notes.reversed) {
         while (due >= n) {
@@ -42,11 +42,11 @@ void playStep(Kiosk k, Random r) {
       }
       expect(k.givenSum, k.paid - k.total);
       k.giveChange();
-    case Step.answer:
+    case Turn.answer:
       final can = [for (final c in k.choices) if (c.possible?.call(k) ?? true) c];
       expect(can, isNotEmpty, reason: 'nobody may be stuck at the window');
       k.answer(can[r.nextInt(can.length)]);
-    case Step.bye:
+    case Turn.bye:
       k.tick(3);
   }
 }
@@ -198,18 +198,18 @@ void main() {
     k.start();
     k.put('gum');
     k.serve();
-    expect(k.step, Step.order);
+    expect(k.step, Turn.order);
     expect(k.line, contains('بسكوت'));
     k.take('gum');
     k.put('biscuit');
     k.serve();
-    expect(k.step, Step.bye);
+    expect(k.step, Turn.bye);
     k.tick(3);
     expect(k.now!.who.id, 'hamada');
     k.put('chips');
     k.put('lolly');
     k.serve();
-    expect((k.step, k.total, k.paid), (Step.change, 15, 20));
+    expect((k.step, k.total, k.paid), (Turn.change, 15, 20));
     k.giveChange();
     expect(k.line, 'والباقي فين يا ريس؟');
     k.addNote(10);
@@ -224,14 +224,14 @@ void main() {
     final k = await game(seed: 3);
     k.day = 4;
     k.start();
-    while (k.step != Step.order) {
+    while (k.step != Turn.order) {
       playStep(k, Random(1));
     }
     final rep = k.rep;
-    for (var i = 0; i < 2000 && k.step == Step.order; i++) {
+    for (var i = 0; i < 2000 && k.step == Turn.order; i++) {
       k.tick(.1);
     }
-    expect(k.step, Step.bye);
+    expect(k.step, Turn.bye);
     expect(k.rep, lessThan(rep));
     expect(k.log.lost, greaterThan(0));
   });
@@ -277,7 +277,7 @@ void main() {
     await tapKey(t, 'good-biscuit');
     await tapKey(t, 'good-water');
     await tapKey(t, 'serve');
-    expect(k.step, Step.answer);
+    expect(k.step, Turn.answer);
     await tapKey(t, 'answer-0');
     await settle(t, 22);
     await tapKey(t, 'good-seeds');

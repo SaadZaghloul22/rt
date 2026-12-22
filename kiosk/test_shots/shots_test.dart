@@ -1,7 +1,7 @@
 // ignore_for_file: invalid_use_of_visible_for_testing_member, invalid_use_of_protected_member
 import 'dart:math';
 
-import 'package:flutter/material.dart' hide Step;
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kiosk/game/events.dart';
 import 'package:kiosk/game/goods.dart';
@@ -61,7 +61,7 @@ void main() {
 
     Future<void> meet(Visit v, {double late = .1}) async {
       k.queue.insert(0, v);
-      k.step = Step.bye;
+      k.step = Turn.bye;
       k.hurry();
       k.visits = 12;
       await settle(t, 200);
@@ -87,7 +87,7 @@ void main() {
     k.put('cola');
     k.put('seeds');
     k.serve();
-    if (k.step != Step.change) {
+    if (k.step != Turn.change) {
       await meet(Visit(personById['medhat']!, Kind.plain, order: {'card': 1, 'cola': 1}), late: .4);
       k.put('card');
       k.put('cola');
@@ -129,7 +129,7 @@ void main() {
       ..served = 13
       ..lost = 1
       ..repBefore = 71;
-    k.step = Step.bye;
+    k.step = Turn.bye;
     k.hurry();
     await settle(t, 600);
     await shot(t, '13_report');
