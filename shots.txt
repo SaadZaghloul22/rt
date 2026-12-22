@@ -1,0 +1,9 @@
+00:00 +0: loading /home/runner/work/rt/rt/worktalk/test_shots/shots_test.dart
+00:00 +0: screenshots ar
+00:02 +1: screenshots bn
+00:03 +2: screenshots hi
+00:03 +3: screenshots ur
+00:04 +4: screenshots id
+00:05 +5: screenshots fil
+00:06 +6: screenshots en
+00:07 +7: All tests passed!
