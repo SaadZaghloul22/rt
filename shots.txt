@@ -1,0 +1,7 @@
+00:00 +0: loading /home/runner/work/rt/rt/henna/test_shots/shots_test.dart
+00:00 +0: screenshots ar
+00:10 +1: screenshots en
+00:20 +2: screenshots ur
+00:29 +3: screenshots hi
+00:38 +4: screenshots bn
+00:47 +5: All tests passed!
