@@ -1,0 +1,22 @@
+00:00 +0: loading /home/runner/work/rt/rt/worktalk/test/worktalk_test.dart
+00:00 +0: (setUpAll)
+00:00 +0: every text exists in every language
+00:00 +1: every phrase is complete, in the right script, for men and women
+00:00 +2: reading help uses the letters of the reader
+00:00 +3: two sides, swapping, search and today
+00:00 +4: ar on a phone: set up, talk, answer, list
+00:08 +5: ar on a small phone: set up, talk, answer, list
+00:13 +6: bn on a phone: set up, talk, answer, list
+00:17 +7: bn on a small phone: set up, talk, answer, list
+00:20 +8: hi on a phone: set up, talk, answer, list
+00:24 +9: hi on a small phone: set up, talk, answer, list
+00:28 +10: ur on a phone: set up, talk, answer, list
+00:31 +11: ur on a small phone: set up, talk, answer, list
+00:35 +12: id on a phone: set up, talk, answer, list
+00:38 +13: id on a small phone: set up, talk, answer, list
+00:41 +14: fil on a phone: set up, talk, answer, list
+00:44 +15: fil on a small phone: set up, talk, answer, list
+00:47 +16: en on a phone: set up, talk, answer, list
+00:50 +17: en on a small phone: set up, talk, answer, list
+00:52 +18: (tearDownAll)
+00:52 +18: All tests passed!
