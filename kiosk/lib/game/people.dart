@@ -11,6 +11,7 @@ class Person {
   /// Seconds of waiting compared with the others.
   final double patience;
   final bool kid;
+  final bool her;
   final bool tips;
 
   /// Buys many at once (for a building site).
@@ -33,6 +34,7 @@ class Person {
     this.honest = 1,
     this.patience = 1,
     this.kid = false,
+    this.her = false,
     this.tips = false,
     this.bulk = false,
     required this.likes,
@@ -49,7 +51,7 @@ class Person {
 
 const people = <Person>[
   Person('hassan', 'أم حسن',
-      haggles: .5, owes: .25, honest: .9, patience: 1.2,
+      her: true, haggles: .5, owes: .25, honest: .9, patience: 1.2,
       likes: ['tea', 'sugar', 'soap', 'biscuit', 'tissue'],
       hello: ['صباح الفل يا ابني.', 'يا رب يكون يومك خفيف.', 'أنا جايالك مخصوص أهو.'],
       asks: ['هات لأم حسن {x}.', 'عاوزة {x} والنبي.'],
@@ -81,7 +83,7 @@ const people = <Person>[
       happy: ['خدمة ممتازة، شكرًا جزيلًا.', 'منظم ومحترم. أحييك.'],
       angry: ['الوقت من دهب يا أستاذ.', 'هكتب شكوى في الموضوع ده.']),
   Person('basant', 'بسنت',
-      haggles: .1, owes: .1, honest: .7,
+      her: true, haggles: .1, owes: .1, honest: .7,
       likes: ['card', 'choco', 'juice', 'chips', 'water'],
       hello: ['هاي! ثواني أوطّي الأغنية.', 'عندي امتحان ومش عارفة حاجة.'],
       asks: ['ممكن {x}؟', 'عاوزة {x} بليز.'],
@@ -106,7 +108,7 @@ const people = <Person>[
       happy: ['حبيبي يا برنس!', 'جدع والله.'],
       angry: ['ماشي يا عم، افتكرها.', 'بقى دي صحوبية؟']),
   Person('mona', 'دكتورة منى',
-      patience: .7,
+      her: true, patience: .7,
       likes: ['water', 'tissue', 'juice', 'card', 'soap'],
       hello: ['معلش مستعجلة، عندي نبطشية.', 'أهلًا، لسه خارجة من العيادة.'],
       asks: ['{x} لو سمحت.', 'محتاجة {x} بسرعة.'],
@@ -120,7 +122,7 @@ const people = <Person>[
       happy: ['قوة يا بطل!', 'كده تمام، عاش!'],
       angry: ['الكتلة العضلية بتضيع!', 'مش كده يا كابتن.']),
   Person('fathia', 'الحاجة فتحية',
-      owes: .15, honest: 1, patience: 1.7, tips: true,
+      her: true, owes: .15, honest: 1, patience: 1.7, tips: true,
       likes: ['sugar', 'tea', 'soap', 'biscuit', 'water'],
       hello: ['إزيك يا ضنايا؟ كلت ولا لسه؟', 'على مهلك يا حبيبي، أنا مش مستعجلة.'],
       asks: ['هاتلي {x} يا ضنايا.', 'عاوزة {x}، ربنا يرضى عنك.'],
@@ -136,7 +138,7 @@ const people = <Person>[
       happy: ['سريع زي الميكروباص!', 'حبيب السواقين كلهم!'],
       angry: ['الإشارة فتحت، سلام!', 'ضيّعت عليا دور!']),
   Person('salma', 'سلمى',
-      kid: true, patience: 1.1,
+      her: true, kid: true, patience: 1.1,
       likes: ['lolly', 'icecream', 'biscuit', 'juice', 'choco'],
       hello: ['عمو، ممكن أقولك حاجة؟', 'ماما قالتلي حاجة واحدة بس.'],
       asks: ['ممكن {x}؟', 'أنا عاوزة {x}.'],
@@ -158,7 +160,7 @@ const people = <Person>[
       happy: ['الله ينوّر، الرجالة هتدعيلك.', 'من بكرة إنت المورّد بتاعنا.'],
       angry: ['الشغل واقف بسببك!', 'هشوف حد تاني يا هندسة.']),
   Person('abla', 'أبلة هدى',
-      haggles: .1, owes: .1, honest: 1, patience: 1.1,
+      her: true, haggles: .1, owes: .1, honest: 1, patience: 1.1,
       likes: ['notebook', 'tea', 'water', 'biscuit', 'tissue'],
       hello: ['العيال طلّعوا عيني النهارده.', 'صباح النور. واقف عدل كده، برافو.'],
       asks: ['لو سمحت {x}.', 'إديني {x} يا شاطر.'],

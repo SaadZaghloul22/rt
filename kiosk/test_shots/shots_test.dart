@@ -93,8 +93,13 @@ void main() {
       k.put('cola');
       k.serve();
     }
-    k.addNote(20);
-    k.addNote(5);
+    var due = k.paid - k.total;
+    for (final n in notes.reversed) {
+      while (due >= n) {
+        k.addNote(n);
+        due -= n;
+      }
+    }
     await settle(t);
     await shot(t, '07_change');
     await meet(Visit(personById['toto']!, Kind.later, order: {'chips': 2, 'cola': 1}), late: .6);

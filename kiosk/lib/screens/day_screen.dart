@@ -96,7 +96,7 @@ class _DayScreenState extends State<DayScreen> with SingleTickerProviderStateMix
         if (k.missing) return 'الصنف خلص: دوس «مفيش عندي».';
         return k.tray.isEmpty ? 'دوس على الحاجة في الرف عشان تتحط على الكاونتر.' : 'خلصت الطلب؟ دوس «اتفضل».';
       case Turn.change:
-        return 'الباقي = اللي دفعه ناقص تمن الطلب. دوس على الفلوس، وبعدين «إدّيله الباقي».';
+        return 'الباقي = اللي دفعه ناقص تمن الطلب. دوس على الفلوس، وبعدين «سلّم الباقي».';
       case Turn.answer:
         return switch (k.now!.kind) {
           Kind.haggle => 'بيفاصل! تقبل فالناس تحبك، أو تثبّت السعر وممكن يمشي.',
@@ -307,7 +307,7 @@ class _Shelves extends StatelessWidget {
     return Column(children: [
       Expanded(
         child: LayoutBuilder(builder: (context, box) {
-          final cols = (box.maxWidth / 84).floor().clamp(4, 7);
+          final cols = (box.maxWidth / 78).floor().clamp(4, 7);
           return GridView.builder(
             padding: const EdgeInsets.fromLTRB(8, 8, 8, 4),
             gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: cols, mainAxisExtent: 94 * MediaQuery.textScalerOf(context).scale(1).clamp(1, 1.25), crossAxisSpacing: 6, mainAxisSpacing: 6),
@@ -394,7 +394,7 @@ class _Drawer extends StatelessWidget {
       ),
       Padding(
         padding: const EdgeInsets.fromLTRB(10, 4, 10, 10),
-        child: BigButton('إدّيله الباقي', key: const Key('give'), icon: Icons.check_rounded, onPressed: k.given.isEmpty ? null : k.giveChange),
+        child: BigButton('سلّم الباقي', key: const Key('give'), icon: Icons.check_rounded, onPressed: k.given.isEmpty ? null : k.giveChange),
       ),
     ]);
   }

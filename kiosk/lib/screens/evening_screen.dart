@@ -125,8 +125,8 @@ class _EveningScreenState extends State<EveningScreen> {
                 ]),
               ),
               Column(children: [
-                TextButton(key: Key('remind-${d.who}'), onPressed: d.reminded ? null : () => k.remind(d), child: Text(d.reminded ? 'افتكر' : 'فكّره', style: const TextStyle(fontWeight: FontWeight.w800))),
-                TextButton(key: Key('forgive-${d.who}'), onPressed: () => k.forgive(d), child: const Text('سامحه', style: TextStyle(fontWeight: FontWeight.w800, color: leaf))),
+                TextButton(key: Key('remind-${d.who}'), onPressed: d.reminded ? null : () => k.remind(d), child: Text(d.reminded ? 'اتفكّر' : (personById[d.who]!.her ? 'فكّرها' : 'فكّره'), style: const TextStyle(fontWeight: FontWeight.w800))),
+                TextButton(key: Key('forgive-${d.who}'), onPressed: () => k.forgive(d), child: Text(personById[d.who]!.her ? 'سامحها' : 'سامحه', style: const TextStyle(fontWeight: FontWeight.w800, color: leaf))),
               ]),
             ]),
           ),
@@ -151,20 +151,20 @@ class _Head extends StatelessWidget {
     final next = kiosk.nextRank;
     return Stack(children: [
       Container(
-        color: brick,
-        padding: const EdgeInsetsDirectional.fromSTEB(16, 40, 6, 12),
+        color: woodDark,
+        padding: const EdgeInsetsDirectional.fromSTEB(16, 42, 6, 12),
         child: Row(children: [
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(kiosk.rank, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: Colors.white, height: 1.3)),
-              if (next != null) Text('بِع بـ${next.$1 - kiosk.lifetime} كمان وتبقى «${next.$2}»', style: const TextStyle(fontSize: 13, color: Color(0xFFFFDCC9), height: 1.4)),
+              if (next != null) Text('بِع بـ${next.$1 - kiosk.lifetime} كمان وتبقى «${next.$2}»', style: const TextStyle(fontSize: 13, color: Color(0xFFF0DBB7), height: 1.4)),
               const SizedBox(height: 4),
               Stars(kiosk.stars, size: 21),
             ]),
           ),
           Column(children: [
             Text('${kiosk.money}', key: const Key('money'), style: const TextStyle(fontSize: 32, fontWeight: FontWeight.w800, color: honey, height: 1.1)),
-            const Text('في الدرج', style: TextStyle(fontSize: 12.5, color: Color(0xFFFFDCC9))),
+            const Text('في الدرج', style: TextStyle(fontSize: 12.5, color: Color(0xFFF0DBB7))),
           ]),
           IconButton(
             key: const Key('settings'),

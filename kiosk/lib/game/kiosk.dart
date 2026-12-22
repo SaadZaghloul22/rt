@@ -504,7 +504,7 @@ class Kiosk extends ChangeNotifier {
     step = Turn.answer;
     line = _any(v.who.later);
     final old = debts.where((d) => d.who == v.who.id).firstOrNull;
-    if (old != null) line += ' (عليه ${old.amount} من قبل كده)';
+    if (old != null) line += ' (${v.who.her ? 'عليها' : 'عليه'} ${old.amount} من قبل كده)';
     choices = [
       Choice('اكتبها على النوتة', (k) {
         k._goodsOut();
