@@ -1,0 +1,5 @@
+291:12-22 15:19:59.137  3586  3586 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+623:12-22 15:19:59.165  3586  3586 I AndroidRuntime: Using default boot image
+624:12-22 15:19:59.165  3586  3586 I AndroidRuntime: Leaving lock profiling enabled
+696:12-22 15:19:59.469  3586  3586 D AndroidRuntime: Calling main entry com.android.commands.monkey.Monkey
+1011:12-22 15:20:00.052  3586  3586 I AndroidRuntime: VM exiting with result code 0.
