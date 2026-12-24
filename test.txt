@@ -1,0 +1,40 @@
+00:00 +0: loading /home/runner/work/rt/rt/daftar/test/ledger_test.dart
+00:00 +0: /home/runner/work/rt/rt/daftar/test/ledger_test.dart: balances follow credits and payments
+00:00 +1: /home/runner/work/rt/rt/daftar/test/ledger_test.dart: a zero amount is refused
+00:00 +2: /home/runner/work/rt/rt/daftar/test/ledger_test.dart: editing, deleting and restoring an entry keep the balance right
+00:00 +3: /home/runner/work/rt/rt/daftar/test/ledger_test.dart: statement lines carry the running balance across pages
+00:00 +4: /home/runner/work/rt/rt/daftar/test/ledger_test.dart: due date is kept while owing and cleared when settled
+00:00 +5: /home/runner/work/rt/rt/daftar/test/strings_test.dart: every language has the same keys and placeholders
+00:00 +6: /home/runner/work/rt/rt/daftar/test/strings_test.dart: every language has the same keys and placeholders
+00:00 +7: /home/runner/work/rt/rt/daftar/test/ledger_test.dart: summary and month totals
+00:00 +8: /home/runner/work/rt/rt/daftar/test/strings_test.dart: every text key used in the code exists
+00:00 +9: /home/runner/work/rt/rt/daftar/test/ledger_test.dart: backup round trip restores everything and rejects junk
+00:00 +10: /home/runner/work/rt/rt/daftar/test/ledger_test.dart: deleting a customer removes their entries
+00:00 +11: /home/runner/work/rt/rt/daftar/test/ledger_test.dart: other currencies each currency keeps its own balance and they are never added
+00:00 +12: /home/runner/work/rt/rt/daftar/test/ledger_test.dart: other currencies running balances follow the currency of each line, across pages
+00:00 +13: /home/runner/work/rt/rt/daftar/test/ledger_test.dart: other currencies owing only in another currency still counts as owing, with its due date
+00:00 +14: /home/runner/work/rt/rt/daftar/test/ledger_test.dart: other currencies changing the currency of an entry moves it between balances; deleting clears it
+00:00 +15: /home/runner/work/rt/rt/daftar/test/ledger_test.dart: other currencies backups carry currencies and settings
+00:00 +16: /home/runner/work/rt/rt/daftar/test/ledger_test.dart: books made by version 1.1 a backup without currencies restores into the shop currency
+00:00 +17: /home/runner/work/rt/rt/daftar/test/ledger_test.dart: books made by version 1.1 the database file upgrades in place and keeps every record
+00:01 +18: /home/runner/work/rt/rt/daftar/test/format_test.dart: (setUpAll)
+00:01 +18: /home/runner/work/rt/rt/daftar/test/format_test.dart: amounts typed in any digits and separators
+00:01 +19: /home/runner/work/rt/rt/daftar/test/format_test.dart: amount text and edit values
+00:01 +20: /home/runner/work/rt/rt/daftar/test/format_test.dart: WhatsApp numbers from local and international forms
+00:01 +21: /home/runner/work/rt/rt/daftar/test/format_test.dart: search keys ignore hamza forms, diacritics and case
+00:01 +22: /home/runner/work/rt/rt/daftar/test/format_test.dart: reminder, receipt and statement texts
+00:01 +23: /home/runner/work/rt/rt/daftar/test/format_test.dart: currencies have distinct marks and custom units keep their name
+00:01 +24: /home/runner/work/rt/rt/daftar/test/format_test.dart: messages with several currencies
+00:01 +25: /home/runner/work/rt/rt/daftar/test/format_test.dart: (tearDownAll)
+00:06 +25: /home/runner/work/rt/rt/daftar/test/widget_test.dart: (setUpAll)
+00:06 +25: /home/runner/work/rt/rt/daftar/test/widget_test.dart: add a customer, a credit and a payment
+00:08 +26: /home/runner/work/rt/rt/daftar/test/widget_test.dart: home lists, filters and searches customers
+00:08 +27: /home/runner/work/rt/rt/daftar/test/widget_test.dart: PIN lock asks for the code when set
+00:09 +28: /home/runner/work/rt/rt/daftar/test/widget_test.dart: settings switch the language
+00:09 +29: /home/runner/work/rt/rt/daftar/test/widget_test.dart: record a credit in dollars next to riyals
+00:10 +30: /home/runner/work/rt/rt/daftar/test/widget_test.dart: a unit named by the owner, and the list in settings
+00:10 +31: /home/runner/work/rt/rt/daftar/test/widget_test.dart: restoring a backup brings back its country and currencies
+00:11 +32: /home/runner/work/rt/rt/daftar/test/widget_test.dart: the question card opens a ready message and closes for good
+00:11 +33: /home/runner/work/rt/rt/daftar/test/widget_test.dart: the question waits for regular use and is asked once
+00:11 +34: /home/runner/work/rt/rt/daftar/test/widget_test.dart: (tearDownAll)
+00:11 +34: All tests passed!
