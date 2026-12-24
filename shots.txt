@@ -1,0 +1,72 @@
+00:00 +0: loading /home/runner/work/rt/rt/jobs/test_shots/shots_test.dart
+00:00 +0: screenshots
+LIVE JOBS 10
+WORLD 278741 jobs, 213 countries; SA 1835; first desc 282 chars
+[ar] LIVE OK  best job titles  560ms  1064 chars
+[ar] LIVE OK  CV summary  3939ms  325 chars
+[ar] LIVE FAIL Compare this CV  41973ms  AiException(busy: true, offline: false, 402:{"status":402,"success":false,"error":{"code":"FREE_LIMIT","message":"Free limit reached: 100 replies a day per network. It resets at 00:00 UTC, in 18 hours. Ge | 402:Free limit reached: 100 replies a day per network. It resets at 00:00 UTC, in 18 hours, or [get unlimited replies](https://enter.pollinations.ai/?ref=text) now. | 402:{"status":402,"success":false,"error":{"code":"FREE_LIMIT","message":"Free limit reached: 100 replies a day per network. It resets at 00:00 UTC, in 18 hours. Ge | 402:Free limit reached: 100 replies a day per network. It resets at 00:00 UTC, in 18 hours, or [get unlimited replies](https://enter.pollinations.ai/?ref=text) now.)
+[ar] LIVE OK  Prepare a candidate  4309ms  2877 chars
+[ar] ANSWER best job titles: {
+  "titles_ar": [
+    "محاسب أول",
+    "محاسب مالي أول",
+    "محاسب دفتر الأستاذ العام أول",
+    "محاسب تقارير مالية",
+    "محاسب تكاليف أول",
+    "محاسب ضريبة القيمة المضافة"
+  ],
+  "titles_en": [
+    "Senior Accountant",
+    "Senior Financial Accountant",
+    "Senior General Ledger Accountant",
+    "Financial Reporting Accountant",
+    "Senior Cost Accountant",
+    "VAT Accountant"
+  ],
+  "keywords": [
+    "IFRS",
+    "SAP",
+    "VAT",
+    "ZATCA",
+    "Month-end closing",
+    "Financial reporting"
+  ],
+  "tips": [
+    "ابحث بهذه المسميات بالعربية والإنجليزية على LinkedIn وBayt، وفعّل تنبيه
+[ar] ANSWER CV summary: محاسب أول بخبرة مهنية منذ عام 2018 في إعداد القوائم المالية وفق معايير IFRS، وإدارة إقرارات ضريبة القيمة المضافة والتعامل مع هيئة الزكاة. متمكن من SAP وExcel المتقدم، مع خبرة في تحليل التكاليف وتطوير التقارير بما يسهم في تسريع الإقفال الشهري. حاصل على بكالوريوس تجارة في المحاسبة من جامعة القاهرة، ويتحدث العربية والإنجليزية.
+[ar] ANSWER Prepare a candidate: {"items":[{"q":"حدّثنا عن خبرتك في المحاسبة، ولماذا ترى نفسك مناسبًا لوظيفة محاسب أول؟","a":"لدي خبرة في [مجالاتك المحاسبية]، تشمل إعداد التقارير المالية والتسويات ومتابعة الإقفال، مع الالتزام بالسياسات والمواعيد المحددة. أتميّز بالدقة والقدرة على تحليل الأرقام والتنسيق مع الفرق المختلفة، وأرى أن خبرتي تتوافق مع مسؤوليات هذه الوظيفة. سأوضح ذلك بأمثلة من عملي الفعلي بحسب متطلباتكم."},{"q":"صف موقفًا اكتشفت فيه خطأ أو فرقًا محاسبيًا، وكيف تعاملت معه؟","a":"في أحد المواقف، لاحظت فرقًا بين رصيد أحد الحسابات والبيانات الداعمة له. راجعت القيود والمستندات، وحددت سبب الفرق، ثم نسّقت مع الجهة المعنية ل
+[en] LIVE OK  best job titles  506ms  979 chars
+[en] LIVE OK  CV summary  4011ms  380 chars
+[en] LIVE FAIL Compare this CV  42017ms  AiException(busy: true, offline: false, 402:{"status":402,"success":false,"error":{"code":"FREE_LIMIT","message":"Free limit reached: 100 replies a day per network. It resets at 00:00 UTC, in 18 hours. Ge | 402:Free limit reached: 100 replies a day per network. It resets at 00:00 UTC, in 18 hours, or [get unlimited replies](https://enter.pollinations.ai/?ref=text) now. | 402:{"status":402,"success":false,"error":{"code":"FREE_LIMIT","message":"Free limit reached: 100 replies a day per network. It resets at 00:00 UTC, in 18 hours. Ge | 402:Free limit reached: 100 replies a day per network. It resets at 00:00 UTC, in 18 hours, or [get unlimited replies](https://enter.pollinations.ai/?ref=text) now.)
+[en] LIVE OK  Prepare a candidate  4109ms  3437 chars
+[en] ANSWER best job titles: {
+  "titles_ar": [
+    "محاسب أول",
+    "رئيس حسابات",
+    "محاسب مالي",
+    "محاسب تقارير مالية",
+    "محاسب تكاليف",
+    "محاسب عام"
+  ],
+  "titles_en": [
+    "Senior Accountant",
+    "Chief Accountant",
+    "Financial Accountant",
+    "Financial Reporting Accountant",
+    "Cost Accountant",
+    "General Accountant"
+  ],
+  "keywords": [
+    "IFRS",
+    "ZATCA",
+    "VAT",
+    "SAP",
+    "Month-End Close",
+    "Financial Reporting"
+  ],
+  "tips": [
+    "Search with both English and Arabic titles on LinkedIn, Bayt, and Saudi job sites; employers may use different title conventions.",
+    "Set 
+[en] ANSWER CV summary: Senior Accountant with experience preparing IFRS-compliant monthly financial statements, managing VAT returns, and liaising with ZATCA. Skilled in SAP, advanced Excel, reconciliations, and financial analysis, with experience developing cost reports to support a faster monthly close. Holds a BCom in Accounting from Cairo University and is fluent in Arabic with very good English.
+[en] ANSWER Prepare a candidate: {"items":[{"q":"Tell me about a time you improved an accounting process.","a":"In my previous role, I noticed that [specific process] was causing delays or repeated errors. I reviewed the workflow, coordinated with the relevant colleagues, and introduced [specific change]. As a result, [measurable or observable improvement]; I would be happy to explain the details relevant to my experience."},{"q":"How do you ensure the accuracy of monthly and year-end financial statements?","a":"I follow a structured close checklist, reconcile key accounts, review supporting documentation, and investigate unu
+01:49 +1: All tests passed!

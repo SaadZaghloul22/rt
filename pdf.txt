@@ -1,0 +1,17 @@
+
+::group::✅ Passing tests
+✅ pdf ar template 0, long CV spans pages
+✅ pdf ar template 1, long CV spans pages
+✅ pdf en template 0, long CV spans pages
+✅ pdf en template 1, long CV spans pages
+✅ pdf empty CV still renders
+::endgroup::
+
+🎉 5 tests passed.
+
+::group::✅ Passing tests
+✅ 1.1 cover letter PDF (ar)
+✅ 1.1 cover letter PDF (en)
+::endgroup::
+
+🎉 2 tests passed.
