@@ -281,6 +281,77 @@ void main() {
       await settle(tester, 300);
       await db.close();
     }
+    // Yemen store page: Yemeni rial first, with Saudi riyal and dollar accounts.
+    {
+      SharedPreferences.setMockInitialValues({
+        'lang': 'ar',
+        'country': 'YE',
+        'shop': 'بقالة الأمل',
+        'theme': 1,
+        'currencies': ['SAR', 'USD'],
+        'backup_at': DateTime.now().toIso8601String(),
+      });
+      final app = AppState(await SharedPreferences.getInstance());
+      final db = await LedgerDb.open(factory: databaseFactoryFfiNoIsolate, path: inMemoryDatabasePath);
+      final now = DateTime.now();
+      final today = DateTime(now.year, now.month, now.day, 18);
+      final ids = <int>[];
+      for (final (name, phone, rows, due) in <(String, String, List<(int, String, int, bool, String)>, int?)>[
+        ('مطعم السعادة', '771234567', [(16, '', 96000, true, 'خضار وبيض'), (9, 'SAR', 420, true, 'دجاج مجمد'), (3, '', 60000, false, 'نقدًا')], -2),
+        ('أم عمار', '733456789', [(8, '', 14500, true, 'حليب وسكر'), (1, '', 6000, true, 'خبز وفواكه')], null),
+        ('ياسر الحداد', '712345678', [(12, 'USD', 80, true, 'بضاعة'), (5, 'USD', 80, false, 'سداد كامل')], null),
+        ('محمد الحداد', '775556677', [(10, 'USD', 150, true, 'بضاعة بالجملة'), (4, 'USD', 50, false, 'حوالة'), (2, '', 22000, true, 'زيت وأرز')], 6),
+        ('أبو ناصر', '737778899', [(14, '', 85000, true, 'مصاريف الشهر'), (7, 'SAR', 300, true, 'أدوات منزلية'), (6, '', 40000, false, 'نقدًا'), (0, '', 12500, true, 'دقيق وسكر')], 7),
+      ]) {
+        final id = await db.addCustomer(name: name, phone: phone, now: today.subtract(const Duration(days: 20)).millisecondsSinceEpoch);
+        ids.add(id);
+        for (final (days, cur, v, credit, note) in rows) {
+          await db.addEntry(
+            customerId: id,
+            kind: credit ? EntryKind.credit : EntryKind.payment,
+            amount: v * unit,
+            currency: cur,
+            note: note,
+            at: today.subtract(Duration(days: days)).millisecondsSinceEpoch,
+          );
+        }
+        if (due != null) await db.setDue(id, dayStart(now).add(Duration(days: due)).millisecondsSinceEpoch);
+      }
+      final ledger = Ledger(db);
+      await ledger.refresh();
+      StorePrompts.ask.value = false;
+      await tester.pumpWidget(RepaintBoundary(key: shotKey, child: DaftarRoot(app: app, ledger: ledger, checkUpdates: false)));
+      await settle(tester);
+      await shot(tester, 'ye_1_home');
+      final nav = tester.state<NavigatorState>(find.byType(Navigator).first);
+      nav.push(MaterialPageRoute(builder: (_) => CustomerScreen(id: ids.last)));
+      await settle(tester);
+      await shot(tester, 'ye_2_customer');
+      showEntrySheet(tester.element(find.byType(CustomerScreen)), customer: (await db.customer(ids.last))!, kind: EntryKind.credit, currency: 'SAR');
+      await settle(tester);
+      await tester.enterText(find.byKey(const Key('amount')), '120');
+      await tester.enterText(find.byKey(const Key('note')), 'أدوات منزلية');
+      FocusManager.instance.primaryFocus?.unfocus();
+      await settle(tester);
+      await shot(tester, 'ye_3_credit');
+      nav.pop();
+      await settle(tester);
+      nav.pop();
+      await settle(tester);
+      nav.push(MaterialPageRoute(builder: (_) => const ReportsScreen()));
+      await settle(tester);
+      await shot(tester, 'ye_4_reports');
+      nav.pop();
+      await settle(tester);
+      nav.push(MaterialPageRoute(builder: (_) => const SettingsScreen()));
+      await settle(tester);
+      await shot(tester, 'ye_5_settings');
+      nav.pop();
+      await settle(tester);
+      await tester.pumpWidget(const SizedBox());
+      await settle(tester, 300);
+      await db.close();
+    }
     // The test binding checks that debug paint flags are back to their defaults.
     debugDisableShadows = true;
   });

@@ -1,4 +1,5 @@
 // ignore_for_file: invalid_use_of_visible_for_testing_member
+import 'dart:convert';
 import 'dart:io';
 import 'dart:ui' as ui;
 
@@ -16,6 +17,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -80,6 +82,49 @@ class FixedJobs extends JobsService {
   FixedJobs(this.jobs);
   @override
   Future<List<Job>> search(String keyword) async => jobs;
+}
+
+/// Live index with employers' names swapped for neutral ones: store pictures must not
+/// borrow real company names. Titles, places and counts stay as published.
+class NeutralNames extends http.BaseClient {
+  final http.Client _in = http.Client();
+  static const _names = ['شركة تجارية', 'مجموعة مقاولات', 'شركة تقنية', 'مستشفى خاص', 'شركة لوجستية', 'مجموعة فنادق', 'شركة طاقة', 'شركة استشارات'];
+  static const _first = ['Senior Accountant', 'Accountant', 'Sales', 'Civil Engineer', 'Nurse', 'HR', 'Driver', 'Mechanical Engineer'];
+
+  @override
+  Future<http.StreamedResponse> send(http.BaseRequest request) async {
+    final r = await _in.send(request);
+    if (r.statusCode != 200 || !request.url.path.contains('/api/v1/c/')) return r;
+    final d = jsonDecode(utf8.decode(await r.stream.toBytes())) as Map;
+    final jobs = (d['jobs'] as List).cast<Map>();
+    final top = <Map>[];
+    for (final k in _first) {
+      for (final j in jobs) {
+        final t = '${j['t']}';
+        if (!top.contains(j) && t.length < 34 && RegExp('\\b${RegExp.escape(k)}\\b').hasMatch(t)) {
+          top.add(j);
+          break;
+        }
+      }
+    }
+    final all = [...top, ...jobs.where((j) => !top.contains(j))];
+    final now = DateTime.now();
+    for (final (i, j) in all.indexed) {
+      j['c'] = _names[i % _names.length];
+      if (i < top.length) j['p'] = now.subtract(Duration(days: i ~/ 3)).toIso8601String().substring(0, 10);
+    }
+    d['jobs'] = all;
+    final body = utf8.encode(jsonEncode(d));
+    return http.StreamedResponse(Stream.value(body), 200, headers: {'content-type': 'application/json; charset=utf-8'});
+  }
+}
+
+class ShotWorld extends WorldJobsService {
+  ShotWorld() : super(client: NeutralNames());
+  @override
+  Future<String> description(Job j) async => 'We are looking for an experienced professional to join our team.\n\n'
+      'Responsibilities\n- Prepare monthly reports and financial statements\n- Manage VAT returns\n- Work closely with other departments\n\n'
+      'Requirements\n- 3+ years of experience\n- SAP and advanced Excel\n- Good Arabic and English';
 }
 
 Cv sample(String lang) => lang == 'ar'
@@ -185,7 +230,7 @@ void main() {
 
     // Live world index from jobs.maelumatii.com: the shots also check it end to end.
     // Loaded here (real async); the screens then read it from memory.
-    final world = WorldJobsService();
+    final world = ShotWorld();
     await tester.runAsync(() async {
       final meta = await world.loadMeta();
       final sa = await world.country('SA');
