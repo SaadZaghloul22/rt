@@ -1,0 +1,35 @@
+00:00 +0: loading /home/runner/work/rt/rt/jobs/test/jobs_test.dart
+00:00 +0: extractJson plain, fenced and wrapped
+00:00 +1: extractJson jsonStrings cleans bullets and markdown
+00:00 +2: Cv round trip and completeness
+00:00 +3: Cv tolerates odd JSON from the model
+00:00 +4: job sites links
+00:00 +5: feeds jobicy
+00:00 +6: feeds remote ok skips the legal notice
+00:00 +7: feeds arbeitnow keeps remote only
+00:00 +8: feeds matches every word
+00:00 +9: career ai search plan parses fenced JSON
+00:00 +10: career ai match tolerates a string score
+00:00 +11: career ai translate keeps contacts and sets language
+00:00 +12: career ai interview needs items
+00:00 +13: career ai bullets fall back to lines
+00:00 +14: pdf ar template 0, long CV spans pages
+00:00 +15: pdf ar template 1, long CV spans pages
+00:00 +16: pdf en template 0, long CV spans pages
+00:00 +17: pdf en template 1, long CV spans pages
+00:00 +18: pdf empty CV still renders
+00:00 +19: world index crc32 matches Python zlib.crc32
+00:00 +20: world index parses a country file
+00:00 +21: world index Arabic queries find English ads; short words are whole words
+00:00 +22: world index descriptions come from the bucket files
+00:00 +23: world index meta lists countries
+00:00 +24: app (setUpAll)
+00:00 +24: app search plan shows titles; jobs tab filters and saves
+00:02 +25: app CV: AI summary, export button, language switch
+00:03 +26: app AI failure shows a message, not a crash
+00:03 +27: app (tearDownAll)
+00:03 +27: 1.1 new jobs: first run only records, later runs report the new ones
+00:03 +28: 1.1 alert switch stores the query and resets seen ids for a new one
+00:03 +29: 1.1 cover letter PDF (ar)
+00:03 +30: 1.1 cover letter PDF (en)
+00:04 +31: All tests passed!

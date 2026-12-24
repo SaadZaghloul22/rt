@@ -1,0 +1,5 @@
+Analyzing jobs...                                               
+
+   info • Use an initializing formal to assign a parameter to a field. Try using an initialing formal ('this._cacheDir') to initialize the field • lib/services/world_jobs.dart:27:9 • prefer_initializing_formals
+
+1 issue found. (ran in 11.6s)
