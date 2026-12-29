@@ -1,0 +1,2 @@
+12-29 17:12:07.746  5927  5961 I flutter : [IMPORTANT:flutter/shell/platform/android/android_context_gl_impeller.cc(104)] Using the Impeller rendering backend (OpenGLES).
+12-29 17:12:10.377  5927  5927 I flutter : update: PlatformException(TASK_FAILURE, Failed to bind to the service., null, null)
