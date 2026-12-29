@@ -35,7 +35,7 @@ let stream = null, worker = null, ready = false, busy = false, lastT = 0, readMs
 function startReader() {
   if (worker) return; const base = new URL('.', location.href).href;
   worker = new Worker('detector.js', { type: 'module' });
-  worker.onmessage = e => { const m = e.data; if (m.ready) ready = true; else if (m.fail) { G.bad = m.fail; } else if (m.faces) { busy = false; readMs = readMs * .8 + m.ms * .2; onFaces(m.faces); } };
+  worker.onmessage = e => { const m = e.data; if (m.ready) ready = true; else if (m.fail) { G.bad = m.fail; } else if (m.faces) { busy = false; readMs = m.ms > readMs ? (readMs + m.ms) / 2 : readMs * .8 + m.ms * .2; onFaces(m.faces); } };
   worker.onerror = e => { G.bad = e.message || 'worker'; };
   worker.postMessage({ init: 1, model: base + 'face_landmarker.task', fileset: { wasmLoaderPath: base + 'wasm/vision_wasm_internal.js', wasmBinaryPath: base + 'wasm/vision_wasm_internal.wasm' } });
 }
@@ -72,7 +72,7 @@ function judge(now) {
     const s = G.slots[i]; if (!s || !s.fresh) continue; s.fresh = false; s.v = clamp(s.raw - s.base, 0, 1);
     if (G.mode === 'align') s.calm = s.raw < easy() ? s.calm + s.dt : 0;
     else if (G.mode === 'count') s.base = Math.min(easy() - .04, s.base === 0 ? s.raw : s.base * .7 + s.raw * .3);
-    else if (G.mode === 'play' && G.t > .8) { s.over = s.v > LIMIT ? s.over + s.dt * (s.v > .6 ? 1.6 : 1) : Math.max(0, s.over - s.dt * 1.5); if (s.over > HOLD) { lose(i, 'laughed'); return; } }
+    else if (G.mode === 'play' && G.t > .8) { s.hits = s.v > LIMIT ? (s.hits || 0) + 1 : 0; s.over = s.hits ? s.over + s.dt * (s.v > .6 ? 1.6 : 1) : Math.max(0, s.over - s.dt * 1.5); if (s.over > HOLD && s.hits > 1) { lose(i, 'laughed'); return; } }
   }
 }
 async function begin(n) {
@@ -89,12 +89,14 @@ let camWait = null; const cameraAnswer = () => new Promise((ok, no) => { camWait
 window.stoneCamera = v => camWait && camWait(v);
 function align() { G.slots = [null, null]; G.loser = -1; G.t = 0; G.since = performance.now(); G.wait = 0; show('align'); }
 async function countdown() {
-  show('count'); G.slots.forEach(s => { if (s) { s.base = 0; s.over = 0; s.k = 0; s.fx = null; } });
+  show('count'); G.slots.forEach(s => { if (s) { s.base = 0; s.over = 0; s.hits = 0; s.k = 0; s.fx = null; } });
   for (const k of [3, 2, 1]) { if (G.mode !== 'count') return; G.num = k; $('num').hidden = false; $('num').textContent = k; audio.play('tick', 1); await sleep(800); }
   $('num').hidden = true; if (G.mode !== 'count') return; if (!present()) return align();
   G.t = 0; G.step = -1; G.bag = []; frames.reset(); audio.log.length = 0; audio.play('go'); show('play');
 }
-const present = () => { const now = performance.now(); for (let i = 0; i < G.n; i++) if (!G.slots[i] || now - G.slots[i].seen > 700) return false; return true; };
+// A slow phone reads faces less often: wait longer before saying that someone left.
+const slack = () => Math.max(700, readMs * 2.2 + 300);
+const present = () => { const now = performance.now(); for (let i = 0; i < G.n; i++) if (!G.slots[i] || now - G.slots[i].seen > slack()) return false; return true; };
 function nextFx() {
   const names = Object.keys(EFFECTS).filter(k => G.n === 2 || k !== 'swap');
   const draw = not => { if (!G.bag.length) G.bag = names.slice().sort(() => Math.random() - .5); let i = G.bag.findIndex(k => k !== not && k !== 'swap'); if (i < 0) i = 0; return G.bag.splice(i, 1)[0]; };
@@ -158,7 +160,7 @@ function drawHome(now) {
 }
 function heads(now) {                                                  // smile meter above every head
   const w = ov.width; for (let i = 0; i < G.n; i++) {
-    const s = G.slots[i]; if (!s || now - s.seen > 900) continue; const f = s.f, bw = clamp(f.w * .95, .2, .36) * w, bx = clamp(f.c[0] * w - bw / 2, 8, w - bw - 8), by = clamp((f.top[1] - f.h * .42) * w, 8, ov.height - 40), h = w * .034;
+    const s = G.slots[i]; if (!s || now - s.seen > slack() + 200) continue; const f = s.f, bw = clamp(f.w * .95, .2, .36) * w, bx = clamp(f.c[0] * w - bw / 2, 8, w - bw - 8), by = clamp((f.top[1] - f.h * .42) * w, 8, ov.height - 40), h = w * .034;
     if (G.mode === 'align') { x.strokeStyle = s.calm > .4 ? '#12b886' : '#ffcb2e'; x.lineWidth = w * .012; x.beginPath(); x.ellipse(f.c[0] * w, f.c[1] * w, f.w * .68 * w, f.h * .72 * w, f.a, 0, 7); x.stroke(); continue; }
     const v = clamp(s.v / LIMIT, 0, 1); x.fillStyle = '#241436'; x.beginPath(); x.roundRect(bx - 5, by - 5, bw + 10, h + 10, h); x.fill(); x.fillStyle = v > .7 ? '#ff4b5c' : v > .35 ? '#ffcb2e' : '#12b886'; x.beginPath(); x.roundRect(bx, by, Math.max(h, bw * v), h, h / 2); x.fill();
   }
@@ -172,7 +174,7 @@ function loop(now) {
   if (G.mode === 'align') {
     const have = present(); if (have) G.wait += dt; const calm = have && G.slots.slice(0, G.n).every(s => s.calm > .9); if (G.bad) return broken(); say(!ready ? 'load' : !have ? (G.n === 2 ? 'align2' : now - G.since > 9000 && dim < 42 ? 'dark' : 'align1') : !calm ? 'serious' : '', have && !calm && G.slots.some(s => s && s.raw >= easy())); if (calm) { countdown(); }
   } else if (G.mode === 'play') {
-    const miss = G.slots.slice(0, G.n).findIndex(s => !s || now - s.seen > 900);
+    const miss = G.slots.slice(0, G.n).findIndex(s => !s || now - s.seen > slack() + 200);
     if (miss >= 0) { say('back', 1); G.away = (G.away || 0) + dt; if (G.away > GONE) { G.away = 0; return lose(miss, 'ran'); } } else { G.away = 0; say(''); G.t += dt; }
     const st = Math.floor(G.t / STEP); if (st !== G.step) { G.step = st; nextFx(); } for (const s of G.slots) if (s) s.k = Math.min(1, s.k + dt); for (let i = 0; i < G.n; i++) ops.push(...opsFor(i, T)); $('clock').textContent = mmss(G.t);
     if (G.t >= MAXT) { G.loser = -1; G.why = 'draw'; mirror.draw(video, crop(), true, ops, T); return finish(); }
@@ -222,6 +224,6 @@ if (demo !== null) {
   const { FRIENDS, friend, room } = await import('./puppets.js'), c = document.createElement('canvas'); c.width = 960; c.height = 1280; const k = c.getContext('2d'), P = window.P = [{}, {}]; window.show2 = [1, 1];
   const d = () => { const T = performance.now() / 1000; k.save(); k.scale(4 / 3, 4 / 3); room(k, 720, 960); if (show2[0]) friend(k, FRIENDS[0], 205 + Math.sin(T * .9) * 6, 470 + Math.sin(T * 1.3) * 4, 1.32, { tilt: Math.sin(T * .7) * .04, blink: T % 3.1 < .12 ? 1 : 0, ...P[0] }); if (show2[1]) friend(k, FRIENDS[1], show2[0] ? 520 + Math.sin(T * .8) * 6 : 360, 485 + Math.sin(T * 1.1) * 4, 1.3, { tilt: Math.sin(T * .8 + 1) * .04, blink: T % 3.7 < .12 ? 1 : 0, ...P[1] }); k.restore(); };
   setInterval(d, 33); d(); navigator.mediaDevices.getUserMedia = async () => c.captureStream(30);
-  if (demo === 'auto') { mem.set('sf.cam', '1'); begin(2); const w = setInterval(() => { if (G.mode === 'play' && G.t > 11) { P[1] = { smile: 1, open: .5 }; } if (G.mode === 'over') { clearInterval(w); console.log('DEMO loser=' + G.loser + ' t=' + G.t.toFixed(1) + ' read=' + Math.round(readMs) + 'ms'); setTimeout(() => console.log('DEMO clip=' + (replay.clip && replay.clip.type ? replay.clip.type + ' ' + replay.clip.size : replay.clip)), 9500); } }, 300); }
+  if (demo === 'auto') { mem.set('sf.cam', '1'); begin(2); const w = setInterval(() => { if (G.mode === 'play' && G.t > 6) { P[1] = { smile: 1, open: .5 }; } if (G.mode === 'over') { clearInterval(w); console.log('DEMO loser=' + G.loser + ' t=' + G.t.toFixed(1) + ' read=' + Math.round(readMs) + 'ms'); setTimeout(() => console.log('DEMO clip=' + (replay.clip && replay.clip.type ? replay.clip.type + ' ' + replay.clip.size : replay.clip)), 9500); } }, 300); }
 }
 window.__stone = { G, frames, replay, get ready() { return ready; }, get ms() { return readMs; }, begin, setStream(s) { stream = s; video.srcObject = s; return video.play(); }, video, startReader, align };
