@@ -2,7 +2,7 @@
 // Built for the free Cloudflare plan: when the free limit is hit it stops answering, it never bills.
 import { DurableObject } from "cloudflare:workers";
 
-const CODES = new Set("af al dz ad ao ag ar am au at az bs bh bd bb by be bz bj bt bo ba bw br bn bg bf bi cv kh cm ca cf td cl cn co km cg cd cr ci hr cu cy cz dk dj dm do ec eg sv gq er ee sz et fj fi fr ga gm ge de gh gr gd gt gn gw gy ht hn hk hu is in id ir iq ie il it jm jp jo kz ke ki xk kw kg la lv lb ls lr ly li lt lu mg mw my mv ml mt mh mr mu mx fm md mc mn me ma mz mm na nr np nl nz ni ne ng kp mk no om pk pw ps pa pg py pe ph pl pt pr qa ro ru rw kn lc vc ws sm st sa sn rs sc sl sg sk si sb so za kr ss es lk sd sr se ch sy tw tj tz th tl tg to tt tn tr tm tv ug ua ae gb us uy uz vu va ve vn ye zm zw".split(" "));
+const CODES = new Set("af al dz ad ao ag ar am au at az bs bh bd bb by be bz bj bt bo ba bw br bn bg bf bi cv kh cm ca cf td cl cn co km cg cd cr ci hr cu cy cz dk dj dm do ec eg sv gq er ee sz et fj fi fr ga gm ge de gh gr gd gt gn gw gy ht hn hk hu is in id ir iq ie it jm jp jo kz ke ki xk kw kg la lv lb ls lr ly li lt lu mg mw my mv ml mt mh mr mu mx fm md mc mn me ma mz mm na nr np nl nz ni ne ng kp mk no om pk pw ps pa pg py pe ph pl pt pr qa ro ru rw kn lc vc ws sm st sa sn rs sc sl sg sk si sb so za kr ss es lk sd sr se ch sy tw tj tz th tl tg to tt tn tr tm tv ug ua ae gb us uy uz vu va ve vn ye zm zw".split(" "));
 // [from second, hands needed]
 const NEED = [[0,1],[60,2],[180,3],[360,5],[600,7],[900,10],[1200,14],[1800,20],[2700,30],[3600,45],[5400,70],[7200,110],[10800,180],[14400,300],[21600,500],[28800,900],[43200,1800],[86400,4000]];
 const levelAt = t => { let i = 0; while (i + 1 < NEED.length && t >= NEED[i + 1][0]) i++; return i; };

@@ -37,7 +37,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-of
 .wrap button{pointer-events:auto}
 #intro{top:calc(16px + var(--t));text-align:center;color:var(--paper);text-shadow:0 2px 0 rgba(20,32,43,.45)}
 #intro h1{font-size:clamp(38px,11.5vw,64px)}
-#intro p{margin:2px auto 10px;max-width:36ch;font-weight:600;text-wrap:balance}
+#intro p{margin:2px auto 10px;max-width:34ch;font-weight:600;text-wrap:balance}
 #intro .row{justify-content:center;gap:10px;display:flex;flex-wrap:wrap}
 #pick{display:inline-flex;align-items:center;gap:10px}
 #pick i,.cell i{display:block;background-image:url(flags.webp);background-size:1500% auto;border-radius:4px;aspect-ratio:4/3}
@@ -129,7 +129,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-of
 "use strict";
 {
 const $=i=>document.getElementById(i);
-const CODES="af al dz ad ao ag ar am au at az bs bh bd bb by be bz bj bt bo ba bw br bn bg bf bi cv kh cm ca cf td cl cn co km cg cd cr ci hr cu cy cz dk dj dm do ec eg sv gq er ee sz et fj fi fr ga gm ge de gh gr gd gt gn gw gy ht hn hk hu is in id ir iq ie il it jm jp jo kz ke ki xk kw kg la lv lb ls lr ly li lt lu mg mw my mv ml mt mh mr mu mx fm md mc mn me ma mz mm na nr np nl nz ni ne ng kp mk no om pk pw ps pa pg py pe ph pl pt pr qa ro ru rw kn lc vc ws sm st sa sn rs sc sl sg sk si sb so za kr ss es lk sd sr se ch sy tw tj tz th tl tg to tt tn tr tm tv ug ua ae gb us uy uz vu va ve vn ye zm zw".split(" "),COLS=15,ROWS=Math.ceil(CODES.length/COLS);
+const CODES="af al dz ad ao ag ar am au at az bs bh bd bb by be bz bj bt bo ba bw br bn bg bf bi cv kh cm ca cf td cl cn co km cg cd cr ci hr cu cy cz dk dj dm do ec eg sv gq er ee sz et fj fi fr ga gm ge de gh gr gd gt gn gw gy ht hn hk hu is in id ir iq ie it jm jp jo kz ke ki xk kw kg la lv lb ls lr ly li lt lu mg mw my mv ml mt mh mr mu mx fm md mc mn me ma mz mm na nr np nl nz ni ne ng kp mk no om pk pw ps pa pg py pe ph pl pt pr qa ro ru rw kn lc vc ws sm st sa sn rs sc sl sg sk si sb so za kr ss es lk sd sr se ch sy tw tj tz th tl tg to tt tn tr tm tv ug ua ae gb us uy uz vu va ve vn ye zm zw".split(" "),COLS=15,ROWS=Math.ceil(CODES.length/COLS);
 const mem={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 const calm=matchMedia("(prefers-reduced-motion:reduce)").matches,TOUCH=matchMedia("(pointer:coarse)").matches;
 const mmss=s=>s>=3600?Math.floor(s/3600)+":"+String(Math.floor(s%3600/60)).padStart(2,"0")+":"+String(Math.floor(s%60)).padStart(2,"0"):Math.floor(s/60)+":"+String(Math.floor(s%60)).padStart(2,"0");
