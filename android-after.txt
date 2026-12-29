@@ -1,0 +1,5 @@
+    NotificationRecord(0x090b67aa: pkg=com.fxrates.convert user=UserHandle{0} id=2001 tag=null importance=4 key=0|com.fxrates.convert|2001|null|10193: Notification(channel=rate_alerts shortcut=null contentView=null vibrate=null sound=null defaults=0x0 flags=0x10 color=0xff0e5a43 vis=PRIVATE))
+      opPkg=com.fxrates.convert
+      icon=Icon(typ=RESOURCE pkg=com.fxrates.convert id=0x7f07007f)
+      key=0|com.fxrates.convert|2001|null|10193
+      groupKey=0|com.fxrates.convert|2001|null|10193

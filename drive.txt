@@ -1,0 +1,207 @@
+Resolving dependencies...
+Downloading packages...
+  cross_file 0.3.5+5 (0.4.1 available)
+  flutter_local_notifications 22.3.3 (23.2.0 available)
+  flutter_local_notifications_linux 8.0.2 (9.0.0 available)
+  flutter_local_notifications_platform_interface 12.2.0 (13.0.0 available)
+  flutter_local_notifications_web 1.0.0 (2.1.1 available)
+  flutter_local_notifications_windows 3.1.1 (4.1.0 available)
+  google_mobile_ads 7.0.0 (9.3.0 available)
+  in_app_update 4.2.5 (5.0.0 available)
+  material_color_utilities 0.13.0 (0.13.1 available)
+  petitparser 7.1.0 (7.4.0 available)
+  test_api 0.7.12 (0.7.16 available)
+  xml 7.1.0 (7.4.0 available)
+Got dependencies!
+12 packages have newer versions incompatible with dependency constraints.
+Try `flutter pub outdated` for more information.
+Running Gradle task 'assembleDebug'...                          
+WARNING: Your app uses the following plugins that apply Kotlin Gradle Plugin (KGP): in_app_review, in_app_update
+Future versions of Flutter will fail to build if your app uses plugins that apply KGP.
+
+Please check the changelogs of these plugins and upgrade to a version that supports Built-in Kotlin.
+If no such version exists, report the issue to the plugin. If necessary, here is a guide on filing
+an issue against a plugin: https://docs.flutter.dev/release/breaking-changes/migrate-to-built-in-kotlin/for-app-developers#report-incompatible-kotlin-gradle-plugin-usage-to-plugin-authors
+
+If you are a plugin author, please migrate your plugin to Built-in Kotlin using this guide: https://docs.flutter.dev/release/breaking-changes/migrate-to-built-in-kotlin/for-plugin-authors
+Note: /home/runner/.pub-cache/hosted/pub.dev/google_mobile_ads-7.0.0/android/src/main/java/io/flutter/plugins/googlemobileads/FlutterMobileAdsWrapper.java uses or overrides a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+Running Gradle task 'assembleDebug'...                            121.2s
+✓ Built build/app/outputs/flutter-apk/app-debug.apk
+Installing build/app/outputs/flutter-apk/app-debug.apk...        1,114ms
+Error: ADB exited with exit code 1
+Performing Streamed Install
+
+adb: failed to install /home/runner/work/rt/rt/fx/build/app/outputs/flutter-apk/app-debug.apk: Failure [INSTALL_FAILED_UPDATE_INCOMPATIBLE: Existing package com.fxrates.convert signatures do not match newer version; ignoring!]
+Uninstalling old version...
+Installing build/app/outputs/flutter-apk/app-debug.apk...        1,292ms
+I/Choreographer( 6749): Skipped 67 frames!  The application may be doing too much work on its main thread.
+D/FlutterJNI( 6749): Sending viewport metrics to the engine.
+VMServiceFlutterDriver: Connecting to Flutter application at http://127.0.0.1:46005/_EGtKYh0WRM=/
+VMServiceFlutterDriver: Isolate found with number: 1153459683182191
+VMServiceFlutterDriver: Isolate 1153459683182191 is runnable.
+VMServiceFlutterDriver: Isolate is paused at start.
+VMServiceFlutterDriver: Attempting to resume isolate
+I/flutter ( 6749): 00:00 +0: live rates, convert, pick currency
+VMServiceFlutterDriver: Connected to Flutter application.
+I/Choreographer( 6749): Skipped 113 frames!  The application may be doing too much work on its main thread.
+D/FlutterJNI( 6749): Sending viewport metrics to the engine.
+D/FlutterJNI( 6749): Sending viewport metrics to the engine.
+D/FlutterJNI( 6749): Sending viewport metrics to the engine.
+I/OpenGLRenderer( 6749): Davey! duration=2306ms; Flags=0, FrameTimelineVsyncId=10510, IntendedVsync=812685338138, Vsync=814568671396, InputEventId=0, HandleInputStart=814583480536, AnimationStart=814583485515, PerformTraversalsStart=814583489964, DrawStart=814979076506, FrameDeadline=812868671464, FrameInterval=814581498738, FrameStartTime=16666666, SyncQueued=814979307938, SyncStart=814979327625, IssueDrawCommandsStart=814979426770, SwapBuffers=814979814123, FrameCompleted=814991687349, DequeueBufferDuration=831532, QueueBufferDuration=517666, GpuCompleted=814990794623, SwapBuffersCompleted=814991687349, DisplayPresentTime=0, CommandSubmissionCompleted=814979814123, 
+I/UserMessagingPlatform( 6749): Use new ConsentDebugSettings.Builder().addTestDeviceHashedId("B3EEABB8EE11C2BE770B684D95219ECB") to set this as a debug device.
+D/UserMessagingPlatform( 6749): Stored info not exists: IABTCF_TCString
+D/UserMessagingPlatform( 6749): Stored info not exists: IABGPP_HDR_GppString
+D/UserMessagingPlatform( 6749): Stored info not exists: IABGPP_GppSID
+D/UserMessagingPlatform( 6749): Stored info not exists: IABUSPrivacy_String
+I/WebViewFactory( 6749): Loading com.google.android.webview version 113.0.5672.136 (code 567263637)
+W/ziparchive( 6749): Unable to open '/data/app/~~awI1shxAP7xG-q6fzErtEQ==/com.google.android.trichromelibrary_567263637-mPPSdVmrfA4bfnuAgSQHDg==/TrichromeLibrary.dm': No such file or directory
+W/ziparchive( 6749): Unable to open '/data/app/~~awI1shxAP7xG-q6fzErtEQ==/com.google.android.trichromelibrary_567263637-mPPSdVmrfA4bfnuAgSQHDg==/TrichromeLibrary.dm': No such file or directory
+W/fxrates.convert( 6749): Entry not found
+D/nativeloader( 6749): Configuring clns-7 for other apk /data/app/~~awI1shxAP7xG-q6fzErtEQ==/com.google.android.trichromelibrary_567263637-mPPSdVmrfA4bfnuAgSQHDg==/TrichromeLibrary.apk. target_sdk_version=34, uses_libraries=ALL, library_path=/data/app/~~yzwpl1y1ee_h_5px8MWVCQ==/com.google.android.webview-LUlDuhZknurfMbB2FwdD1w==/lib/x86_64:/data/app/~~yzwpl1y1ee_h_5px8MWVCQ==/com.google.android.webview-LUlDuhZknurfMbB2FwdD1w==/WebViewGoogle.apk!/lib/x86_64:/data/app/~~awI1shxAP7xG-q6fzErtEQ==/com.google.android.trichromelibrary_567263637-mPPSdVmrfA4bfnuAgSQHDg==/TrichromeLibrary.apk!/lib/x86_64, permitted_path=/data:/mnt/expand
+D/nativeloader( 6749): Configuring clns-8 for other apk /data/app/~~yzwpl1y1ee_h_5px8MWVCQ==/com.google.android.webview-LUlDuhZknurfMbB2FwdD1w==/WebViewGoogle.apk. target_sdk_version=34, uses_libraries=, library_path=/data/app/~~yzwpl1y1ee_h_5px8MWVCQ==/com.google.android.webview-LUlDuhZknurfMbB2FwdD1w==/lib/x86_64:/data/app/~~yzwpl1y1ee_h_5px8MWVCQ==/com.google.android.webview-LUlDuhZknurfMbB2FwdD1w==/WebViewGoogle.apk!/lib/x86_64:/data/app/~~awI1shxAP7xG-q6fzErtEQ==/com.google.android.trichromelibrary_567263637-mPPSdVmrfA4bfnuAgSQHDg==/TrichromeLibrary.apk!/lib/x86_64, permitted_path=/data:/mnt/expand
+W/fxrates.convert( 6749): Accessing hidden method Landroid/os/Trace;->isTagEnabled(J)Z (unsupported, reflection, allowed)
+W/fxrates.convert( 6749): Accessing hidden method Landroid/os/Trace;->traceBegin(JLjava/lang/String;)V (unsupported, reflection, allowed)
+W/fxrates.convert( 6749): Accessing hidden method Landroid/os/Trace;->traceEnd(J)V (unsupported, reflection, allowed)
+W/fxrates.convert( 6749): Accessing hidden method Landroid/os/Trace;->asyncTraceBegin(JLjava/lang/String;I)V (unsupported, reflection, allowed)
+W/fxrates.convert( 6749): Accessing hidden method Landroid/os/Trace;->asyncTraceEnd(JLjava/lang/String;I)V (unsupported, reflection, allowed)
+I/cr_WVCFactoryProvider( 6749): Loaded version=113.0.5672.136 minSdkVersion=29 isBundle=false multiprocess=true packageId=2
+I/cr_VariationsUtils( 6749): Failed reading seed file "/data/user/0/com.fxrates.convert/app_webview/variations_seed_new"
+I/cr_VariationsUtils( 6749): Failed reading seed file "/data/user/0/com.fxrates.convert/app_webview/variations_seed"
+I/cr_VariationsUtils( 6749): Requesting new seed from IVariationsSeedServer
+D/ProfileInstaller( 6749): Installing profile for com.fxrates.convert
+I/Choreographer( 6749): Skipped 88 frames!  The application may be doing too much work on its main thread.
+D/FlutterJNI( 6749): Sending viewport metrics to the engine.
+I/PlayCore( 6749): UID: [10194]  PID: [6749] AppUpdateService : requestUpdateInfo(com.fxrates.convert)
+D/EGL_emulation( 6749): app_time_stats: avg=1631.94ms min=1114.79ms max=2149.09ms count=2
+I/PlayCore( 6749): UID: [10194]  PID: [6749] AppUpdateService : Initiate binding to the service.
+I/PlayCore( 6749): UID: [10194]  PID: [6749] AppUpdateService : Failed to bind to the service.
+I/OpenGLRenderer( 6749): Davey! duration=1521ms; Flags=0, FrameTimelineVsyncId=10586, IntendedVsync=814585338062, Vsync=816052004670, InputEventId=0, HandleInputStart=816063550448, AnimationStart=816063553694, PerformTraversalsStart=816063556950, DrawStart=816071472241, FrameDeadline=815018671378, FrameInterval=816063252532, FrameStartTime=16666666, SyncQueued=816071638651, SyncStart=816071674391, IssueDrawCommandsStart=816071709046, SwapBuffers=816087208230, FrameCompleted=816106798447, DequeueBufferDuration=2865, QueueBufferDuration=377344, GpuCompleted=816106418248, SwapBuffersCompleted=816106798447, DisplayPresentTime=72057628414509145, CommandSubmissionCompleted=816087208230, 
+I/cr_LibraryLoader( 6749): Successfully loaded native library
+I/cr_CachingUmaRecorder( 6749): Flushed 8 samples from 8 histograms.
+D/CompatibilityChangeReporter( 6749): Compat change id reported: 183155436; UID 10194; state: ENABLED
+D/AutofillManager( 6749): Fill dialog is enabled:false, hints=[password, passwordAuto, creditCardNumber, creditCardSecurityCode, creditCardExpirationDate]
+D/CompatibilityChangeReporter( 6749): Compat change id reported: 214741472; UID 10194; state: ENABLED
+D/TrafficStats( 6749): tagSocket(151) with statsTag=0xffffffff, statsUid=-1
+I/flutter ( 6749): update: PlatformException(TASK_FAILURE, Failed to bind to the service., null, null)
+I/fxrates.convert( 6749): NativeAlloc concurrent copying GC freed 31385(2360KB) AllocSpace objects, 34(1640KB) LOS objects, 49% free, 3999KB/7998KB, paused 17us,11us total 244.650ms
+D/EGL_emulation( 6749): app_time_stats: avg=244.75ms min=82.52ms max=361.34ms count=5
+D/UserMessagingPlatform( 6749): Action[clear]: {"keys":["UMP_eids"]}
+D/UserMessagingPlatform( 6749): Action[write]: {"UMP_consentModeValues":"4444","IABTCF_CmpSdkID":300,"IABTCF_gdprApplies":0}
+D/UserMessagingPlatform( 6749): Writing to storage: [UMP_consentModeValues] 4444
+D/UserMessagingPlatform( 6749): Writing to storage: [IABTCF_CmpSdkID] 300
+D/UserMessagingPlatform( 6749): Writing to storage: [IABTCF_gdprApplies] 0
+D/UserMessagingPlatform( 6749): Action[write]: {"UMP_cdd":"ChQtODYwMjc2MTE3MTYzOTY0NDkwNhIMCN_rz9kGEIC58qQB"}
+D/UserMessagingPlatform( 6749): Writing to storage: [UMP_cdd] ChQtODYwMjc2MTE3MTYzOTY0NDkwNhIMCN_rz9kGEIC58qQB
+D/CompatibilityChangeReporter( 6749): Compat change id reported: 236825255; UID 10194; state: ENABLED
+VMServiceFlutterDriver: request_data message is taking a long time to complete...
+W/ziparchive( 6749): Unable to open '/data/user_de/0/com.google.android.gms/app_chimera/m/00000002/DynamiteLoader.dm': No such file or directory
+W/ziparchive( 6749): Unable to open '/data/user_de/0/com.google.android.gms/app_chimera/m/00000002/DynamiteLoader.dm': No such file or directory
+D/CompatibilityChangeReporter( 6749): Compat change id reported: 171228096; UID 10194; state: ENABLED
+W/cr_media( 6749): BLUETOOTH_CONNECT permission is missing.
+W/cr_media( 6749): registerBluetoothIntentsIfNeeded: Requires BLUETOOTH permission
+I/Ads     ( 6749): JS: The jsLoaded GMSG has been sent (https://googleads.g.doubleclick.net/mads/static/sdk/native/sdk-core-v40.html:1123)
+I/chromium( 6749): [INFO:CONSOLE(1123)] "The jsLoaded GMSG has been sent", source: https://googleads.g.doubleclick.net/mads/static/sdk/native/sdk-core-v40.html (1123)
+D/GASS    ( 6749): Clearcut logging disabled
+I/Ads     ( 6749): This request is sent from a test device.
+W/ziparchive( 6749): Unable to open '/data/user/0/com.fxrates.convert/cache/1761777210094.dm': No such file or directory
+D/zzbak   ( 6749): File /data/user/0/com.fxrates.convert/cache/1761777210094.dex not found. No need for deletion
+I/fxrates.convert( 6749): Waiting for a blocking GC ClassLinker
+I/fxrates.convert( 6749): Waiting for a blocking GC ClassLinker
+I/fxrates.convert( 6749): Waiting for a blocking GC ClassLinker
+I/fxrates.convert( 6749): Waiting for a blocking GC ClassLinker
+D/GASS    ( 6749): Clearcut logging disabled
+I/fxrates.convert( 6749): Waiting for a blocking GC ClassLinker
+I/fxrates.convert( 6749): Waiting for a blocking GC ClassLinker
+I/fxrates.convert( 6749): Waiting for a blocking GC ClassLinker
+I/fxrates.convert( 6749): Waiting for a blocking GC ClassLinker
+I/fxrates.convert( 6749): Waiting for a blocking GC ClassLinker
+I/fxrates.convert( 6749): Waiting for a blocking GC ClassLinker
+I/fxrates.convert( 6749): Waiting for a blocking GC ClassLinker
+I/fxrates.convert( 6749): Waiting for a blocking GC ClassLinker
+I/fxrates.convert( 6749): Waiting for a blocking GC ClassLinker
+I/fxrates.convert( 6749): Waiting for a blocking GC ClassLinker
+I/fxrates.convert( 6749): Waiting for a blocking GC ClassLinker
+I/fxrates.convert( 6749): Waiting for a blocking GC ClassLinker
+I/fxrates.convert( 6749): Waiting for a blocking GC ClassLinker
+I/fxrates.convert( 6749): Waiting for a blocking GC ClassLinker
+I/fxrates.convert( 6749): Waiting for a blocking GC ClassLinker
+I/fxrates.convert( 6749): Waiting for a blocking GC ClassLinker
+I/fxrates.convert( 6749): Waiting for a blocking GC ClassLinker
+I/fxrates.convert( 6749): Waiting for a blocking GC ClassLinker
+I/fxrates.convert( 6749): Waiting for a blocking GC ClassLinker
+I/fxrates.convert( 6749): Waiting for a blocking GC ClassLinker
+I/fxrates.convert( 6749): Waiting for a blocking GC ClassLinker
+I/fxrates.convert( 6749): Waiting for a blocking GC ClassLinker
+I/fxrates.convert( 6749): Waiting for a blocking GC ClassLinker
+I/fxrates.convert( 6749): Waiting for a blocking GC ClassLinker
+I/fxrates.convert( 6749): Waiting for a blocking GC ClassLinker
+I/fxrates.convert( 6749): WaitForGcToComplete blocked ClassLinker on Background for 78.203ms
+I/fxrates.convert( 6749): WaitForGcToComplete blocked ClassLinker on ClassLinker for 69.426ms
+I/fxrates.convert( 6749): WaitForGcToComplete blocked ClassLinker on ClassLinker for 55.404ms
+I/fxrates.convert( 6749): WaitForGcToComplete blocked ClassLinker on ClassLinker for 51.950ms
+I/fxrates.convert( 6749): WaitForGcToComplete blocked ClassLinker on ClassLinker for 54.184ms
+I/fxrates.convert( 6749): WaitForGcToComplete blocked ClassLinker on ClassLinker for 54.093ms
+I/fxrates.convert( 6749): WaitForGcToComplete blocked ClassLinker on ClassLinker for 54.146ms
+I/fxrates.convert( 6749): WaitForGcToComplete blocked ClassLinker on ClassLinker for 54.375ms
+I/fxrates.convert( 6749): WaitForGcToComplete blocked ClassLinker on ClassLinker for 30.514ms
+I/fxrates.convert( 6749): WaitForGcToComplete blocked ClassLinker on ClassLinker for 30.188ms
+I/fxrates.convert( 6749): WaitForGcToComplete blocked ClassLinker on ClassLinker for 30.065ms
+I/fxrates.convert( 6749): WaitForGcToComplete blocked ClassLinker on ClassLinker for 29.538ms
+I/fxrates.convert( 6749): WaitForGcToComplete blocked ClassLinker on ClassLinker for 28.746ms
+I/fxrates.convert( 6749): WaitForGcToComplete blocked ClassLinker on ClassLinker for 35.254ms
+I/fxrates.convert( 6749): WaitForGcToComplete blocked ClassLinker on ClassLinker for 38.420ms
+I/fxrates.convert( 6749): WaitForGcToComplete blocked ClassLinker on ClassLinker for 75.279ms
+I/fxrates.convert( 6749): Waiting for a blocking GC ClassLinker
+I/fxrates.convert( 6749): Waiting for a blocking GC ClassLinker
+I/fxrates.convert( 6749): Waiting for a blocking GC ClassLinker
+I/fxrates.convert( 6749): Waiting for a blocking GC ClassLinker
+I/fxrates.convert( 6749): Waiting for a blocking GC ClassLinker
+I/fxrates.convert( 6749): Waiting for a blocking GC ClassLinker
+I/fxrates.convert( 6749): Waiting for a blocking GC ClassLinker
+I/fxrates.convert( 6749): Waiting for a blocking GC ClassLinker
+I/fxrates.convert( 6749): Waiting for a blocking GC ClassLinker
+I/fxrates.convert( 6749): Waiting for a blocking GC ClassLinker
+I/fxrates.convert( 6749): Waiting for a blocking GC ClassLinker
+I/fxrates.convert( 6749): WaitForGcToComplete blocked ClassLinker on ClassLinker for 44.421ms
+I/fxrates.convert( 6749): WaitForGcToComplete blocked ClassLinker on ClassLinker for 74.090ms
+I/fxrates.convert( 6749): WaitForGcToComplete blocked ClassLinker on ClassLinker for 73.006ms
+I/fxrates.convert( 6749): WaitForGcToComplete blocked ClassLinker on ClassLinker for 48.622ms
+I/fxrates.convert( 6749): WaitForGcToComplete blocked ClassLinker on ClassLinker for 48.336ms
+I/fxrates.convert( 6749): WaitForGcToComplete blocked ClassLinker on ClassLinker for 48.155ms
+I/fxrates.convert( 6749): WaitForGcToComplete blocked ClassLinker on ClassLinker for 75.087ms
+I/fxrates.convert( 6749): WaitForGcToComplete blocked ClassLinker on ClassLinker for 75.880ms
+I/fxrates.convert( 6749): WaitForGcToComplete blocked ClassLinker on ClassLinker for 50.063ms
+I/fxrates.convert( 6749): WaitForGcToComplete blocked ClassLinker on ClassLinker for 47.891ms
+I/fxrates.convert( 6749): WaitForGcToComplete blocked ClassLinker on ClassLinker for 88.107ms
+I/fxrates.convert( 6749): WaitForGcToComplete blocked ClassLinker on ClassLinker for 52.302ms
+I/fxrates.convert( 6749): Waiting for a blocking GC ClassLinker
+W/ziparchive( 6749): Unable to open '/data/user/0/com.fxrates.convert/app_pccache/6/DF669A035904711BBC0EA06EC919FF30289C5A3B/pcam.dm': No such file or directory
+I/fxrates.convert( 6749): Waiting for a blocking GC ClassLinker
+I/fxrates.convert( 6749): WaitForGcToComplete blocked ClassLinker on Background for 138.075ms
+I/fxrates.convert( 6749): WaitForGcToComplete blocked ClassLinker on ClassLinker for 16.462ms
+W/Ads     ( 6749): Invoke Firebase method getInstance error.
+W/Ads     ( 6749): The Google Mobile Ads SDK will not integrate with Firebase. Admob/Firebase integration requires the latest Firebase SDK jar, but Firebase SDK is either missing or out of date
+D/nativeloader( 6749): Configuring clns-9 for other apk . target_sdk_version=36, uses_libraries=ALL, library_path=, permitted_path=/data:/mnt/expand
+W/pool-10-thread-( 6749): type=1400 audit(0.0:92): avc:  granted  { execute } for  path="/data/data/com.fxrates.convert/app_pccache/6/DF669A035904711BBC0EA06EC919FF30289C5A3B/pcam.jar" dev="dm-40" ino=336060 scontext=u:r:untrusted_app:s0:c194,c256,c512,c768 tcontext=u:object_r:app_data_file:s0:c194,c256,c512,c768 tclass=file app=com.fxrates.convert
+I/Ads     ( 6749): This request is sent from a test device.
+W/Ads     ( 6749): Not retrying to fetch app settings
+W/GooglePlayServicesUtil( 6749): Google Play services out of date for com.fxrates.convert.  Requires 250934000 but found 231818047
+W/fxrates.convert( 6749): Long monitor contention with owner gads-5 (6992) at void com.google.android.gms.internal.ads.zzbay.zza()(com.google.android.gms:play-services-ads@@24.9.0:30) waiters=0 in void com.google.android.gms.internal.ads.zzbay.zza() for 130ms
+W/Ads     ( 6749): Not retrying to fetch app settings
+W/GooglePlayServicesUtil( 6749): Google Play services out of date for com.fxrates.convert.  Requires 250934000 but found 231818047
+I/Ads     ( 6749): JS: The jsLoaded GMSG has been sent (https://googleads.g.doubleclick.net/mads/static/mad/sdk/native/production/sdk-core-v40-impl.js?n=true&lv=sdk_20190107_RC02:1116)
+I/chromium( 6749): [INFO:CONSOLE(1116)] "The jsLoaded GMSG has been sent", source: https://googleads.g.doubleclick.net/mads/static/mad/sdk/native/production/sdk-core-v40-impl.js?n=true&lv=sdk_20190107_RC02 (1116)
+I/Ads     ( 6749): Received log message: <Google:HTML> You are currently using version 254715000.254715000.0 of the SDK, which is out of date. Please consider updating your SDK to the most recent SDK version to get the latest features and bug fixes. The latest SDK can be installed from https://goo.gle/android-install-instructions. More information about the SDK deprecation schedule is available at https://developers.google.com/admob/android/deprecation.
+I/Ads     ( 6749): SDK version: afma-sdk-a-v254715000.254715000.0
+I/Ads     ( 6749): HTTP timeout: 60000 milliseconds.
+D/TrafficStats( 6749): tagSocket(279) with statsTag=0xffffffff, statsUid=-1
+I/Ads     ( 6749): SDK version: afma-sdk-a-v254715000.254715000.0
+I/Ads     ( 6749): HTTP timeout: 60000 milliseconds.
+D/TrafficStats( 6749): tagSocket(285) with statsTag=0xffffffff, statsUid=-1
+I/Choreographer( 6749): Skipped 67 frames!  The application may be doing too much work on its main thread.
+I/Choreographer( 6749): Skipped 51 frames!  The application may be doing too much work on its main thread.
+I/Ads     ( 6749): JS: The jsLoaded GMSG has been sent (https://googleads.g.doubleclick.net/mads/static/sdk/native/sdk-core-v40.html:1123)
+I/chromium( 6749): [INFO:CONSOLE(1123)] "The jsLoaded GMSG has been sent", source: https://googleads.g.doubleclick.net/mads/static/sdk/native/sdk-core-v40.html (1123)
+D/CompatibilityChangeReporter( 6749): Compat change id reported: 210923482; UID 10194; state: ENABLED
+D/CompatibilityChangeReporter( 6749): Compat change id reported: 247079863; UID 10194; state: ENABLED
