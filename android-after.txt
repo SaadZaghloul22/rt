@@ -1,0 +1,5 @@
+    RTC_WAKEUP #32: Alarm{827cf2b type 0 origWhen 1798621200000 whenElapsed 56508967 com.asmaulhusna.meanings}
+      tag=*walarm*:com.asmaulhusna.meanings/com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver
+      operation=PendingIntent{547f88: PendingIntentRecord{e05ed21 com.asmaulhusna.meanings broadcastIntent}}
+    RTC_WAKEUP #46: Alarm{f4c3546 type 0 origWhen 1798707600000 whenElapsed 142908967 com.asmaulhusna.meanings}
+      tag=*walarm*:com.asmaulhusna.meanings/com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver
