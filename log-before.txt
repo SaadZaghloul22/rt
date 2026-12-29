@@ -1,0 +1,1 @@
+12-29 17:26:30.142  6181  6181 I flutter : CHECK error PlatformException(invalid_icon, The resource @drawable/ic_stat_jobs could not be found. Please make sure it has been added as a drawable resource to your Android head project., null, null)

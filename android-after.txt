@@ -1,0 +1,5 @@
+    NotificationRecord(0x0ec14f2c: pkg=com.aijobs.cvmaker user=UserHandle{0} id=3000 tag=null importance=3 key=0|com.aijobs.cvmaker|3000|null|10193: Notification(channel=new_jobs shortcut=null contentView=null vibrate=null sound=null defaults=0x0 flags=0x10 color=0xff2e2391 vis=PRIVATE))
+      opPkg=com.aijobs.cvmaker
+      icon=Icon(typ=RESOURCE pkg=com.aijobs.cvmaker id=0x7f07007f)
+      key=0|com.aijobs.cvmaker|3000|null|10193
+      groupKey=0|com.aijobs.cvmaker|3000|null|10193
