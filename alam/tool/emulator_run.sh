@@ -8,8 +8,11 @@ $BT/apksigner sign --ks t.jks --ks-pass pass:android --out t.apk build/app/outpu
 adb install -r -g t.apk; adb shell settings put global hide_error_dialogs 1; adb logcat -c
 adb shell monkey -p com.dontdrop.flag -c android.intent.category.LAUNCHER 1 > /dev/null 2>&1
 tap() { # text to look for
-  for i in 1 2 3 4 5 6; do
+  for i in 1 2 3 4 5 6 7 8 9; do
     adb shell uiautomator dump /sdcard/u.xml > /dev/null 2>&1; adb pull /sdcard/u.xml $S/u.xml > /dev/null 2>&1
+    if grep -q "isn&apos;t responding\|isn't responding" $S/u.xml; then W=$(python3 -c "
+import re;s=open('screenshots/u.xml',encoding='utf8').read()
+n=[n for n in re.findall(r'<node[^>]*>',s) if 'text=\"Wait\"' in n][0];a=list(map(int,re.findall(r'\d+',re.search(r'bounds=\"([^\"]*)\"',n).group(1))));print((a[0]+a[2])//2,(a[1]+a[3])//2)"); adb shell input tap $W; echo "closed the launcher message"; sleep 2; continue; fi   # the emulator's own launcher, not the game
     B=$(python3 - "$1" <<'P'
 import re,sys
 s=open('screenshots/u.xml',encoding='utf8').read()

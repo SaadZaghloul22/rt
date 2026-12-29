@@ -1,7 +1,7 @@
 name: asma
 description: "The 99 names of Allah with meanings and explanations — Arabic, English, Urdu, Indonesian, Turkish, French."
 publish_to: 'none'
-version: 1.0.0+1
+version: 1.0.1+2
 
 environment:
   sdk: ^3.13.7
