@@ -75,6 +75,7 @@ export class World extends DurableObject {
     if (now - (p.win || 0) > 10000) { p.win = now; p.n = 0; }
     if (++p.n > 40) return;                                   // more than 40 messages in 10 s: ignored
     let m; try { m = JSON.parse(raw); } catch { return; }
+    if (!m || typeof m !== "object") return;
     if (m.a === "join") {
       const id = String(m.t || "");
       if (!/^([a-z]{2}|g:[a-h]{2}[a-z0-9]{4})$/.test(id)) return;
