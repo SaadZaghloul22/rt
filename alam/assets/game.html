@@ -27,7 +27,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-of
 #c{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;display:block}
 .wrap{position:fixed;inset-inline:0;padding-inline:max(16px,env(safe-area-inset-left,0px)) max(16px,env(safe-area-inset-right,0px));pointer-events:none}
 .wrap button{pointer-events:auto}
-#intro{top:calc(16px + var(--t));text-align:center;color:var(--paper);text-shadow:0 2px 0 rgba(20,32,43,.45)}
+#intro{top:calc(16px + var(--t));text-align:center;color:var(--paper);text-shadow:0 2px 0 rgba(20,32,43,.55),0 0 6px rgba(20,32,43,.55)}
 #intro h1{font-size:clamp(38px,11.5vw,64px)}
 #intro p{margin:2px auto 10px;max-width:34ch;font-weight:600;text-wrap:balance}
 #intro .row{justify-content:center;gap:10px;display:flex;flex-wrap:wrap}
@@ -37,7 +37,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-of
 #pick small{color:#8a2a18;font-size:14px}
 #live{display:inline-block;margin-top:12px;background:rgba(20,32,43,.78);color:var(--paper);border-radius:12px;padding:5px 14px;font-weight:600;font-size:15px;text-shadow:none}
 #live.hot{background:var(--red)}
-#hud{top:calc(10px + var(--t));display:flex;justify-content:space-between;align-items:flex-start;gap:12px;color:var(--paper);text-shadow:0 2px 0 rgba(20,32,43,.5);font-size:15px}
+#hud{top:calc(10px + var(--t));display:flex;justify-content:space-between;align-items:flex-start;gap:12px;color:var(--paper);text-shadow:0 2px 0 rgba(20,32,43,.5),0 0 6px rgba(20,32,43,.5);font-size:15px}
 #clock{font-size:clamp(44px,13vw,68px);font-variant-numeric:tabular-nums}
 #hands{text-align:end}
 #hands .big{font-size:clamp(26px,7.5vw,38px)}
