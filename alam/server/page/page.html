@@ -148,11 +148,11 @@ const TX={
  help:["بينادوا عليك! امسك الحبل","They need you! Grab the rope"],
  fell:["العلم وقع","The flag is down"],off:["مفيش اتصال، بحاول تاني","No connection, retrying"],conn:["بيتصل","Connecting"],
  rec:["رقم جديد","New record"],best:["أحسن رقم","Best"],today:["النهارده","Today"],now:["مرفوع دلوقتي","up now"],lonely:["محدش فاتح الصفحة غيرك. ابعت اللينك!","Nobody else is here. Send the link!"],
- full:["معاك 3 هدايا. استعمل واحدة عشان تكسب غيرها","You have 3 gifts. Use one to win more"],hold1:["امسك الحبل الأول","Grab the rope first"],tapT:["دوس عليها بإيدك التانية وقت ما العلم يقع","Tap it with your other hand when the flag drops"],tapK:["دوس 1 على الكيبورد وقت ما العلم يقع","Press 1 on the keyboard when the flag drops"],
+ full:["معاك 3 هدايا. استعمل واحدة عشان تكسب غيرها","Bag full! Use a gift to win more"],hold1:["امسك الحبل الأول","Grab the rope first"],tapT:["دوس عليها بإيدك التانية وقت ما العلم يقع","Tap it when the flag drops"],tapK:["دوس 1 على الكيبورد وقت ما العلم يقع","Press 1 when the flag drops"],
  useit:["العلم بيقع! استعمل هدية","It's falling! Use a gift"],free:["تقدر تشيل إيدك، الحبل مربوط","You can let go, the rope is tied"],back:["الحبل هيتفك! ارجع امسكه","The rope is coming loose! Grab it"],used:["هدايا استعملتها","Gifts used"],
  idle:["محدش ماسك الحبل. ابدأ انت","Nobody is holding. You start"],zawya:["نداء وصل لـ","Your call reached "]};
-const GF={grip:["مسكة حديد","Iron grip","كسبت مسكة حديد! إيدك تبقى بأربعة","You won an iron grip! Your hand counts as four"],bear:["الدب","Bear","كسبت الدب! هيشد الحبل معاك","You won a bear! It pulls with you"],knot:["عقدة","Knot","كسبت عقدة! تثبّت العلم مكانه شوية","You won a knot! It keeps the flag in place"],
- calm:["هدوء","Calm","كسبت هدوء! الريح تهدى شوية","You won calm! The wind drops for a while"],pull:["شدة","Big pull","كسبت شدة! العلم يطلع فوق مرة واحدة","You won a big pull! The flag jumps up"],rest:["استراحة","Break","كسبت استراحة! تشيل إيدك والعلم مايقعش","You won a break! Let go and it still holds"]};
+const GF={grip:["مسكة حديد","Iron grip","كسبت مسكة حديد! إيدك تبقى بأربعة","Iron grip! Your hand counts as 4"],bear:["الدب","Bear","كسبت الدب! هيشد الحبل معاك","A bear! It pulls with you"],knot:["عقدة","Knot","كسبت عقدة! تثبّت العلم مكانه شوية","A knot! It pins the flag up"],
+ calm:["هدوء","Calm","كسبت هدوء! الريح تهدى شوية","Calm! The wind drops"],pull:["شدة","Big pull","كسبت شدة! العلم يطلع فوق مرة واحدة","Big pull! The flag jumps up"],rest:["استراحة","Break","كسبت استراحة! تشيل إيدك والعلم مايقعش","A break! Let go, it still holds"]};
 const gn=g=>GF[g][AR?0:1];
 const FN={
  gift:[s=>"هدية بعد "+mmss(s),s=>"Gift in "+mmss(s)],wait:[(g,s)=>g+" لسه مستعملة. استنى "+s+" ثانية",(g,s)=>g+" was just used. Wait "+s+" s"],mate:[g=>"حد من فريقك استعمل: "+g,g=>"A teammate used: "+g],mine2:[g=>"شغّلت: "+g,g=>"Now working: "+g],tied:[s=>"مربوط "+s,s=>"Tied "+s],
