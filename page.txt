@@ -1,0 +1,13 @@
+12-29 14:35:04.717  6044  6044 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-29 14:35:05.467  5345  6056 I cr_CronetUrlRequestContext: destroyNativeStreamLocked org.chromium.net.impl.CronetBidirectionalStream@d98cace
+12-29 14:35:09.224   523   555 I ActivityManager: Start proc 6167:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0ai9000 for  {com.stoneface.duel/org.chromium.content.app.SandboxedProcessService0:0}
+12-29 14:35:09.275  6167  6167 I cr_WebViewApkApp: Launched version=113.0.5672.136 minSdkVersion=29 isBundle=false processName=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+12-29 14:35:09.290  6099  6179 W chromium: [WARNING:dns_config_service_android.cc(115)] Failed to read DnsConfig.
+12-29 14:35:09.348   523   555 I ActivityManager: Start proc 6202:com.google.android.webview:webview_apk/u0a134 for service {com.google.android.webview/org.chromium.android_webview.nonembedded.AwComponentUpdateService}
+12-29 14:35:10.049  6202  6228 W cr_AWNetworkFetcherTask: 	at org.chromium.android_webview.nonembedded.NetworkFetcherTask.download(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:48)
+12-29 14:35:13.883  6167  6187 I chromium: [INFO:audio_latency.cc(179)] audioHardwareBufferSize = 4360
+12-29 14:35:33.688  6099  6099 I flutter : PAGE log Graph successfully started running.
+12-29 14:35:34.630  6099  6099 I flutter : PAGE error INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+12-29 14:36:25.588  6099  6099 I flutter : PAGE error Blocked call to navigator.vibrate because user hasn't tapped on the frame or any embedded frame yet: https://www.chromestatus.com/feature/5644273861001216.
+12-29 14:36:27.336  6099  6099 I flutter : PAGE log DEMO loser=0 t=7.0 read=1117ms
+12-29 14:36:37.232  6099  6099 I flutter : PAGE log DEMO clip=video/webm 94472
