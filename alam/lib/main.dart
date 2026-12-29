@@ -11,6 +11,7 @@ import 'package:webview_flutter/webview_flutter.dart';
 import 'package:webview_flutter_android/webview_flutter_android.dart';
 
 import 'bridge.dart';
+import 'services/flag_hour.dart';
 import 'services/store_prompts.dart';
 
 const sky = Color(0xFF4FB3D9);
@@ -108,16 +109,32 @@ class _FlagAppState extends State<FlagApp> with WidgetsBindingObserver {
     final r = PageRequest.parse(raw);
     if (r == null) return;
     if (r.win) await StorePrompts.success();
+    final remind = r.remind;
+    if (remind != null) await _remind(remind);
     final text = r.share;
     if (text == null) return;
     try {
       await SharePlus.instance.share(ShareParams(
         text: text,
-        files: r.image == null ? null : [XFile.fromData(r.image!, mimeType: 'image/jpeg')],
-        fileNameOverrides: r.image == null ? null : ['flag.jpg'],
+        files: r.file == null ? null : [XFile.fromData(r.file!, mimeType: r.mime)],
+        fileNameOverrides: r.file == null ? null : [r.name],
       ));
     } catch (e) {
       debugPrint('share: $e');
+    }
+  }
+
+  Future<void> _remind(Remind r) async {
+    try {
+      if (!r.on) {
+        await FlagHour.off();
+        return;
+      }
+      final ok = await FlagHour.on(hour: r.hour, minute: r.minute, title: r.title, body: r.body, ask: r.ask);
+      await _run('window.flagRemind&&flagRemind($ok)');
+    } catch (e) {
+      debugPrint('remind: $e');
+      if (r.ask) await _run('window.flagRemind&&flagRemind(false)');
     }
   }
 

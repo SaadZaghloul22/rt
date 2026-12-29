@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:alam/bridge.dart';
+import 'package:alam/services/flag_hour.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -22,11 +23,25 @@ void main() {
   test('requests from the page', () {
     final r = PageRequest.parse(jsonEncode({'share': 'x', 'img': base64Encode([1, 2, 3])}))!;
     expect(r.share, 'x');
-    expect(r.image, [1, 2, 3]);
+    expect(r.file, [1, 2, 3]);
+    expect(r.mime, 'image/jpeg');
+    final v = PageRequest.parse(jsonEncode({'share': 'x', 'file': base64Encode([4, 5]), 'name': 'dont-drop-it.webm', 'mime': 'video/webm'}))!;
+    expect([v.name, v.mime], ['dont-drop-it.webm', 'video/webm']);
+    expect(v.file, [4, 5]);
+    expect(PageRequest.parse(jsonEncode({'share': 'x', 'file': 'AAAA', 'name': '../x.sh', 'mime': 'text/html'}))!.name, 'dont-drop-it.mp4');
     expect(PageRequest.parse('{"win":1}')!.win, isTrue);
     expect(PageRequest.parse('nonsense'), isNull);
     expect(PageRequest.parse('[]'), isNull);
     expect(PageRequest.parse('{"share":"x","img":"%%"}'), isNull);
+  });
+
+  test('the daily reminder', () {
+    final r = PageRequest.parse(jsonEncode({'remind': {'on': 1, 'ask': 1, 'h': 20, 'm': 30, 'title': 'a', 'body': 'b'}}))!.remind!;
+    expect([r.on, r.ask, r.hour, r.minute, r.title], [true, true, 20, 30, 'a']);
+    expect(PageRequest.parse('{"remind":{"on":0}}')!.remind!.on, isFalse);
+    expect(PageRequest.parse('{"remind":{"on":1,"h":99,"m":0,"title":"a","body":"b"}}')!.remind, isNull);
+    expect(FlagHour.next(DateTime(2026, 12, 31, 21, 30), 20, 0), DateTime(2027, 1, 1, 20));
+    expect(FlagHour.next(DateTime(2026, 12, 31, 10), 20, 0), DateTime(2026, 12, 31, 20));
   });
 
   test('the page carries everything it needs', () {

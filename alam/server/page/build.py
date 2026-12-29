@@ -2,7 +2,7 @@
 import re,base64,sys,os
 URL='https://dontdrop.acc-zaghloulsaad.workers.dev'
 s=open('page/page.html').read();codes=open('page/codes.txt').read().strip()
-s=s.replace('@@CODES@@',codes).replace('@@DRAW@@',open('page/draw.js').read()).replace('@@URL@@',URL)
+s=s.replace('@@CODES@@',codes).replace('@@DRAW@@',open('page/draw.js').read()).replace('@@EXTRA@@',open('page/extra.js').read()).replace('@@URL@@',URL)
 b=lambda p:base64.b64encode(open(p,'rb').read()).decode()
 def face(web):
     o=''

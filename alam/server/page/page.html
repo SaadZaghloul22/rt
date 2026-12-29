@@ -38,7 +38,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-of
 #pick i,.cell i{display:block;background-image:url(flags.webp);background-size:1500% auto;border-radius:4px;aspect-ratio:4/3}
 #pick i{width:40px}#pick canvas{width:40px;border-radius:4px}
 #pick small{color:#8a2a18;font-size:14px}
-#live{display:inline-block;margin-top:12px;background:rgba(20,32,43,.78);color:var(--paper);border-radius:12px;padding:5px 14px;font-weight:600;font-size:15px;text-shadow:none}
+#more button{font-size:14px;min-height:44px;padding:6px 14px;background:rgba(255,247,230,.9)}#more .hot{background:#ffc21a}#live{display:inline-block;margin-top:10px;background:rgba(20,32,43,.78);color:var(--paper);border-radius:12px;padding:5px 14px;font-weight:600;font-size:15px;text-shadow:none}
 #live.hot{background:var(--red)}
 #hud{top:calc(10px + var(--t));display:flex;justify-content:space-between;align-items:flex-start;gap:12px;color:var(--paper);text-shadow:0 2px 0 rgba(20,32,43,.5),0 0 6px rgba(20,32,43,.5);font-size:15px}
 #clock{font-size:clamp(44px,13vw,68px);font-variant-numeric:tabular-nums}
@@ -47,16 +47,16 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-of
 #meter{height:12px;width:min(44vw,220px);border-radius:8px;background:rgba(20,32,43,.45);margin-top:6px;margin-inline-start:auto;overflow:hidden}
 #meter b{display:block;height:100%;width:0;background:var(--paper);border-radius:8px;transition:width .4s}
 #hud.bad #meter b{background:var(--red)}
-#say{top:calc(126px + var(--t));text-align:center;z-index:3}
+#say{top:calc(113px + var(--t));text-align:center;z-index:3}
 .lobby #say{top:36vh}
 #say span{display:inline-block;background:var(--ink);color:var(--paper);border-radius:12px;padding:6px 16px;font-weight:600;opacity:0;transition:opacity .2s}
-#say span.on{opacity:1}#say span.red{background:var(--red)}
-#bag{position:fixed;left:max(10px,env(safe-area-inset-left,0px));top:36vh;display:flex;flex-direction:column;gap:8px;z-index:2}
-#bag button{width:72px;min-height:74px;padding:5px 2px;border-radius:16px;font-size:13px;line-height:1.2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;touch-action:none}
-#bag canvas{width:42px;height:42px;display:block}#bag small{font-size:12px;opacity:.7}
+#say span.on{opacity:1}#say span.red{background:var(--red)}#say span.gold{background:#ffc21a;color:var(--ink);font:400 24px/1.25 Lalezar,"Readex Pro",Tahoma,sans-serif}
+#bag{position:fixed;left:max(10px,env(safe-area-inset-left,0px));top:29vh;display:flex;flex-direction:column;gap:6px;z-index:2}.lobby #bag{display:none}
+#bag button{position:relative;width:72px;min-height:64px;padding:4px 1px;border-radius:15px;font-size:12.5px;line-height:1.2;white-space:nowrap;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;touch-action:none}
+#bag canvas{width:36px;height:36px;display:block}#bag small,#bag i{position:absolute;top:3px;font-size:12px}#bag small{left:7px;opacity:.7}#bag i{right:4px;font-style:normal;background:var(--ink);color:var(--paper);border-radius:9px;padding:0 6px}#bag button.auto{background:#dff3e3;cursor:default}
 #bag button.new{animation:land .35s 1s both}#bag.hot button{animation:nudge .5s infinite alternate;outline:3px solid var(--red)}
 @keyframes land{from{transform:scale(0)}70%{transform:scale(1.15)}}@keyframes nudge{to{transform:scale(1.07)}}
-#hud>div{white-space:nowrap}#gift,#fx{font-weight:600}#best{display:inline-block}
+#hud>div{white-space:nowrap}#fx,#lvl{font-weight:600}#lvl{font-size:17px}#lvb{height:8px;width:min(38vw,190px);border-radius:6px;background:rgba(20,32,43,.45);overflow:hidden;margin:3px 0 2px}#lvb b{display:block;height:100%;width:0;background:#ffc21a;border-radius:6px}#hud.storm #lvl{color:#ffd9d2}#hud.storm #lvb b{background:var(--red)}
 #foot{bottom:calc(12px + var(--b));display:flex;align-items:flex-end;justify-content:space-between;gap:10px}
 #foot button{font-size:15px;padding:8px 14px}
 .pair{display:flex;gap:8px}
@@ -76,6 +76,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-of
 #end{text-align:center}
 #shot{width:min(100%,46vh);margin-inline:auto;aspect-ratio:1;border-radius:16px;display:block}
 .row{display:flex;gap:10px;flex-wrap:wrap}.card .row button{flex:1 1 130px}
+#ropes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}#ropes button{background:#fff;box-shadow:none;border:3px solid transparent;padding:8px 4px;font-size:13px;line-height:1.35;display:flex;flex-direction:column;align-items:center;gap:4px;min-height:86px}#ropes button[aria-pressed=true]{border-color:var(--ink)}#ropes button:disabled{opacity:.55;cursor:default}#ropes canvas{width:100%;height:26px}
 #rank{margin:0;padding:0;list-style:none;font-size:15px;text-align:start}
 #rank li{display:flex;justify-content:space-between;padding:5px 10px;border-radius:8px}
 #rank li.me{background:var(--ink);color:var(--paper);font-weight:600}
@@ -87,13 +88,14 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-of
 <canvas id="c"></canvas>
 <div class="wrap" id="intro">
   <h1 data-t="title">ماتسيبش العلم</h1>
-  <p data-t="sub">العلم مرفوع طول ما فيه إيدين ماسكة الحبل. كل دقيقة تصمدها بهدية</p>
+  <p data-t="sub">امسك الحبل وعدّي المستويات قبل ما العلم يقع</p>
   <div class="row"><button id="pick"><i id="pf"></i><span id="pn"></span><small data-t="change">غيّر</small></button><button id="group" data-t="mkgroup">علم لشلتك</button></div>
+  <div class="row" id="more"><button id="dayb"></button><button id="hourb"></button></div>
   <div><span id="live"></span></div>
 </div>
 <div class="wrap" id="hud" hidden>
-  <div><div class="big" id="clock">0:00</div><span id="wind"></span><br><span id="gift"></span></div>
-  <div id="hands"><div class="big" id="hn"></div><div id="meter"><b></b></div><span data-t="onrope">إيدين على الحبل</span><br><span id="fx"></span> <span id="best"></span></div>
+  <div><div class="big" id="clock">0:00</div><div id="lvl"></div><div id="lvb"><b></b></div></div>
+  <div id="hands"><div class="big" id="hn"></div><div id="meter"><b></b></div><span id="who"></span><br><span id="fx"></span></div>
 </div>
 <div id="bag"></div>
 <div class="wrap" id="say" aria-live="polite"><span></span></div>
@@ -119,7 +121,18 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-of
 <div class="sheet" id="over" hidden><div class="card" id="end" role="dialog" aria-label="النتيجة">
   <canvas id="shot" width="900" height="900"></canvas>
   <ol id="rank"></ol>
-  <div class="row"><button class="go" id="again" data-t="again">ارفعه تاني</button><button id="brag" data-t="brag">شارك النتيجة</button></div>
+  <div class="row"><button class="go" id="again" data-t="again">ارفعه تاني</button><button id="vid" hidden></button><button id="brag" data-t="brag">شارك النتيجة</button></div>
+</div></div>
+<div class="sheet" id="days" hidden><div class="card" role="dialog" aria-labelledby="h1d">
+  <h2 id="h1d"></h2>
+  <p id="dtx"></p>
+  <div id="ropes"></div>
+  <div class="row"><button id="dayx" data-t="cancel"></button></div>
+</div></div>
+<div class="sheet" id="hour" hidden><div class="card" role="dialog" aria-labelledby="h1h">
+  <h2 id="h1h" data-t="hour"></h2>
+  <p id="htx"></p>
+  <div class="row"><button class="go" id="rem" hidden></button><button id="hourx" data-t="cancel"></button></div>
 </div></div>
 <div class="sheet" id="sh" hidden><div class="card" role="dialog" aria-labelledby="h1s">
   <h2 id="h1s" data-t="invite">ابعت اللينك</h2>
@@ -138,8 +151,8 @@ const mmss=s=>s>=3600?Math.floor(s/3600)+":"+String(Math.floor(s%3600/60)).padSt
 
 /* ---------- words ---------- */
 const TX={
- title:["ماتسيبش العلم","Don't Drop It"],sub:["العلم مرفوع طول ما فيه إيدين ماسكة الحبل. كل دقيقة تصمدها بهدية","The flag stays up only while hands are on the rope. Every minute you last earns a gift"],
- change:["غيّر","change"],mkgroup:["علم لشلتك","Flag for my group"],onrope:["إيدين على الحبل","hands on the rope"],invite:["ابعت اللينك","Invite people"],
+ title:["ماتسيبش العلم","Don't Drop It"],sub:["امسك الحبل وعدّي المستويات قبل ما العلم يقع","Hold the rope and climb the levels before the flag falls"],
+ change:["غيّر","change"],mkgroup:["علم لشلتك","Flag for my group"],invite:["ابعت اللينك","Invite people"],
  pickc:["اختار بلدك","Pick your country"],search:["اكتب اسم البلد","Type a country"],mkhelp:["اختار لون ورمز. هيطلعلك علم خاص وكود تبعته للعيلة أو الفصل أو أصحابك.","Pick a colour and a symbol. You get a private flag and a code to send to family, class or friends."],have:["معاك كود؟","Got a code?"],joinb:["ادخل","Join"],bad:["الكود مش مظبوط","That code is not right"],code:["كود الشلة","Group code"],
  create:["اعمل العلم","Make the flag"],cancel:["رجوع","Back"],again:["ارفعه تاني","Raise it again"],brag:["شارك النتيجة","Share result"],shhelp:["كل ما يبقى معاك ناس أكتر، العلم يصمد أكتر.","The more people you bring, the longer it stays up."],
  wa:["واتساب","WhatsApp"],copy:["انسخ اللينك","Copy link"],copied:["اتنسخ","Copied"],holdT:["حط صباعك وماتشيلوش","Put your finger here and hold"],holdM:["دوس بالماوس وماتسيبش","Press here and don't let go"],
@@ -148,17 +161,25 @@ const TX={
  help:["بينادوا عليك! امسك الحبل","They need you! Grab the rope"],
  fell:["العلم وقع","The flag is down"],off:["مفيش اتصال، بحاول تاني","No connection, retrying"],conn:["بيتصل","Connecting"],
  rec:["رقم جديد","New record"],best:["أحسن رقم","Best"],today:["النهارده","Today"],now:["مرفوع دلوقتي","up now"],lonely:["محدش فاتح الصفحة غيرك. ابعت اللينك!","Nobody else is here. Send the link!"],
- full:["معاك 3 هدايا. استعمل واحدة عشان تكسب غيرها","Bag full! Use a gift to win more"],hold1:["امسك الحبل الأول","Grab the rope first"],tapT:["دوس عليها بإيدك التانية وقت ما العلم يقع","Tap it when the flag drops"],tapK:["دوس 1 على الكيبورد وقت ما العلم يقع","Press 1 when the flag drops"],
+ full:["شنطتك مليانة، فالهدية رفعت العلم","Bag full, so the gift lifted the flag"],auto:["النجدة بتشتغل لوحدها لو العلم وقع","The rescue works by itself if the flag falls"],
+ gust:["هبّة ريح! شد جامد","A gust! Pull hard"],hour:["ساعة العلم","Flag hour"],hourOn:["ساعة العلم شغالة! هدايا مضاعفة","Flag hour is on! Double gifts"],rem:["فكرني كل يوم","Remind me daily"],remOn:["التذكير شغال. اقفله","Reminder is on. Turn off"],remNo:["الإشعارات مقفولة من إعدادات الموبايل","Notifications are off in the phone settings"],
+ vid:["ابعت الفيديو","Send the video"],vidW:["الفيديو بيتجهز","Making the video"],goldW:["عدّيت العاصفة! هديتين","You beat the storm! Two gifts"],
+ ev_bird:["طير على العمود! هشّه","A bird on the pole! Shoo it"],ev_goat:["معزة بتاكل الحبل! دوس عليها 3 مرات","A goat is eating the rope! Tap it 3 times"],ev_cloud:["سحابة برق! دوس عليها مرتين","Thunder cloud! Tap it twice"],ev_balloon:["بالونة فيها هدية! الحقها","A gift balloon! Catch it"],
+ no_bird:["الطير نزّل العلم شوية","The bird dragged the flag down"],no_goat:["المعزة أكلت الحبل، وإيدك بردت","The goat got the rope. Your grip cooled"],no_cloud:["البرق ضرب العلم!","Lightning hit the flag!"],no_balloon:["البالونة طارت","The balloon got away"],hold1:["امسك الحبل الأول","Grab the rope first"],tapT:["دوس عليها بإيدك التانية وقت ما العلم يقع","Tap it when the flag drops"],tapK:["دوس 1 على الكيبورد وقت ما العلم يقع","Press 1 when the flag drops"],
  useit:["العلم بيقع! استعمل هدية","It's falling! Use a gift"],free:["تقدر تشيل إيدك، الحبل مربوط","You can let go, the rope is tied"],back:["الحبل هيتفك! ارجع امسكه","The rope is coming loose! Grab it"],used:["هدايا استعملتها","Gifts used"],
  idle:["محدش ماسك الحبل. ابدأ انت","Nobody is holding. You start"],zawya:["نداء وصل لـ","Your call reached "]};
 const GF={grip:["مسكة حديد","Iron grip","كسبت مسكة حديد! إيدك تبقى بأربعة","Iron grip! Your hand counts as 4"],bear:["الدب","Bear","كسبت الدب! هيشد الحبل معاك","A bear! It pulls with you"],knot:["عقدة","Knot","كسبت عقدة! تثبّت العلم مكانه شوية","A knot! It pins the flag up"],
- calm:["هدوء","Calm","كسبت هدوء! الريح تهدى شوية","Calm! The wind drops"],pull:["شدة","Big pull","كسبت شدة! العلم يطلع فوق مرة واحدة","Big pull! The flag jumps up"],rest:["استراحة","Break","كسبت استراحة! تشيل إيدك والعلم مايقعش","A break! Let go, it still holds"]};
+ calm:["هدوء","Calm","كسبت هدوء! الريح تهدى شوية","Calm! The wind drops"],pull:["شدة","Big pull","كسبت شدة! العلم يطلع فوق مرة واحدة","Big pull! The flag jumps up"],rest:["استراحة","Break","كسبت استراحة! تشيل إيدك والعلم مايقعش","A break! Let go, it still holds"],
+ slow:["مهلة","Slow-mo","كسبت مهلة! المقبض يمشي على مهله","Slow-mo! The handle calms down"],save:["نجدة","Rescue","كسبت نجدة! لو العلم وقع ترفعه مرة","A rescue! It catches the flag once"]};
 const gn=g=>GF[g][AR?0:1];
 const FN={
- gift:[s=>"هدية بعد "+mmss(s),s=>"Gift in "+mmss(s)],wait:[(g,s)=>g+" لسه مستعملة. استنى "+s+" ثانية",(g,s)=>g+" was just used. Wait "+s+" s"],mate:[g=>"حد من فريقك استعمل: "+g,g=>"A teammate used: "+g],mine2:[g=>"شغّلت: "+g,g=>"Now working: "+g],tied:[s=>"مربوط "+s,s=>"Tied "+s],
- up:[(s,n,d)=>"مرفوع من "+mmss(s)+" · ماسكه "+n+" ومحتاج "+d,(s,n,d)=>"Up for "+mmss(s)+" · "+n+" holding, needs "+d],
- need:[n=>"الريح قويت! محتاجين إيدين أكتر: "+n,n=>"Wind is up! Hands needed: "+n],miss:[n=>"العلم بيقع! ناقصنا "+n,n=>"It's falling! We need "+n+" more"],
- next:[s=>"الريح هتقوى بعد "+mmss(s),s=>"Stronger wind in "+mmss(s)],down:[(c,s)=>"علم "+c+" وقع بعد "+mmss(s),(c,s)=>c+" fell after "+mmss(s)],
+wait:[(g,s)=>g+" لسه مستعملة. استنى "+s+" ثانية",(g,s)=>g+" was just used. Wait "+s+" s"],mate:[g=>"حد من فريقك استعمل: "+g,g=>"A teammate used: "+g],mine2:[g=>"شغّلت: "+g,g=>"Now working: "+g],tied:[s=>"مربوط "+s,s=>"Tied "+s],
+ up:[(s,n)=>"مرفوع من "+mmss(s)+" · ماسكه "+n,(s,n)=>"Up for "+mmss(s)+" · "+n+" holding"],
+ miss:[()=>"العلم بيقع! نادي الناس",()=>"It's falling! Call for help"],lv:[n=>"المستوى "+n,n=>"Level "+n],lvg:[(n,g)=>"المستوى "+n+"! كسبت "+g,(n,g)=>"Level "+n+"! You won: "+g],
+ storm:[s=>"عاصفة! اصمد "+s,s=>"Storm! Hold on "+s],who:[n=>"قوة الشد · ماسك "+n,n=>"power · "+n+" holding"],warm:[n=>"إيدك سخنت! بقت بـ "+n,n=>"Warmed up! You pull like "+n],
+ chase:[(c,s)=>"قدامك "+c+": "+mmss(s)+". عدّيها تكسب هدية",(c,s)=>"Next: "+c+", "+mmss(s)+". Pass it for a gift"],won:[g=>"كسبت "+g,g=>"You won: "+g],good:[n=>"تمام! "+n+" من 3 وتكسب هدية",n=>"Nice! "+n+" of 3 for a gift"],beatr:[c=>"عدّيت "+c+"! كسبت هدية",c=>"You passed "+c+"! A gift for you"],
+ day:[n=>n<2?"أول يوم ليك":"يوم "+n+" ورا بعض",n=>n<2?"Your first day":"Day "+n+" in a row"],dayt:[d=>"كل ما تلعب أيام ورا بعض تفتح حبل جديد. فاضلك "+(d<2?"يوم واحد":d===2?"يومين":d<11?d+" أيام":d+" يوم")+".",d=>"Play on days in a row to unlock ropes. "+(d<2?"One day":d+" days")+" to go."],need2:[d=>"يوم "+d,d=>"Day "+d],unlock:[r=>"فتحت "+r+"!",r=>"Unlocked: "+r+"!"],
+ hourt:[h=>"كل يوم الساعة "+h+" الناس بتدخل في نفس الوقت، والهدايا بتبقى مضاعفة ساعة كاملة.",h=>"Every day at "+h+" everyone plays at the same time, and gifts are doubled for a whole hour."],lvEnd:[n=>"وصلنا المستوى "+n,n=>"We reached level "+n],down:[(c,s)=>"علم "+c+" وقع بعد "+mmss(s),(c,s)=>c+" fell after "+mmss(s)],
  of:[(a,b)=>a+" من "+b,(a,b)=>a+" of "+b],called:[n=>"النداء وصل لـ "+n,n=>"Your call reached "+n],held:[c=>"علم "+c+" صمد",c=>c+" held on for"],
  last:[n=>n<=1?"وأنا كنت آخر إيد على الحبل":"وأنا كنت من آخر "+n+" على الحبل",n=>n<=1?"I was the last hand on the rope":"I was one of the last "+n],mine:[s=>"وأنا مسكت الحبل "+mmss(s),s=>"I held the rope for "+mmss(s)],
  inv:[c=>"تعالى امسك معانا علم "+c+" قبل ما يقع:",c=>"Help us hold up the flag of "+c+" before it falls:"],beat:["تقدر تعدي ده؟","Can you beat that?"]};
@@ -209,12 +230,12 @@ via=(P.has("g")||P.has("c"))&&saved!==team.id;if(chosen)remember();
 
 /* ---------- state fed by the server ---------- */
 let view=null,world={on:0,up:[],top:[]},at=0;
-const fresh=()=>({on:false,up:false,over:false,t:0,h:.28,hold:false,held:0,vis:0,L:-1,fall:0,shake:0,hx:0,hy:0,ph:Math.random()*9,px:0,py:0,slip:0,flash:0,people:[],rivals:[],warned:0,cd:0,beat:0,fx:{},hh:0,grip:0,tied:0,pull:0,used:0});
-let purse={bag:[],due:30,every:30},tok,boxes=[],taught=mem.get("flag.g")==="1";
+const fresh=()=>({on:false,up:false,over:false,t:0,h:.28,hold:false,held:0,vis:0,L:-1,fall:0,shake:0,hx:0,hy:0,ph:Math.random()*9,px:0,py:0,slip:0,flash:0,people:[],rivals:[],warned:0,cd:0,beat:0,fx:{},hh:0,grip:0,tied:0,pull:0,used:0,lv:1,storm:0,heat:0,warm:1,slow:0,gust:0,ev:null,ghost:null,parts:[],log:[],next:45});
+let purse={bag:[]},tok,boxes=[],taught=mem.get("flag.g")==="1";
 let G=fresh();
 let ws=null,tries=0,online=false,gone=false;
 const tx=o=>{if(ws&&ws.readyState===1)ws.send(JSON.stringify(o))};
-function join(){tx({a:"join",t:team.id,via:via?1:undefined,r:tok});via=false}
+function join(){tx({a:"join",t:team.id,via:via?1:undefined,r:tok,v:2});via=false}
 function connect(){
   ws=new WebSocket((location.protocol==="https:"?"wss://":"ws://")+location.host+"/ws");
   ws.onopen=()=>{tries=0;online=true;if(chosen)join();if(G.hold)tx({a:"hold"});show()};
@@ -225,8 +246,10 @@ function on(m){
   if(m.k==="hi"){tok=m.r;if(!chosen){if(okC(m.c))team={id:m.c};chosen=true;show();join()}}
   else if(m.k==="s"){if(m.t!==team.id||G.fall||G.over)return;
     view=m;at=performance.now();G.up=m.up;G.fx=m.fx||{};G.hh=m.hh??m.n;
-    if(m.up){if(m.L!==G.L){if(G.L>=0&&m.L>G.L){say(f("need",m.need));if(m.L>=3){G.flash=1;tone(70,.9,.5,"sawtooth",35)}}G.L=m.L}
-      if(G.on&&m.n<m.need&&m.h<.75&&performance.now()-G.warned>4500){G.warned=performance.now();say(purse.bag.length&&G.hold?t("useit"):f("miss",m.need-m.n),1);buzz([40,40,40]);if(m.h<.4)tone(880,.15,.12,"square")}}
+    if(m.up){G.next=m.next;if((m.storm||0)&&!G.storm&&G.on){say(f("storm",m.storm),1);G.flash=1;tone(70,1.1,.55,"sawtooth",30);buzz([80,60,80])}G.storm=m.storm||0;
+      if(m.gust&&!G.gust&&G.on){if(!G.fx.knot)say(t("gust"),1);tone(260,1,.22,"sawtooth",90);buzz([50,40,50])}G.gust=m.gust||0;
+      if(m.lv!==G.L){if(G.L>0&&m.lv>G.L&&G.on)levelUp(m.lv);G.L=G.lv=m.lv}
+      if(G.on&&m.n<m.need&&m.h<.75&&performance.now()-G.warned>4500){G.warned=performance.now();say(kinds().some(k=>k!=="save")&&G.hold?t("useit"):f("miss"),1);buzz([40,40,40]);if(m.h<.4)tone(880,.15,.12,"square")}}
     show()}
   else if(m.k==="w"){world=m;show()}
   else if(m.k==="fell")fell(m);
@@ -237,17 +260,20 @@ function on(m){
   else if(m.k==="bag")got(m);
   else if(m.k==="wait")say(f("wait",gn(m.g),m.s),1);
   else if(m.k==="fx")worked(m);
+  else if(m.k==="ev")surprise(m);
+  else if(m.k==="evr")settled(m);
+  else if(m.k==="ghost")rival(m);
 }
 
 /* ---------- input: the finger must follow the wooden handle ---------- */
-const cv=$("c"),x=cv.getContext("2d");let W=0,H=0,D=1;
+const cv=$("c");let x=cv.getContext("2d"),W=0,H=0,D=1;
 function size(){D=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*D;cv.height=H*D}
 addEventListener("resize",size);size();
 const R=()=>Math.max(46,Math.min(W,H)*.1);
 let pid=null;
 cv.addEventListener("pointerdown",e=>{
   if(G.over||G.fall)return;
-  if(pid!==null){call();return}
+  if(pid!==null){tapped(e.clientX,e.clientY);return}
   if(!online){say(t("off"),1);return}
   if(Math.hypot(e.clientX-G.hx,e.clientY-G.hy)>R()*1.5)return;
   pid=e.pointerId;try{cv.setPointerCapture(pid)}catch(_){}
@@ -257,46 +283,52 @@ for(const n of["pointerup","pointercancel","lostpointercapture"])cv.addEventList
 addEventListener("contextmenu",e=>{if(e.target===cv)e.preventDefault()});
 addEventListener("blur",()=>{if(G.hold)drop(t("let"),1)});
 document.addEventListener("visibilitychange",()=>{if(document.hidden)window.flagPause();else window.flagResume()});
-addEventListener("keydown",e=>{if(e.code==="Space"&&G.on&&!G.over){e.preventDefault();call()}else if(/^(Digit|Numpad)[123]$/.test(e.code)&&G.on&&!G.over)use(+e.code.slice(-1)-1)});
+addEventListener("keydown",e=>{if(e.code==="Space"&&G.on&&!G.over){e.preventDefault();call()}else if(/^(Digit|Numpad)[1-4]$/.test(e.code)&&G.on&&!G.over)use(+e.code.slice(-1)-1);else if(e.code==="Enter"&&G.ev&&G.hold){e.preventDefault();if(!e.repeat)tapped()}});
 function grab(){
   G.hold=true;G.slip=0;G.beat=0;audio();buzz(20);tx({a:"hold",fresh:mem.get("flag.p")?undefined:1});mem.set("flag.p","1");
   if(!G.on){G.on=true;say(t("follow"));try{navigator.wakeLock?.request("screen").catch(()=>{})}catch(e){}}show()}
-function drop(why,force){pid=null;if(!G.hold)return;if(G.tied>0&&!force){say(t("free"));return}G.tied=0;G.hold=false;tx({a:"drop"});buzz(60);if(why&&!G.fall)say(why,1)}
+function drop(why,force){pid=null;if(!G.hold)return;if(G.tied>0&&!force){say(t("free"));return}G.tied=0;G.heat*=.5;G.warm=strength();G.ev=null;G.hold=false;tx({a:"drop"});buzz(60);if(why&&!G.fall)say(why,1)}
 function call(){if(!G.on||G.cd>0||G.fall||G.over)return;G.cd=10;tx({a:"call"});horn()}
 // A second finger never makes a click while the first one holds the rope, so buttons used during play answer to the touch itself.
 const press=(b,fn)=>{b.addEventListener("pointerdown",e=>{e.preventDefault();fn()});b.addEventListener("click",e=>{if(e.detail===0)fn()})};
 press($("call"),call);
 
 /* ---------- gifts ---------- */
-function use(i){const g=purse.bag[i];if(!g)return;if(!G.hold||!G.up){say(t("hold1"),1);return}tx({a:"use",g})}
+const WARM=[0,45,110,200,320],strength=()=>{let n=1;while(n<5&&G.heat>=WARM[n])n++;return n},kinds=()=>[...new Set(purse.bag)];
+function use(i){const g=kinds()[i];if(!g)return;if(g==="save"){say(t("auto"));return}if(!G.hold||!G.up){say(t("hold1"),1);return}tx({a:"use",g})}
 function got(m){
-  const n=m.bag.length;purse={bag:m.bag,due:m.due,every:m.every};
-  if(m.full&&G.on)say(t("full"));
-  if(m.g){if(!calm)boxes.push({t:0,i:n-1});say(GF[m.g][AR?2:3]);buzz([20,40,20]);[660,880,1175].forEach((v,i)=>setTimeout(()=>tone(v,.22,.18),i*110));
-    if(!taught){taught=true;mem.set("flag.g","1");setTimeout(()=>{if(G.on&&!G.over)say(t(TOUCH?"tapT":"tapK"))},2900)}}
-  slots(m.g?n-1:-1)}
+  purse={bag:m.bag};if(m.heat!==undefined&&Math.abs(m.heat-G.heat)>3)G.heat=m.heat;
+  if(m.full&&G.on){say(t("full"));G.pull=1}
+  const i=m.g?kinds().indexOf(m.g):-1;
+  if(m.g){if(!calm)boxes.push({t:0,i});buzz([20,40,20]);[660,880,1175].forEach((v,i)=>setTimeout(()=>tone(v,.22,.18),i*110));
+    if(m.why==="gold")say(t("goldW"),"gold");else if(m.why==="level")say(f("lvg",G.lv,gn(m.g)),"gold");else if(m.why!=="rival")say(m.why==="start"?GF[m.g][AR?2:3]:f("won",gn(m.g)));
+    if(!taught){taught=true;mem.set("flag.g","1");setTimeout(()=>{if(G.on&&!G.over)say(t(TOUCH?"tapT":"tapK"))},2900)}
+    else if(m.why!=="start"&&!mem.get("flag.k."+m.g))setTimeout(()=>{if(G.on&&!G.over)say(GF[m.g][AR?2:3])},2400);mem.set("flag.k."+m.g,"1")}
+  slots(i)}
 function slots(fresh=-1){
-  $("bag").replaceChildren(...purse.bag.map((g,i)=>{const b=document.createElement("button"),c=document.createElement("canvas"),s=document.createElement("span");c.width=c.height=84;icon(c.getContext("2d"),g,42,42,36);s.textContent=gn(g);b.append(c,s);
-    if(!TOUCH){const k=document.createElement("small");k.textContent=i+1;b.append(k)}if(i===fresh&&!calm)b.className="new";press(b,()=>use(i));return b}))}
+  $("bag").replaceChildren(...kinds().map((g,i)=>{const b=document.createElement("button"),c=document.createElement("canvas"),s=document.createElement("span"),n=purse.bag.filter(k=>k===g).length;c.width=c.height=84;icon(c.getContext("2d"),g,42,42,36);s.textContent=gn(g);b.append(c,s);
+    if(n>1){const k=document.createElement("i");k.textContent=n;b.append(k)}if(!TOUCH&&g!=="save"){const k=document.createElement("small");k.textContent=i+1;b.append(k)}if(g==="save")b.classList.add("auto");if(i===fresh&&!calm)b.classList.add("new");press(b,()=>use(kinds().indexOf(g)));return b}))}
 function worked(m){
+  if(m.g==="save"){G.pull=1;burst(24);tone(262,.7,.35,"sawtooth",784);say(m.me?gn("save")+"!":f("mate",gn("save")),"gold");buzz([60,40,120]);if(m.me)G.used++;return}
   if(!m.me){if(G.on)say(f("mate",gn(m.g)));return}
   G.used++;say(m.g==="rest"?t("free"):f("mine2",gn(m.g)));buzz([30,30,60]);
   if(m.g==="grip"){G.grip=Math.max(0,G.grip)+m.s;tone(180,.3,.3,"square",420)}
   else if(m.g==="rest"){G.tied=m.s;tone(520,.5,.18,"sine",390)}
+  else if(m.g==="slow"){G.slow=m.s;tone(600,.8,.15,"sine",200)}
   else if(m.g==="pull"){G.pull=1;tone(220,.5,.3,"sawtooth",880)}
   else if(m.g==="bear")tone(95,.7,.5,"sawtooth",60);
   else if(m.g==="calm")tone(700,.9,.15,"sine",350);
   else tone(300,.12,.4,"square",150)}
 const buzz=n=>{try{navigator.vibrate?.(n)}catch(e){}};
-let sayT;function say(m,red){const s=$("say").firstElementChild;s.textContent=m;s.className="on"+(red?" red":"");clearTimeout(sayT);sayT=setTimeout(()=>s.className=s.className.replace("on",""),2600)}
+let sayT;function say(m,red){const s=$("say").firstElementChild;s.textContent=m;s.className="on"+(red==="gold"?" gold":red?" red":"");clearTimeout(sayT);sayT=setTimeout(()=>s.className=s.className.replace("on",""),2600)}
 
 /* ---------- sound ---------- */
-let A=null,wg,wf,mute=mem.get("flag.m")==="1";
+let A=null,wg,wf,windBuf,mute=mem.get("flag.m")==="1";
 function audio(){
   if(A){A.resume?.();return}
   try{A=new(window.AudioContext||window.webkitAudioContext)();const b=A.createBuffer(1,A.sampleRate*3,A.sampleRate),d=b.getChannelData(0);
     let v=0;for(let i=0;i<d.length;i++){v=(v+(Math.random()*2-1)*.06)/1.02;d[i]=v*3}
-    const s=A.createBufferSource();s.buffer=b;s.loop=true;wf=A.createBiquadFilter();wf.type="bandpass";wf.frequency.value=300;wf.Q.value=.7;
+    windBuf=b;const s=A.createBufferSource();s.buffer=b;s.loop=true;wf=A.createBiquadFilter();wf.type="bandpass";wf.frequency.value=300;wf.Q.value=.7;
     wg=A.createGain();wg.gain.value=0;s.connect(wf).connect(wg).connect(A.destination);s.start()}catch(e){A=null}}
 function tone(a,s,g,type="triangle",to=a){if(!A||mute)return;const o=A.createOscillator(),k=A.createGain(),n=A.currentTime;o.type=type;o.frequency.setValueAtTime(a,n);o.frequency.exponentialRampToValueAtTime(to,n+s);k.gain.setValueAtTime(g,n);k.gain.exponentialRampToValueAtTime(.001,n+s);o.connect(k).connect(A.destination);o.start();o.stop(n+s)}
 const horn=()=>{tone(392,.25,.2,"sawtooth");setTimeout(()=>tone(523,.4,.2,"sawtooth"),180)};
@@ -305,14 +337,16 @@ $("snd").onclick=()=>{mute=!mute;mem.set("flag.m",mute?"1":"0");audio();show()};
 /* ---------- every frame ---------- */
 const need=()=>view?.need??1,hands=()=>{if(!view)return G.hold?1:0;return Math.max(view.up?view.n:0,G.hold?1:0)};
 function step(dt){
-  const L=G.up&&view?view.L:0;
-  G.ph+=dt*(G.on?.5+Math.min(L*1.2,9)*.13:.25);
+  const L=G.up?G.lv-1:0;
+  G.ph+=dt*(G.on?(.5+Math.min(L*.07,1)+(G.storm?.35:G.gust?.18:0))*(G.slow?.45:1):.25);
   const cx=W/2,cy=H*.8,ax=Math.min(W*.3,230)*(G.on?1:.12),ay=H*.07*(G.on?1:.3);
   G.hx=cx+ax*(Math.sin(G.ph)*.7+Math.sin(G.ph*1.7+1)*.3);G.hy=cy+ay*Math.sin(G.ph*1.3+2);
-  G.cd=Math.max(0,G.cd-dt);G.flash=Math.max(0,G.flash-dt*3);G.grip=Math.max(0,G.grip-dt);G.pull=Math.max(0,G.pull-dt);if(G.hold&&G.up)purse.due=Math.max(0,purse.due-dt);
+  G.cd=Math.max(0,G.cd-dt);G.flash=Math.max(0,G.flash-dt*3);G.grip=Math.max(0,G.grip-dt);G.pull=Math.max(0,G.pull-dt);G.slow=Math.max(0,G.slow-dt);G.next=Math.max(0,G.next-dt);
+  if(G.hold&&G.up){G.heat+=dt;const s=strength();if(s>G.warm){G.warm=s;say(f("warm",s));tone(330*s/2,.3,.2,"triangle",440*s/2);burst(8)}}
   if(G.tied>0){const a=G.tied;G.tied=Math.max(0,a-dt);if(pid===null&&a>4&&G.tied<=4)say(t("back"),1);if(!G.tied&&pid===null)drop(t("let"))}
   for(const b of boxes)b.t+=dt/1.05;boxes=boxes.filter(b=>b.t<1);
-  G.vis+=((G.up?Math.min(11,L*1.5+Math.min(1,G.t/60))*(G.fx.calm?.35:1):0)-G.vis)*Math.min(1,dt*.8);
+  lively(dt);
+  G.vis+=((G.up?Math.max(G.storm?8.5:0,Math.min(9.5,L*.8+Math.min(.5,G.t/90)+(G.gust?2.2:0)))*(G.fx.calm?.35:1):0)-G.vis)*Math.min(1,dt*.8);
   if(G.fall){G.fall+=dt;G.h=Math.max(0,G.h-dt*1.6);G.shake=Math.max(0,G.shake-dt*2);if(G.fall>1.9)finish();return}
   if(G.over)return;
   if(view&&view.up){G.t=view.s+Math.min(4,(performance.now()-at)/1000);G.h+=(view.h-G.h)*Math.min(1,dt*2.2)}
@@ -320,8 +354,8 @@ function step(dt){
   if(G.hold){G.held+=dt;G.beat+=dt;if(G.beat>(G.up?5:1)){G.beat=0;tx({a:G.up?"beat":"hold"})}
     const far=pid!==null&&!G.tied&&Math.hypot(G.px-G.hx,G.py-G.hy)>R()*(G.grip?2.1:1.25);G.slip=far?G.slip+dt:Math.max(0,G.slip-dt*2);if(G.slip>.9)drop(t("slip"))}
   // the real flags of the other countries, then today's fallen ones
-  const others=world.up.filter(v=>v[0]!==team.id).slice(0,6).map(v=>({c:v[0],h:v[1]}));
-  for(const v of world.top){if(others.length>=6)break;if(v[0]!==team.id&&!v[2]&&!others.some(o=>o.c===v[0]))others.push({c:v[0],h:0,down:1})}
+  const room=G.ghost?4:6,others=world.up.filter(v=>v[0]!==team.id).slice(0,room).map(v=>({c:v[0],h:v[1]}));
+  for(const v of world.top){if(others.length>=room)break;if(v[0]!==team.id&&!v[2]&&!others.some(o=>o.c===v[0]))others.push({c:v[0],h:0,down:1})}
   G.rivals=others.map(o=>{const p=G.rivals.find(r=>r.c===o.c);return{...o,h:p?p.h+(o.h-p.h)*Math.min(1,dt*2):o.h}});
   const n=Math.min(150,Math.max(0,(view?.up?G.hh:0)-(G.hold?1:0)));
   while(G.people.length<n){const i=G.people.length;G.people.push({s:i%2?1:-1,k:Math.floor(i/2),j:Math.random(),a:0,tone:["#f2c9a0","#d9a066","#a86a3d","#6d4226","#ffd9b8"][i*7%5],vx:0,vy:0,dx:0,dy:0,r:0})}
@@ -331,10 +365,11 @@ function step(dt){
 function fell(m){
   const mineIn=G.hold,took=G.held>0;G.up=false;view=null;
   if(!G.on){say(t("fell"),1);G.L=-1;return}
-  G.end={...m,in:mineIn,took};G.t=m.s;G.fall=.01;G.shake=calm?0:1;G.hold=false;G.tied=G.grip=0;G.fx={};pid=null;buzz(300);tone(110,1.2,.7,"sawtooth",30);say(t("fell"),1);
+  G.end={...m,in:mineIn,took};G.t=m.s;G.fall=.01;G.shake=calm?0:1;G.hold=false;G.tied=G.grip=G.slow=G.storm=G.gust=0;G.fx={};G.ev=null;pid=null;buzz(300);tone(110,1.2,.7,"sawtooth",30);say(t("fell"),1);
   for(const p of G.people){p.vx=(Math.random()-.5)*260;p.vy=-120-Math.random()*240;p.r=0;p.vr=(Math.random()-.5)*9}
 }
 @@DRAW@@
+@@EXTRA@@
 /* ---------- labels ---------- */
 function show(){
   document.documentElement.lang=AR?"ar":"en";document.documentElement.dir=AR?"rtl":"ltr";
@@ -343,38 +378,37 @@ function show(){
   $("pn").textContent=nameOf(team.id);const i=$("pf");if(team.id.startsWith("g:")){i.hidden=true}else{i.hidden=false;bgPos(i,team.id)}
   document.body.className=G.on?"":"lobby";$("intro").hidden=G.on;$("hud").hidden=!G.on||G.over;$("call").hidden=!G.on||G.over;$("bag").hidden=G.over;$("share").hidden=G.on;$("lang").hidden=G.on;
   const l=$("live");l.className=view?.up&&view.n<view.need?"hot":"";
-  l.textContent=!online?(tries?t("off"):t("conn")):view?.up?f("up",view.s,view.n,view.need):t("idle");
+  l.textContent=!online?(tries?t("off"):t("conn")):view?.up?f("up",view.s,view.hh??view.n):t("idle");chips();
 }
 let hudAt=0;
 function hud(T){
   if(T-hudAt<.1)return;hudAt=T;if(!G.on){return}
   const n=hands(),d=need();$("clock").textContent=mmss(G.t);
-  $("wind").textContent=view?.next?f("next",Math.max(0,view.next-(performance.now()-at)/1000)):"";
+  $("hud").classList.toggle("storm",!!G.storm);$("lvl").textContent=G.storm?f("storm",G.storm):f("lv",G.lv)+(G.up?" · "+mmss(G.next):"");$("lvb").firstElementChild.style.width=(G.storm?G.storm/25:1-G.next/45)*100+"%";
+  $("who").textContent=f("who",Math.max(G.up?G.hh:0,G.hold?1:0));
   $("hn").textContent=f("of",n,d);$("meter").firstElementChild.style.width=Math.min(100,n/d*100)+"%";$("hud").classList.toggle("bad",n<d);
-  $("gift").textContent=!G.up?"":purse.bag.length>=3?"":f("gift",purse.due);
-  const on=[];if(G.grip>0)on.push(gn("grip")+" "+Math.ceil(G.grip));if(G.fx.knot)on.push(gn("knot")+" "+G.fx.knot);if(G.fx.calm)on.push(gn("calm")+" "+G.fx.calm);if(G.fx.bear)on.push(gn("bear")+" "+G.fx.bear[1]);$("fx").textContent=on.slice(0,2).join(" · ");
-  $("bag").classList.toggle("hot",!!purse.bag.length&&G.hold&&G.up&&n<d&&G.h<.55&&!G.fx.knot);
-  $("best").textContent=view?.today&&!on.length?t("today")+": "+mmss(view.today):"";
+  const on=[];if(G.grip>0)on.push(gn("grip")+" "+Math.ceil(G.grip));if(G.slow>0)on.push(gn("slow")+" "+Math.ceil(G.slow));if(G.fx.knot)on.push(gn("knot")+" "+G.fx.knot);if(G.fx.calm)on.push(gn("calm")+" "+G.fx.calm);if(G.fx.bear)on.push(gn("bear")+" "+G.fx.bear[1]);$("fx").textContent=on.slice(0,2).join(" · ");
+  $("bag").classList.toggle("hot",kinds().some(k=>k!=="save")&&G.hold&&G.up&&n<d&&G.h<.55&&!G.fx.knot);
   const c=$("call");c.disabled=G.cd>0;c.textContent=(TOUCH?t("call"):t("callK"))+(G.cd>0?" "+Math.ceil(G.cd):"");
 }
 
 /* ---------- result ---------- */
 let result="";
 function finish(){
-  const m=G.end;G.over=true;G.fall=0;if(wg)wg.gain.value=0;try{A&&A.suspend()}catch(e){}
+  const m=G.end;G.over=true;G.fall=0;if(wg)wg.gain.value=0;
   const nm=nameOf(team.id),line=m.in?f("last",m.n):f("mine",G.held);
-  result=f("held",nm)+" "+mmss(m.s)+(AR?"، ":". ")+line+". "+FN.beat[AR?0:1];
+  result=f("held",nm)+" "+mmss(m.s)+(AR?"، ":". ")+f("lvEnd",m.lv||G.lv)+". "+FN.beat[AR?0:1];
   const k=$("shot").getContext("2d"),g=k.createLinearGradient(0,0,0,900);g.addColorStop(0,"#1b1e36");g.addColorStop(1,"#c96a5c");k.fillStyle=g;k.fillRect(0,0,900,900);
   k.strokeStyle="#fff7e6";k.lineWidth=14;k.lineCap="round";k.beginPath();k.moveTo(190,70);k.lineTo(190,900);k.stroke();drawFlag(team.id,198,95,560,.9,1.1,k);
   k.fillStyle="#fff7e6";k.textAlign="center";const dir=AR?"rtl":"ltr";
   const fit=(s,y,z,d)=>{k.direction=d;do{k.font=z+"px Lalezar,Tahoma";z-=4}while(k.measureText(s).width>640&&z>20);k.fillText(s,540,y)};
-  fit(f("held",nm),615,84,dir);fit(mmss(m.s),750,156,"ltr");fit(line,825,50,dir);
+  fit(f("held",nm),600,80,dir);fit(mmss(m.s),730,150,"ltr");fit(f("lv",m.lv||G.lv),795,58,dir);fit(line,850,44,dir);
   if(m.rec){k.save();k.translate(720,130);k.rotate(.2);k.fillStyle="#d8321f";k.beginPath();k.roundRect(-150,-44,300,88,20);k.fill();k.fillStyle="#fff7e6";k.direction=dir;k.font="48px Lalezar,Tahoma";k.fillText(t("rec"),0,17);k.restore()}
   const li=(a,b,me)=>{const e=document.createElement("li"),p=document.createElement("span"),q=document.createElement("span");p.textContent=a;q.textContent=b;if(me)e.className="me";e.append(p,q);return e};
   if(team.id.startsWith("g:"))$("rank").replaceChildren(li(t("today"),mmss(m.today),1),li(t("best"),mmss(m.best)));
   else{const all=world.top.filter(v=>v[0]!==team.id).concat([[team.id,Math.round(m.today),0]]).sort((a,b)=>b[1]-a[1]),i=all.findIndex(v=>v[0]===team.id),from=Math.max(0,Math.min(i-1,all.length-3));
     $("rank").replaceChildren(...all.slice(from,from+3).map((v,j)=>li((from+j+1)+". "+cname(v[0])+(v[2]?" ("+t("now")+")":""),mmss(v[1]),v[0]===team.id)))}
-  if(G.used)$("rank").append(li(t("used"),G.used));
+  if(G.used)$("rank").append(li(t("used"),G.used));clip.start(m);
   $("brag").textContent=t("brag");$("over").hidden=false;show();if(APP&&m.s>90)native({win:1});
 }
 $("brag").onclick=async()=>{
@@ -384,7 +418,7 @@ $("brag").onclick=async()=>{
     if(navigator.canShare?.({files:[file]})){await navigator.share({files:[file],text});return}
     if(navigator.share&&TOUCH){await navigator.share({text});return}}catch(e){if(e.name==="AbortError")return}
   try{await navigator.clipboard.writeText(text);$("brag").textContent=t("copied")}catch(e){openShare()}};
-$("again").onclick=()=>{$("over").hidden=true;G=fresh();view=null;try{A&&A.resume()}catch(e){}show();join()};
+$("again").onclick=()=>{clip.stop();$("over").hidden=true;G=fresh();view=null;try{A&&A.resume()}catch(e){}show();join()};
 
 /* ---------- sheets ---------- */
 const norm=s=>s.toLowerCase().replace(/[أإآ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي").replace(/^ال/,"");
@@ -402,6 +436,7 @@ $("mkf").onsubmit=e=>{e.preventDefault();if($("gn").value.trim()){$("gj").click(
   const id="g:"+String.fromCharCode(97+gc,97+gs)+[...crypto.getRandomValues(new Uint8Array(4))].map(v=>"abcdefghjkmnpqrstuvwxyz23456789"[v%31]).join("");
   $("mk").hidden=true;setTeam(id);openShare()};
 $("gj").onclick=()=>{const g=$("gn").value.trim().toLowerCase().replace(/^.*g=/,"");if(!okG(g)){say(t("bad"),1);$("gn").focus();return}$("mk").hidden=true;setTeam("g:"+g)};
+const SHEETS=["choose","sh","mk","days","hour"];
 const APP=window.FlagApp||null;                    // set only inside the Android app
 const native=o=>APP.postMessage(JSON.stringify(o));
 const invite=()=>f("inv",nameOf(team.id))+"\n"+linkOf()+(team.id.startsWith("g:")?"\n"+t("code")+": "+team.id.slice(2):"");
@@ -414,16 +449,16 @@ $("shx").onclick=()=>$("sh").hidden=true;
 window.flagPause=()=>{if(G.hold)drop(t("let"),1);try{A&&A.suspend()}catch(e){}};
 window.flagResume=()=>{try{if(A&&!G.over)A.resume()}catch(e){}if(!online&&ws&&ws.readyState>1){tries=0}};
 window.flagTeam=g=>{if(okG(g)){via=true;setTeam("g:"+g)}else if(okC(g)){via=true;setTeam(g)}};
-window.flagBack=()=>{for(const i of["choose","sh","mk"])if(!$(i).hidden){$(i).hidden=true;return true}if(!$("over").hidden){$("again").click();return true}return false};
-for(const i of["choose","sh","mk"])$(i).addEventListener("click",e=>{if(e.target===$(i))$(i).hidden=true});
-addEventListener("keydown",e=>{if(e.key==="Escape")for(const i of["choose","sh","mk"])$(i).hidden=true});
+window.flagBack=()=>{for(const i of SHEETS)if(!$(i).hidden){$(i).hidden=true;return true}if(!$("over").hidden){$("again").click();return true}return false};
+for(const i of SHEETS)$(i).addEventListener("click",e=>{if(e.target===$(i))$(i).hidden=true});
+addEventListener("keydown",e=>{if(e.key==="Escape")for(const i of SHEETS)$(i).hidden=true});
 $("lang").onclick=()=>{AR=!AR;mem.set("flag.l",AR?"ar":"en");show();slots()};
 
 document.fonts?.load?.("40px Lalezar","ماتسيبش 0123").catch(()=>{});
-show();connect();
+remind();show();connect();
 let was=0;
-(function loop(T){requestAnimationFrame(loop);const dt=Math.min(.05,(T-was)/1000||0);was=T;step(dt);draw(T/1000);hud(T/1000)})(0);
-window.__flag={get purse(){return purse},use,on,get G(){return G},get view(){return view},get team(){return team}};
+(function loop(T){requestAnimationFrame(loop);const dt=Math.min(.05,(T-was)/1000||0);was=T;step(dt);draw(T/1000);hud(T/1000);clip.frame(T/1000)})(0);
+window.__flag={get purse(){return purse},clip,days,HOUR,evPos,use,on,get G(){return G},get view(){return view},get team(){return team}};
 }
 </script>
 </body>
