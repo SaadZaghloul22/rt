@@ -1,0 +1,46 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:alam/bridge.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  final html = File('assets/game.html').readAsStringSync();
+
+  test('invite links give the team, anything else does not', () {
+    expect(teamOf(Uri.parse('$site/?g=cd35ny')), 'cd35ny');
+    expect(teamOf(Uri.parse('$site/?c=eg')), 'eg');
+    expect(teamOf(Uri.parse('$site/')), isNull);
+    expect(teamOf(null), isNull);
+    expect(teamOf(Uri.parse('https://example.com/?c=eg')), isNull);
+    expect(teamOf(Uri.parse("$site/?g=');alert(1)//")), isNull);
+    expect(baseUrl('eg'), '$site/?c=eg');
+    expect(baseUrl('cd35ny'), '$site/?g=cd35ny');
+    expect(baseUrl(null), '$site/');
+  });
+
+  test('requests from the page', () {
+    final r = PageRequest.parse(jsonEncode({'share': 'x', 'img': base64Encode([1, 2, 3])}))!;
+    expect(r.share, 'x');
+    expect(r.image, [1, 2, 3]);
+    expect(PageRequest.parse('{"win":1}')!.win, isTrue);
+    expect(PageRequest.parse('nonsense'), isNull);
+    expect(PageRequest.parse('[]'), isNull);
+    expect(PageRequest.parse('{"share":"x","img":"%%"}'), isNull);
+  });
+
+  test('the page carries everything it needs', () {
+    expect(html.contains('fonts.googleapis.com'), isFalse);
+    expect(RegExp(r'src="https?://').hasMatch(html), isFalse);
+    expect(html.contains('flags.webp'), isFalse);
+    expect(html.contains('data:image/webp;base64,'), isTrue);
+    expect('</head>'.allMatches(html).length, 1);
+    expect(withInsets(html, 30.4, 12).contains('--t:30px;--b:12px'), isTrue);
+  });
+
+  test('no ads and no advertising id', () {
+    final manifest = File('android/app/src/main/AndroidManifest.xml').readAsStringSync();
+    expect(manifest.contains('gms.ads'), isFalse);
+    expect(File('pubspec.yaml').readAsStringSync().contains('google_mobile_ads'), isFalse);
+  });
+}

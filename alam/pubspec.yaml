@@ -1,0 +1,28 @@
+name: alam
+description: "Hold the rope together and keep your flag up."
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.13.7
+
+dependencies:
+  flutter:
+    sdk: flutter
+  webview_flutter: ^4.13.0
+  webview_flutter_android: ^4.10.0
+  app_links: '>=6.4.0 <9.0.0'
+  shared_preferences: ^2.5.6
+  share_plus: ^13.3.1
+  in_app_review: ^2.0.10
+  in_app_update: ^4.2.3
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/game.html
