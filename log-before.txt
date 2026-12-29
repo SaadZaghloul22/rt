@@ -1,0 +1,1 @@
+12-29 17:26:00.893  6244  6244 I flutter : CHECK error PlatformException(invalid_icon, The resource @drawable/ic_stat_zakat could not be found. Please make sure it has been added as a drawable resource to your Android head project., null, null)
