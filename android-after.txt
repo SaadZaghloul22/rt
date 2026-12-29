@@ -1,0 +1,3 @@
+    RTC_WAKEUP #31: Alarm{5adc374 type 0 origWhen 1798621200000 whenElapsed 56487419 com.qudrat.kammi}
+      tag=*walarm*:com.qudrat.kammi/com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver
+      operation=PendingIntent{c41c09d: PendingIntentRecord{71d0912 com.qudrat.kammi broadcastIntent}}

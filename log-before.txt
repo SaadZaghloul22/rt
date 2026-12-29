@@ -1,0 +1,1 @@
+12-29 17:25:18.273  5763  5763 I flutter : CHECK error PlatformException(invalid_icon, The resource @drawable/ic_stat_qudrat could not be found. Please make sure it has been added as a drawable resource to your Android head project., null, null)
