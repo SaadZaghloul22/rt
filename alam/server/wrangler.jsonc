@@ -1,0 +1,9 @@
+{
+  // ماتسيبش العلم. Free Cloudflare plan is enough.
+  "name": "dontdrop",
+  "main": "src/worker.js",
+  "compatibility_date": "2025-09-01",
+  "assets": { "directory": "./public", "binding": "ASSETS", "run_worker_first": ["/ws", "/stats"] },
+  "durable_objects": { "bindings": [{ "name": "WORLD", "class_name": "World" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["World"] }]
+}

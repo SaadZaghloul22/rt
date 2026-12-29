@@ -2,7 +2,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 /// Address of the live game. The page inside the app uses it for the connection and for invite links.
-const site = 'https://flag.maelumatii.com';
+const site = 'https://dontdrop.acc-zaghloulsaad.workers.dev';
 
 final _code = RegExp(r'^([a-z]{2}|[a-h]{2}[a-z0-9]{4})$');
 

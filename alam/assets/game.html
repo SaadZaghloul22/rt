@@ -408,7 +408,7 @@ function finish(){
   k.strokeStyle="#fff7e6";k.lineWidth=14;k.lineCap="round";k.beginPath();k.moveTo(190,70);k.lineTo(190,900);k.stroke();drawFlag(team.id,198,95,560,.9,1.1,k);
   k.fillStyle="#fff7e6";k.textAlign="center";const dir=AR?"rtl":"ltr";
   const fit=(s,y,z,d)=>{k.direction=d;do{k.font=z+"px Lalezar,Tahoma";z-=4}while(k.measureText(s).width>640&&z>20);k.fillText(s,540,y)};
-  fit(f("held",nm),615,84,dir);fit(mmss(m.s),750,156,"ltr");fit(line,815,46,dir);fit(location.host,868,32,"ltr");
+  fit(f("held",nm),615,84,dir);fit(mmss(m.s),750,156,"ltr");fit(line,825,50,dir);
   if(m.rec){k.save();k.translate(720,130);k.rotate(.2);k.fillStyle="#d8321f";k.beginPath();k.roundRect(-150,-44,300,88,20);k.fill();k.fillStyle="#fff7e6";k.direction=dir;k.font="48px Lalezar,Tahoma";k.fillText(t("rec"),0,17);k.restore()}
   const li=(a,b,me)=>{const e=document.createElement("li"),p=document.createElement("span"),q=document.createElement("span");p.textContent=a;q.textContent=b;if(me)e.className="me";e.append(p,q);return e};
   if(team.id.startsWith("g:"))$("rank").replaceChildren(li(t("today"),mmss(m.today),1),li(t("best"),mmss(m.best)));

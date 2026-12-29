@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>ماتسيبش العلم</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="علم بلدك مرفوع طول ما فيه إيدين ماسكة الحبل. Your flag stays up only while people hold the rope.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#4fb3d9">
+<meta property="og:title" content="ماتسيبش العلم | Don't Drop It">
+<meta property="og:description" content="العلم مرفوع طول ما فيه إيدين ماسكة الحبل. تعالى امسك معانا قبل ما يقع.">
+<meta property="og:image" content="@@URL@@/og.jpg">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lalezar&family=Readex+Pro:wght@400;600&display=swap">
+<style>
+:root{color-scheme:light;--ink:#14202b;--paper:#fff7e6;--red:#d8321f;--t:env(safe-area-inset-top,0px);--b:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:#4fb3d9;color:var(--ink);font:16px/1.5 "Readex Pro",Tahoma,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
+h1,h2,.big{font-family:Lalezar,"Readex Pro",Tahoma,sans-serif;font-weight:400;line-height:1.05;margin:0}
+button{font:600 16px "Readex Pro",Tahoma,sans-serif;color:var(--ink);background:var(--paper);border:0;border-radius:14px;min-height:48px;padding:8px 18px;cursor:pointer;box-shadow:0 4px 0 rgba(20,32,43,.35)}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(20,32,43,.35)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.go{background:var(--red);color:#fff}
+#c{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;display:block}
+.wrap{position:fixed;inset-inline:0;padding-inline:max(16px,env(safe-area-inset-left,0px)) max(16px,env(safe-area-inset-right,0px));pointer-events:none}
+.wrap button{pointer-events:auto}
+#intro{top:calc(16px + var(--t));text-align:center;color:var(--paper);text-shadow:0 2px 0 rgba(20,32,43,.45)}
+#intro h1{font-size:clamp(38px,11.5vw,64px)}
+#intro p{margin:2px auto 10px;max-width:36ch;font-weight:600;text-wrap:balance}
+#intro .row{justify-content:center;gap:10px;display:flex;flex-wrap:wrap}
+#pick{display:inline-flex;align-items:center;gap:10px}
+#pick i,.cell i{display:block;background-image:url(flags.webp);background-size:1500% auto;border-radius:4px;aspect-ratio:4/3}
+#pick i{width:40px}#pick canvas{width:40px;border-radius:4px}
+#pick small{color:#8a2a18;font-size:14px}
+#live{display:inline-block;margin-top:12px;background:rgba(20,32,43,.78);color:var(--paper);border-radius:12px;padding:5px 14px;font-weight:600;font-size:15px;text-shadow:none}
+#live.hot{background:var(--red)}
+#hud{top:calc(10px + var(--t));display:flex;justify-content:space-between;align-items:flex-start;gap:12px;color:var(--paper);text-shadow:0 2px 0 rgba(20,32,43,.5);font-size:15px}
+#clock{font-size:clamp(44px,13vw,68px);font-variant-numeric:tabular-nums}
+#hands{text-align:end}
+#hands .big{font-size:clamp(26px,7.5vw,38px)}
+#meter{height:12px;width:min(44vw,220px);border-radius:8px;background:rgba(20,32,43,.45);margin-top:6px;margin-inline-start:auto;overflow:hidden}
+#meter b{display:block;height:100%;width:0;background:var(--paper);border-radius:8px;transition:width .4s}
+#hud.bad #meter b{background:var(--red)}
+#say{top:calc(118px + var(--t));text-align:center;z-index:3}
+.lobby #say{top:36vh}
+#say span{display:inline-block;background:var(--ink);color:var(--paper);border-radius:12px;padding:6px 16px;font-weight:600;opacity:0;transition:opacity .2s}
+#say span.on{opacity:1}#say span.red{background:var(--red)}
+#foot{bottom:calc(12px + var(--b));display:flex;align-items:flex-end;justify-content:space-between;gap:10px}
+#foot button{font-size:15px;padding:8px 14px}
+.pair{display:flex;gap:8px}
+#call:disabled{opacity:.55;cursor:default}
+.sheet{position:fixed;inset:0;background:rgba(20,32,43,.6);display:grid;place-items:center;padding:16px;padding-top:calc(16px + var(--t));padding-bottom:calc(16px + var(--b));z-index:5}
+.card{background:var(--paper);border-radius:22px;width:min(100%,460px);max-height:100%;padding:20px;display:flex;flex-direction:column;gap:12px;overflow:auto}
+.card h2{font-size:32px}.card p{margin:0}
+.card input{font:16px "Readex Pro",Tahoma,sans-serif;color:var(--ink);background:#fff;border:2px solid var(--ink);border-radius:12px;min-height:48px;padding:8px 14px;width:100%;user-select:text;-webkit-user-select:text}
+#grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;overflow:auto;min-height:120px;height:44vh;align-content:start;grid-auto-rows:112px}
+.cell{box-shadow:none;background:#fff;padding:8px;font-size:14px;line-height:1.3;display:flex;flex-direction:column;gap:6px;align-items:center;justify-content:center}
+.cell i{flex:none;width:72px;height:54px;border:1px solid rgba(20,32,43,.15)}
+#gprev{width:150px;margin-inline:auto;border-radius:8px;display:block}
+.opts{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px}
+.opts button{min-height:44px;padding:0;border-radius:10px;box-shadow:none;border:3px solid transparent;display:grid;place-items:center;background:#fff}
+.opts button[aria-pressed=true]{border-color:var(--ink)}.opts canvas{width:70%}
+.join{display:flex;gap:8px;align-items:center;border-top:2px solid rgba(20,32,43,.15);padding-top:12px}.join label{flex:none}.join input{flex:1}.join button{flex:none}
+#end{text-align:center}
+#shot{width:min(100%,46vh);margin-inline:auto;aspect-ratio:1;border-radius:16px;display:block}
+.row{display:flex;gap:10px;flex-wrap:wrap}.card .row button{flex:1 1 130px}
+#rank{margin:0;padding:0;list-style:none;font-size:15px;text-align:start}
+#rank li{display:flex;justify-content:space-between;padding:5px 10px;border-radius:8px}
+#rank li.me{background:var(--ink);color:var(--paper);font-weight:600}
+@media (max-height:560px){#intro h1{font-size:34px}#intro p{display:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="wrap" id="intro">
+  <h1 data-t="title">ماتسيبش العلم</h1>
+  <p data-t="sub">العلم مرفوع طول ما فيه إيدين ماسكة الحبل</p>
+  <div class="row"><button id="pick"><i id="pf"></i><span id="pn"></span><small data-t="change">غيّر</small></button><button id="group" data-t="mkgroup">علم لشلتك</button></div>
+  <div><span id="live"></span></div>
+</div>
+<div class="wrap" id="hud" hidden>
+  <div><div class="big" id="clock">0:00</div><span id="wind"></span></div>
+  <div id="hands"><div class="big" id="hn"></div><div id="meter"><b></b></div><span data-t="onrope">إيدين على الحبل</span><br><span id="best"></span></div>
+</div>
+<div class="wrap" id="say" aria-live="polite"><span></span></div>
+<div class="wrap" id="foot">
+  <button class="go" id="share" data-t="invite">ابعت اللينك</button>
+  <button id="call" hidden></button>
+  <span class="pair"><button id="lang">EN</button><button id="snd"></button></span>
+</div>
+<div class="sheet" id="choose" hidden><div class="card" role="dialog" aria-labelledby="h1c">
+  <h2 id="h1c" data-t="pickc">اختار بلدك</h2>
+  <input id="q" type="search" autocomplete="off">
+  <div id="grid"></div>
+</div></div>
+<div class="sheet" id="mk" hidden><form class="card" id="mkf" role="dialog" aria-labelledby="h1g">
+  <h2 id="h1g" data-t="mkgroup">علم لشلتك</h2>
+  <p data-t="mkhelp"></p>
+  <canvas id="gprev" width="240" height="180"></canvas>
+  <div class="opts" id="cols" role="group"></div>
+  <div class="opts" id="syms" role="group"></div>
+  <div class="row"><button class="go" data-t="create"></button><button type="button" id="mkx" data-t="cancel"></button></div>
+  <div class="join"><label for="gn" data-t="have"></label><input id="gn" maxlength="6" autocomplete="off" autocapitalize="none" dir="ltr"><button type="button" id="gj" data-t="joinb"></button></div>
+</form></div>
+<div class="sheet" id="over" hidden><div class="card" id="end" role="dialog" aria-label="النتيجة">
+  <canvas id="shot" width="900" height="900"></canvas>
+  <ol id="rank"></ol>
+  <div class="row"><button class="go" id="again" data-t="again">ارفعه تاني</button><button id="brag" data-t="brag">شارك النتيجة</button></div>
+</div></div>
+<div class="sheet" id="sh" hidden><div class="card" role="dialog" aria-labelledby="h1s">
+  <h2 id="h1s" data-t="invite">ابعت اللينك</h2>
+  <p data-t="shhelp">كل ما يبقى معاك ناس أكتر، العلم يصمد أكتر.</p>
+  <input id="url" readonly dir="ltr">
+  <div class="row"><button class="go" id="wa" data-t="wa">واتساب</button><button class="go" id="shs" data-t="invite" hidden></button><button id="cp" data-t="copy">انسخ اللينك</button><button id="shx" data-t="cancel">رجوع</button></div>
+</div></div>
+<script>
+"use strict";
+{
+const $=i=>document.getElementById(i);
+const CODES="@@CODES@@".split(" "),COLS=15,ROWS=Math.ceil(CODES.length/COLS);
+const mem={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const calm=matchMedia("(prefers-reduced-motion:reduce)").matches,TOUCH=matchMedia("(pointer:coarse)").matches;
+const mmss=s=>s>=3600?Math.floor(s/3600)+":"+String(Math.floor(s%3600/60)).padStart(2,"0")+":"+String(Math.floor(s%60)).padStart(2,"0"):Math.floor(s/60)+":"+String(Math.floor(s%60)).padStart(2,"0");
+
+/* ---------- words ---------- */
+const TX={
+ title:["ماتسيبش العلم","Don't Drop It"],sub:["العلم مرفوع طول ما فيه إيدين ماسكة الحبل","The flag stays up only while hands are on the rope"],
+ change:["غيّر","change"],mkgroup:["علم لشلتك","Flag for my group"],onrope:["إيدين على الحبل","hands on the rope"],invite:["ابعت اللينك","Invite people"],
+ pickc:["اختار بلدك","Pick your country"],search:["اكتب اسم البلد","Type a country"],mkhelp:["اختار لون ورمز. هيطلعلك علم خاص وكود تبعته للعيلة أو الفصل أو أصحابك.","Pick a colour and a symbol. You get a private flag and a code to send to family, class or friends."],have:["معاك كود؟","Got a code?"],joinb:["ادخل","Join"],bad:["الكود مش مظبوط","That code is not right"],code:["كود الشلة","Group code"],
+ create:["اعمل العلم","Make the flag"],cancel:["رجوع","Back"],again:["ارفعه تاني","Raise it again"],brag:["شارك النتيجة","Share result"],shhelp:["كل ما يبقى معاك ناس أكتر، العلم يصمد أكتر.","The more people you bring, the longer it stays up."],
+ wa:["واتساب","WhatsApp"],copy:["انسخ اللينك","Copy link"],copied:["اتنسخ","Copied"],holdT:["حط صباعك وماتشيلوش","Put your finger here and hold"],holdM:["دوس بالماوس وماتسيبش","Press here and don't let go"],
+ call:["نادي الناس","Call for help"],callK:["نادي الناس (زرار المسافة)","Call for help (Space)"],sndOn:["الصوت شغال","Sound on"],sndOff:["الصوت مقفول","Sound off"],
+ follow:["امشي ورا المقبض وماتسيبوش","Follow the handle, don't let go"],let:["سبت الحبل! امسكه تاني","You let go! Grab it again"],slip:["المقبض فلت منك! امسكه تاني","It slipped! Grab it again"],
+ help:["بينادوا عليك! امسك الحبل","They need you! Grab the rope"],
+ fell:["العلم وقع","The flag is down"],off:["مفيش اتصال، بحاول تاني","No connection, retrying"],conn:["بيتصل","Connecting"],
+ rec:["رقم جديد","New record"],best:["أحسن رقم","Best"],today:["النهارده","Today"],now:["مرفوع دلوقتي","up now"],lonely:["محدش فاتح الصفحة غيرك. ابعت اللينك!","Nobody else is here. Send the link!"],
+ idle:["محدش ماسك الحبل. ابدأ انت","Nobody is holding. You start"],zawya:["نداء وصل لـ","Your call reached "]};
+const FN={
+ up:[(s,n,d)=>"مرفوع من "+mmss(s)+" · ماسكه "+n+" ومحتاج "+d,(s,n,d)=>"Up for "+mmss(s)+" · "+n+" holding, needs "+d],
+ need:[n=>"الريح قويت! محتاجين إيدين أكتر: "+n,n=>"Wind is up! Hands needed: "+n],miss:[n=>"العلم بيقع! ناقصنا "+n,n=>"It's falling! We need "+n+" more"],
+ next:[s=>"الريح هتقوى بعد "+mmss(s),s=>"Stronger wind in "+mmss(s)],down:[(c,s)=>"علم "+c+" وقع بعد "+mmss(s),(c,s)=>c+" fell after "+mmss(s)],
+ of:[(a,b)=>a+" من "+b,(a,b)=>a+" of "+b],called:[n=>"النداء وصل لـ "+n,n=>"Your call reached "+n],held:[c=>"علم "+c+" صمد",c=>c+" held on for"],
+ last:[n=>n<=1?"وأنا كنت آخر إيد على الحبل":"وأنا كنت من آخر "+n+" على الحبل",n=>n<=1?"I was the last hand on the rope":"I was one of the last "+n],mine:[s=>"وأنا مسكت الحبل "+mmss(s),s=>"I held the rope for "+mmss(s)],
+ inv:[c=>"تعالى امسك معانا علم "+c+" قبل ما يقع:",c=>"Help us hold up the flag of "+c+" before it falls:"],beat:["تقدر تعدي ده؟","Can you beat that?"]};
+let AR=(mem.get("flag.l")||((navigator.language||"ar").startsWith("ar")?"ar":"en"))==="ar";
+const t=k=>TX[k][AR?0:1],f=(k,...a)=>FN[k][AR?0:1](...a);
+const FIX={ps:"فلسطين",sa:"السعودية",hk:"هونج كونج",us:"أمريكا",gb:"بريطانيا",ae:"الإمارات",cd:"الكونغو الديمقراطية",cg:"الكونغو",mm:"ميانمار"};
+const dn=l=>{try{return new Intl.DisplayNames([l],{type:"region"})}catch(e){return null}},DN={ar:dn("ar"),en:dn("en")};
+const cname=c=>(AR&&FIX[c])||(!AR&&c==="ps"?"Palestine":0)||DN[AR?"ar":"en"]?.of(c.toUpperCase())||c.toUpperCase();
+const nameOf=id=>id.startsWith("g:")?(AR?"شلة ":"Team ")+SYM[id.charCodeAt(3)-97][AR?0:1]:cname(id);
+
+/* ---------- flags ---------- */
+const sheet=new Image();sheet.src="flags.webp";
+const cache={};
+const PAL=[["#d8321f","#fff7e6"],["#0d5c63","#ffe08a"],["#5b2a86","#ffd0e0"],["#14532d","#fff3c4"],["#c2410c","#14202b"],["#1d4e89","#ffffff"],["#9f1239","#fde68a"],["#fbbf24","#7c1d1d"]];
+const SYM=[["النجمة","Star"],["القلب","Heart"],["التاج","Crown"],["البرق","Lightning"],["القمر","Moon"],["الشمس","Sun"],["السمكة","Fish"],["الشجرة","Tree"]];
+function symbol(c,n,cx,cy,r){                      // one of eight simple shapes, drawn with the current fill
+  const pts=a=>{c.beginPath();a.forEach((p,i)=>c[i?"lineTo":"moveTo"](cx+p[0]*r,cy+p[1]*r));c.closePath();c.fill()},polar=(k,inn)=>Array.from({length:k*2},(_,i)=>{const q=i*Math.PI/k-Math.PI/2,d=i%2?inn:1;return[Math.cos(q)*d,Math.sin(q)*d]});
+  if(n===0)pts(polar(5,.42));
+  else if(n===1){c.beginPath();c.moveTo(cx,cy+r*.9);c.bezierCurveTo(cx-r*1.5,cy-r*.2,cx-r*.7,cy-r*1.2,cx,cy-r*.4);c.bezierCurveTo(cx+r*.7,cy-r*1.2,cx+r*1.5,cy-r*.2,cx,cy+r*.9);c.fill()}
+  else if(n===2)pts([[-1,.7],[-1,-.55],[-.5,.05],[0,-.85],[.5,.05],[1,-.55],[1,.7]]);
+  else if(n===3)pts([[.25,-1],[-.65,.15],[-.08,.15],[-.25,1],[.65,-.2],[.08,-.2]]);
+  else if(n===4){c.beginPath();c.arc(cx,cy,r*.95,.6,5.68);c.arc(cx+r*.42,cy,r*.72,5.35,.93,true);c.closePath();c.fill()}
+  else if(n===5){pts(polar(12,.72));}
+  else if(n===6){c.beginPath();c.ellipse(cx-r*.15,cy,r*.8,r*.5,0,0,7);c.fill();pts([[.45,0],[1.05,-.55],[1.05,.55]])}
+  else{pts([[0,-1],[.75,.1],[.35,.1],[.9,.7],[-.9,.7],[-.35,.1],[-.75,.1]]);c.fillRect(cx-r*.14,cy+r*.6,r*.28,r*.4)}}
+function groupFlag(a1,b1){
+  const k=document.createElement("canvas"),c=k.getContext("2d");k.width=240;k.height=180;const[a,b]=PAL[a1];
+  c.fillStyle=a;c.fillRect(0,0,240,180);c.fillStyle=b;c.fillRect(0,0,240,20);c.fillRect(0,160,240,20);symbol(c,b1,120,90,54);return k}
+const gi=id=>[id.charCodeAt(2)-97,id.charCodeAt(3)-97];
+function flagCanvas(c){
+  if(c.startsWith("g:")){return cache[c]??=groupFlag(...gi(c))}
+  if(cache[c])return cache[c];if(!sheet.complete||!sheet.naturalWidth)return null;
+  const i=CODES.indexOf(c),w=sheet.naturalWidth/COLS,h=sheet.naturalHeight/ROWS,k=document.createElement("canvas");
+  k.width=240;k.height=180;k.getContext("2d").drawImage(sheet,(i%COLS)*w,Math.floor(i/COLS)*h,w,h,0,0,240,180);return cache[c]=k}
+const bgPos=(el,c)=>{const i=CODES.indexOf(c);el.style.backgroundPosition=(i%COLS)/(COLS-1)*100+"% "+Math.floor(i/COLS)/(ROWS-1)*100+"%"};
+
+/* ---------- which team ---------- */
+const P=new URLSearchParams(location.search),okC=c=>CODES.includes(c),okG=g=>/^[a-h]{2}[a-z0-9]{4}$/.test(g||"");
+let via=false,team={id:"eg"},chosen=true,saved=mem.get("flag.c")||"";
+if(okG(P.get("g")))team={id:"g:"+P.get("g")};
+else if(okC(P.get("c")))team={id:P.get("c")};
+else if(okC(saved)||(saved.startsWith("g:")&&okG(saved.slice(2))))team={id:saved};
+else chosen=false;
+const linkOf=()=>location.origin+"/?"+(team.id.startsWith("g:")?"g="+team.id.slice(2):"c="+team.id);
+function setTeam(id){team={id};chosen=true;remember();view=null;G=fresh();show();join()}
+function remember(){mem.set("flag.c",team.id);try{history.replaceState(null,"",linkOf())}catch(e){}}
+via=(P.has("g")||P.has("c"))&&saved!==team.id;if(chosen)remember();
+
+/* ---------- state fed by the server ---------- */
+let view=null,world={on:0,up:[],top:[]},at=0;
+const fresh=()=>({on:false,up:false,over:false,t:0,h:.28,hold:false,held:0,vis:0,L:-1,fall:0,shake:0,hx:0,hy:0,ph:Math.random()*9,px:0,py:0,slip:0,flash:0,people:[],rivals:[],warned:0,cd:0,beat:0});
+let G=fresh();
+let ws=null,tries=0,online=false,gone=false;
+const tx=o=>{if(ws&&ws.readyState===1)ws.send(JSON.stringify(o))};
+function join(){tx({a:"join",t:team.id,via:via?1:undefined});via=false}
+function connect(){
+  ws=new WebSocket((location.protocol==="https:"?"wss://":"ws://")+location.host+"/ws");
+  ws.onopen=()=>{tries=0;online=true;if(chosen)join();if(G.hold)tx({a:"hold"});show()};
+  ws.onclose=()=>{online=false;if(G.hold)drop();show();setTimeout(connect,Math.min(15000,800*2**tries++)+Math.random()*600)};
+  ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(_){return}on(m)};
+}
+function on(m){
+  if(m.k==="hi"){if(!chosen){if(okC(m.c))team={id:m.c};chosen=true;show();join()}}
+  else if(m.k==="s"){if(m.t!==team.id||G.fall||G.over)return;
+    view=m;at=performance.now();G.up=m.up;
+    if(m.up){if(m.L!==G.L){if(G.L>=0&&m.L>G.L){say(f("need",m.need));if(m.L>=3){G.flash=1;tone(70,.9,.5,"sawtooth",35)}}G.L=m.L}
+      if(G.on&&m.n<m.need&&m.h<.75&&performance.now()-G.warned>4500){G.warned=performance.now();say(f("miss",m.need-m.n),1);buzz([40,40,40]);if(m.h<.4)tone(880,.15,.12,"square")}}
+    show()}
+  else if(m.k==="w"){world=m;show()}
+  else if(m.k==="fell")fell(m);
+  else if(m.k==="down")say(f("down",cname(m.t),m.s));
+  else if(m.k==="help"){if(!G.hold&&!G.over){say(t("help"),1);horn();buzz([200,80,200])}}
+  else if(m.k==="called")say(m.n?f("called",m.n):t("lonely"),!m.n);
+  else if(m.k==="lost"){if(G.hold)drop(t("let"))}
+}
+
+/* ---------- input: the finger must follow the wooden handle ---------- */
+const cv=$("c"),x=cv.getContext("2d");let W=0,H=0,D=1;
+function size(){D=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*D;cv.height=H*D}
+addEventListener("resize",size);size();
+const R=()=>Math.max(46,Math.min(W,H)*.1);
+let pid=null;
+cv.addEventListener("pointerdown",e=>{
+  if(G.over||G.fall)return;
+  if(pid!==null){call();return}
+  if(!online){say(t("off"),1);return}
+  if(Math.hypot(e.clientX-G.hx,e.clientY-G.hy)>R()*1.5)return;
+  pid=e.pointerId;try{cv.setPointerCapture(pid)}catch(_){}
+  G.px=e.clientX;G.py=e.clientY;grab()});
+cv.addEventListener("pointermove",e=>{if(e.pointerId===pid){G.px=e.clientX;G.py=e.clientY}});
+for(const n of["pointerup","pointercancel","lostpointercapture"])cv.addEventListener(n,e=>{if(e.pointerId===pid)drop(t("let"))});
+addEventListener("contextmenu",e=>{if(e.target===cv)e.preventDefault()});
+addEventListener("blur",()=>{if(pid!==null)drop(t("let"))});
+document.addEventListener("visibilitychange",()=>{if(document.hidden)window.flagPause();else window.flagResume()});
+addEventListener("keydown",e=>{if(e.code==="Space"&&G.on&&!G.over){e.preventDefault();call()}});
+function grab(){
+  G.hold=true;G.slip=0;G.beat=0;audio();buzz(20);tx({a:"hold",fresh:mem.get("flag.p")?undefined:1});mem.set("flag.p","1");
+  if(!G.on){G.on=true;say(t("follow"));try{navigator.wakeLock?.request("screen").catch(()=>{})}catch(e){}}show()}
+function drop(why){pid=null;if(!G.hold)return;G.hold=false;tx({a:"drop"});buzz(60);if(why&&!G.fall)say(why,1)}
+function call(){if(!G.on||G.cd>0||G.fall||G.over)return;G.cd=10;tx({a:"call"});horn()}
+$("call").onclick=call;
+const buzz=n=>{try{navigator.vibrate?.(n)}catch(e){}};
+let sayT;function say(m,red){const s=$("say").firstElementChild;s.textContent=m;s.className="on"+(red?" red":"");clearTimeout(sayT);sayT=setTimeout(()=>s.className=s.className.replace("on",""),2600)}
+
+/* ---------- sound ---------- */
+let A=null,wg,wf,mute=mem.get("flag.m")==="1";
+function audio(){
+  if(A){A.resume?.();return}
+  try{A=new(window.AudioContext||window.webkitAudioContext)();const b=A.createBuffer(1,A.sampleRate*3,A.sampleRate),d=b.getChannelData(0);
+    let v=0;for(let i=0;i<d.length;i++){v=(v+(Math.random()*2-1)*.06)/1.02;d[i]=v*3}
+    const s=A.createBufferSource();s.buffer=b;s.loop=true;wf=A.createBiquadFilter();wf.type="bandpass";wf.frequency.value=300;wf.Q.value=.7;
+    wg=A.createGain();wg.gain.value=0;s.connect(wf).connect(wg).connect(A.destination);s.start()}catch(e){A=null}}
+function tone(a,s,g,type="triangle",to=a){if(!A||mute)return;const o=A.createOscillator(),k=A.createGain(),n=A.currentTime;o.type=type;o.frequency.setValueAtTime(a,n);o.frequency.exponentialRampToValueAtTime(to,n+s);k.gain.setValueAtTime(g,n);k.gain.exponentialRampToValueAtTime(.001,n+s);o.connect(k).connect(A.destination);o.start();o.stop(n+s)}
+const horn=()=>{tone(392,.25,.2,"sawtooth");setTimeout(()=>tone(523,.4,.2,"sawtooth"),180)};
+$("snd").onclick=()=>{mute=!mute;mem.set("flag.m",mute?"1":"0");audio();show()};
+
+/* ---------- every frame ---------- */
+const need=()=>view?.need??1,hands=()=>{if(!view)return G.hold?1:0;return Math.max(view.up?view.n:0,G.hold?1:0)};
+function step(dt){
+  const L=G.up&&view?view.L:0;
+  G.ph+=dt*(G.on?.5+Math.min(L*1.2,9)*.13:.25);
+  const cx=W/2,cy=H*.8,ax=Math.min(W*.3,230)*(G.on?1:.12),ay=H*.07*(G.on?1:.3);
+  G.hx=cx+ax*(Math.sin(G.ph)*.7+Math.sin(G.ph*1.7+1)*.3);G.hy=cy+ay*Math.sin(G.ph*1.3+2);
+  G.cd=Math.max(0,G.cd-dt);G.flash=Math.max(0,G.flash-dt*3);G.vis+=((G.up?Math.min(11,L*1.5+Math.min(1,G.t/60)):0)-G.vis)*Math.min(1,dt*.8);
+  if(G.fall){G.fall+=dt;G.h=Math.max(0,G.h-dt*1.6);G.shake=Math.max(0,G.shake-dt*2);if(G.fall>1.9)finish();return}
+  if(G.over)return;
+  if(view&&view.up){G.t=view.s+Math.min(4,(performance.now()-at)/1000);G.h+=(view.h-G.h)*Math.min(1,dt*2.2)}
+  else if(!G.up)G.h+=(.28-G.h)*Math.min(1,dt*2);
+  if(G.hold){G.held+=dt;G.beat+=dt;if(G.beat>5){G.beat=0;tx({a:"beat"})}
+    const far=Math.hypot(G.px-G.hx,G.py-G.hy)>R()*1.25;G.slip=far?G.slip+dt:Math.max(0,G.slip-dt*2);if(G.slip>.9)drop(t("slip"))}
+  // the real flags of the other countries, then today's fallen ones
+  const others=world.up.filter(v=>v[0]!==team.id).slice(0,6).map(v=>({c:v[0],h:v[1]}));
+  for(const v of world.top){if(others.length>=6)break;if(v[0]!==team.id&&!v[2]&&!others.some(o=>o.c===v[0]))others.push({c:v[0],h:0,down:1})}
+  G.rivals=others.map(o=>{const p=G.rivals.find(r=>r.c===o.c);return{...o,h:p?p.h+(o.h-p.h)*Math.min(1,dt*2):o.h}});
+  const n=Math.min(150,Math.max(0,hands()-(G.hold?1:0)));
+  while(G.people.length<n){const i=G.people.length;G.people.push({s:i%2?1:-1,k:Math.floor(i/2),j:Math.random(),a:0,tone:["#f2c9a0","#d9a066","#a86a3d","#6d4226","#ffd9b8"][i*7%5],vx:0,vy:0,dx:0,dy:0,r:0})}
+  if(G.people.length>n)G.people.length=n;
+  if(wg){const g=mute||!G.on?0:Math.min(.55,.06+G.vis*.05);wg.gain.value+=(g-wg.gain.value)*.05;wf.frequency.value=260+G.vis*55+Math.sin(G.t*1.7)*70}
+}
+function fell(m){
+  const mineIn=G.hold,took=G.held>0;G.up=false;view=null;
+  if(!G.on){say(t("fell"),1);G.L=-1;return}
+  G.end={...m,in:mineIn,took};G.t=m.s;G.fall=.01;G.shake=calm?0:1;G.hold=false;pid=null;buzz(300);tone(110,1.2,.7,"sawtooth",30);say(t("fell"),1);
+  for(const p of G.people){p.vx=(Math.random()-.5)*260;p.vy=-120-Math.random()*240;p.r=0;p.vr=(Math.random()-.5)*9}
+}
+@@DRAW@@
+/* ---------- labels ---------- */
+function show(){
+  document.documentElement.lang=AR?"ar":"en";document.documentElement.dir=AR?"rtl":"ltr";
+  for(const e of document.querySelectorAll("[data-t]"))e.textContent=t(e.dataset.t);
+  $("q").placeholder=t("search");$("lang").textContent=AR?"EN":"عربي";$("snd").textContent=mute?t("sndOff"):t("sndOn");
+  $("pn").textContent=nameOf(team.id);const i=$("pf");if(team.id.startsWith("g:")){i.hidden=true}else{i.hidden=false;bgPos(i,team.id)}
+  document.body.className=G.on?"":"lobby";$("intro").hidden=G.on;$("hud").hidden=!G.on||G.over;$("call").hidden=!G.on||G.over;$("share").hidden=G.on;$("lang").hidden=G.on;
+  const l=$("live");l.className=view?.up&&view.n<view.need?"hot":"";
+  l.textContent=!online?(tries?t("off"):t("conn")):view?.up?f("up",view.s,view.n,view.need):t("idle");
+}
+let hudAt=0;
+function hud(T){
+  if(T-hudAt<.1)return;hudAt=T;if(!G.on){return}
+  const n=hands(),d=need();$("clock").textContent=mmss(G.t);
+  $("wind").textContent=view?.next?f("next",Math.max(0,view.next-(performance.now()-at)/1000)):"";
+  $("hn").textContent=f("of",n,d);$("meter").firstElementChild.style.width=Math.min(100,n/d*100)+"%";$("hud").classList.toggle("bad",n<d);
+  $("best").textContent=view?.today?t("today")+": "+mmss(view.today):"";
+  const c=$("call");c.disabled=G.cd>0;c.textContent=(TOUCH?t("call"):t("callK"))+(G.cd>0?" "+Math.ceil(G.cd):"");
+}
+
+/* ---------- result ---------- */
+let result="";
+function finish(){
+  const m=G.end;G.over=true;G.fall=0;if(wg)wg.gain.value=0;try{A&&A.suspend()}catch(e){}
+  const nm=nameOf(team.id),line=m.in?f("last",m.n):f("mine",G.held);
+  result=f("held",nm)+" "+mmss(m.s)+(AR?"، ":". ")+line+". "+FN.beat[AR?0:1];
+  const k=$("shot").getContext("2d"),g=k.createLinearGradient(0,0,0,900);g.addColorStop(0,"#1b1e36");g.addColorStop(1,"#c96a5c");k.fillStyle=g;k.fillRect(0,0,900,900);
+  k.strokeStyle="#fff7e6";k.lineWidth=14;k.lineCap="round";k.beginPath();k.moveTo(190,70);k.lineTo(190,900);k.stroke();drawFlag(team.id,198,95,560,.9,1.1,k);
+  k.fillStyle="#fff7e6";k.textAlign="center";const dir=AR?"rtl":"ltr";
+  const fit=(s,y,z,d)=>{k.direction=d;do{k.font=z+"px Lalezar,Tahoma";z-=4}while(k.measureText(s).width>640&&z>20);k.fillText(s,540,y)};
+  fit(f("held",nm),615,84,dir);fit(mmss(m.s),750,156,"ltr");fit(line,825,50,dir);
+  if(m.rec){k.save();k.translate(720,130);k.rotate(.2);k.fillStyle="#d8321f";k.beginPath();k.roundRect(-150,-44,300,88,20);k.fill();k.fillStyle="#fff7e6";k.direction=dir;k.font="48px Lalezar,Tahoma";k.fillText(t("rec"),0,17);k.restore()}
+  const li=(a,b,me)=>{const e=document.createElement("li"),p=document.createElement("span"),q=document.createElement("span");p.textContent=a;q.textContent=b;if(me)e.className="me";e.append(p,q);return e};
+  if(team.id.startsWith("g:"))$("rank").replaceChildren(li(t("today"),mmss(m.today),1),li(t("best"),mmss(m.best)));
+  else{const all=world.top.filter(v=>v[0]!==team.id).concat([[team.id,Math.round(m.today),0]]).sort((a,b)=>b[1]-a[1]),i=all.findIndex(v=>v[0]===team.id),from=Math.max(0,Math.min(i-1,all.length-3));
+    $("rank").replaceChildren(...all.slice(from,from+3).map((v,j)=>li((from+j+1)+". "+cname(v[0])+(v[2]?" ("+t("now")+")":""),mmss(v[1]),v[0]===team.id)))}
+  $("brag").textContent=t("brag");$("over").hidden=false;show();if(APP&&m.s>90)native({win:1});
+}
+$("brag").onclick=async()=>{
+  const text=result+"\n"+linkOf();
+  if(APP){native({share:text,img:$("shot").toDataURL("image/jpeg",.9).split(",")[1]});return}
+  try{const b=await new Promise(r=>$("shot").toBlob(r,"image/jpeg",.9)),file=new File([b],"flag.jpg",{type:"image/jpeg"});
+    if(navigator.canShare?.({files:[file]})){await navigator.share({files:[file],text});return}
+    if(navigator.share&&TOUCH){await navigator.share({text});return}}catch(e){if(e.name==="AbortError")return}
+  try{await navigator.clipboard.writeText(text);$("brag").textContent=t("copied")}catch(e){openShare()}};
+$("again").onclick=()=>{$("over").hidden=true;G=fresh();view=null;try{A&&A.resume()}catch(e){}show();join()};
+
+/* ---------- sheets ---------- */
+const norm=s=>s.toLowerCase().replace(/[أإآ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي").replace(/^ال/,"");
+function fill(){const q=norm($("q").value.trim()),list=CODES.map(c=>({c,n:cname(c)})).sort((a,b)=>a.n.localeCompare(b.n,AR?"ar":"en"));
+  $("grid").replaceChildren(...list.filter(v=>!q||norm(v.n).includes(q)||(DN.en?.of(v.c.toUpperCase())||"").toLowerCase().includes(q)||norm(DN.ar?.of(v.c.toUpperCase())||"").includes(q)).map(v=>{const b=document.createElement("button"),i=document.createElement("i"),s=document.createElement("span");b.className="cell";bgPos(i,v.c);s.textContent=v.n;b.append(i,s);b.onclick=()=>{$("choose").hidden=true;setTeam(v.c)};return b}))}
+$("pick").onclick=()=>{$("q").value="";fill();$("choose").hidden=false};$("q").oninput=fill;
+let gc=0,gs=0;
+function maker(){const pv=$("gprev").getContext("2d");pv.drawImage(groupFlag(gc,gs),0,0);
+  const mk=(host,n,on,paint,pick)=>host.replaceChildren(...Array.from({length:n},(_,i)=>{const b=document.createElement("button"),c=document.createElement("canvas");b.type="button";c.width=c.height=60;paint(c.getContext("2d"),i);b.append(c);b.setAttribute("aria-pressed",i===on);b.onclick=()=>{pick(i);maker()};return b}));
+  mk($("cols"),8,gc,(c,i)=>{c.fillStyle=PAL[i][0];c.fillRect(0,0,60,60);c.fillStyle=PAL[i][1];c.fillRect(0,38,60,22)},i=>gc=i);
+  mk($("syms"),8,gs,(c,i)=>{c.fillStyle="#14202b";symbol(c,i,30,30,26)},i=>gs=i);
+  $("syms").childNodes.forEach((b,i)=>b.setAttribute("aria-label",SYM[i][AR?0:1]))}
+$("group").onclick=()=>{gc=Math.floor(Math.random()*8);gs=Math.floor(Math.random()*8);$("gn").value="";maker();$("mk").hidden=false};$("mkx").onclick=()=>$("mk").hidden=true;
+$("mkf").onsubmit=e=>{e.preventDefault();if($("gn").value.trim()){$("gj").click();return}
+  const id="g:"+String.fromCharCode(97+gc,97+gs)+[...crypto.getRandomValues(new Uint8Array(4))].map(v=>"abcdefghjkmnpqrstuvwxyz23456789"[v%31]).join("");
+  $("mk").hidden=true;setTeam(id);openShare()};
+$("gj").onclick=()=>{const g=$("gn").value.trim().toLowerCase().replace(/^.*g=/,"");if(!okG(g)){say(t("bad"),1);$("gn").focus();return}$("mk").hidden=true;setTeam("g:"+g)};
+const APP=window.FlagApp||null;                    // set only inside the Android app
+const native=o=>APP.postMessage(JSON.stringify(o));
+const invite=()=>f("inv",nameOf(team.id))+"\n"+linkOf()+(team.id.startsWith("g:")?"\n"+t("code")+": "+team.id.slice(2):"");
+function openShare(){$("url").value=linkOf();$("cp").textContent=t("copy");$("wa").hidden=!!APP;$("shs").hidden=!APP;$("sh").hidden=false}
+$("share").onclick=async()=>{if(APP){native({share:invite()});return}if(TOUCH&&navigator.share){try{await navigator.share({text:invite()});return}catch(e){if(e.name==="AbortError")return}}openShare()};
+$("shs").onclick=()=>native({share:invite()});
+$("wa").onclick=()=>open("https://wa.me/?text="+encodeURIComponent(invite()),"_blank","noopener");
+$("cp").onclick=async()=>{try{await navigator.clipboard.writeText(linkOf());$("cp").textContent=t("copied")}catch(e){$("url").select()}};
+$("shx").onclick=()=>$("sh").hidden=true;
+window.flagPause=()=>{if(pid!==null)drop(t("let"));try{A&&A.suspend()}catch(e){}};
+window.flagResume=()=>{try{if(A&&!G.over)A.resume()}catch(e){}if(!online&&ws&&ws.readyState>1){tries=0}};
+window.flagTeam=g=>{if(okG(g)){via=true;setTeam("g:"+g)}else if(okC(g)){via=true;setTeam(g)}};
+window.flagBack=()=>{for(const i of["choose","sh","mk"])if(!$(i).hidden){$(i).hidden=true;return true}if(!$("over").hidden){$("again").click();return true}return false};
+for(const i of["choose","sh","mk"])$(i).addEventListener("click",e=>{if(e.target===$(i))$(i).hidden=true});
+addEventListener("keydown",e=>{if(e.key==="Escape")for(const i of["choose","sh","mk"])$(i).hidden=true});
+$("lang").onclick=()=>{AR=!AR;mem.set("flag.l",AR?"ar":"en");show()};
+
+document.fonts?.load?.("40px Lalezar","ماتسيبش 0123").catch(()=>{});
+show();connect();
+let was=0;
+(function loop(T){const dt=Math.min(.05,(T-was)/1000||0);was=T;step(dt);draw(T/1000);hud(T/1000);requestAnimationFrame(loop)})(0);
+window.__flag={get G(){return G},get view(){return view},get team(){return team}};
+}
+</script>
+</body>
+</html>

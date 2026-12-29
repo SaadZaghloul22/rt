@@ -30,7 +30,7 @@
                 <action android:name="android.intent.action.VIEW"/>
                 <category android:name="android.intent.category.DEFAULT"/>
                 <category android:name="android.intent.category.BROWSABLE"/>
-                <data android:scheme="https" android:host="flag.maelumatii.com" android:path="/"/>
+                <data android:scheme="https" android:host="dontdrop.acc-zaghloulsaad.workers.dev" android:path="/"/>
             </intent-filter>
         </activity>
         <meta-data
