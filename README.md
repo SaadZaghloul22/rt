@@ -8,3 +8,4 @@
 
 CI builds each app separately: branches `builds-<app>`, `screens-<app>`, `emulator-<app>`.
 - `alam/` — ماتسيبش العلم / Don't Drop It. Package `com.dontdrop.flag`. The game is one page: sources in `alam/server/page`, built by `python3 page/build.py` into the web version and `alam/assets/game.html`. `alam/server` is a Cloudflare Worker deployed on every push to main.
+- `wosh/` — وش خشب / Stone Face. Package `com.stoneface.duel`. The game is the page in `wosh/web`, served inside the app by `lib/page_server.dart`; `wosh/server` puts the same files on the web. Face reader: MediaPipe tasks-vision 1.5.0 (Apache 2.0), model face_landmarker float16 v1.

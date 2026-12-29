@@ -1,0 +1,5 @@
+{
+  "name": "stoneface",
+  "private": true,
+  "devDependencies": { "wrangler": "4.40.0" }
+}

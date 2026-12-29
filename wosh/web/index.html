@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>وش خشب</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Two friends, one phone. The camera bends your faces, and the first to smile loses.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' blob: data:; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self' blob: data:; worker-src 'self' blob:; media-src 'self' blob: mediastream:; img-src 'self' blob: data:">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#ffcb2e">
+<meta property="og:title" content="وش خشب | Stone Face">
+<meta property="og:description" content="اتنين على موبايل واحد. الكاميرا بتشوّه وشوشكم، وأول واحد يضحك يخسر.">
+<meta property="og:image" content="https://stoneface.acc-zaghloulsaad.workers.dev/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<style>
+@font-face{font-family:Lalezar;src:url(fonts/lalezar-arabic-400-normal.woff2);unicode-range:U+0600-06FF,U+0750-077F,U+200C-200E,U+FB50-FDFF,U+FE70-FEFC}
+@font-face{font-family:Lalezar;src:url(fonts/lalezar-latin-400-normal.woff2);unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+2000-200B,U+2010-206F,U+20AC}
+@font-face{font-family:"Readex Pro";font-weight:400;src:url(fonts/readex-pro-arabic-400-normal.woff2);unicode-range:U+0600-06FF,U+0750-077F,U+200C-200E,U+FB50-FDFF,U+FE70-FEFC}
+@font-face{font-family:"Readex Pro";font-weight:400;src:url(fonts/readex-pro-latin-400-normal.woff2);unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+2000-200B,U+2010-206F,U+20AC}
+@font-face{font-family:"Readex Pro";font-weight:600;src:url(fonts/readex-pro-arabic-600-normal.woff2);unicode-range:U+0600-06FF,U+0750-077F,U+200C-200E,U+FB50-FDFF,U+FE70-FEFC}
+@font-face{font-family:"Readex Pro";font-weight:600;src:url(fonts/readex-pro-latin-600-normal.woff2);unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+2000-200B,U+2010-206F,U+20AC}
+:root{color-scheme:light;--sun:#ffcb2e;--ink:#241436;--red:#ff4b5c;--paper:#fff8e6;--mint:#12b886;--t:env(safe-area-inset-top,0px);--b:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--sun);color:var(--ink);font:16px/1.5 "Readex Pro",system-ui,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
+body.play{background:var(--ink);color:var(--paper)}
+h1,h2,.big{font-family:Lalezar,"Readex Pro",system-ui,sans-serif;font-weight:400;line-height:1.05;margin:0}
+button{font:600 17px "Readex Pro",system-ui,sans-serif;color:var(--ink);background:var(--paper);border:3px solid var(--ink);border-radius:16px;min-height:52px;padding:8px 18px;cursor:pointer;box-shadow:0 5px 0 var(--ink)}
+button:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
+button:focus-visible{outline:4px solid var(--mint);outline-offset:2px}
+button:disabled{opacity:.6}
+.go{background:var(--red);color:#fff}
+.play button{border-color:#0f0719;box-shadow:0 5px 0 #0f0719}
+#app{height:100dvh;display:flex;flex-direction:column;align-items:center;gap:10px;padding:calc(12px + var(--t)) max(14px,env(safe-area-inset-right,0px)) calc(14px + var(--b)) max(14px,env(safe-area-inset-left,0px))}
+#head{width:100%;max-width:640px;text-align:center;min-height:64px;display:flex;flex-direction:column;justify-content:center}
+#head h1{font-size:clamp(44px,14vw,76px)}
+#head p{margin:2px 0 0;font-weight:600;text-wrap:balance}
+#score{display:flex;justify-content:space-between;align-items:center;gap:10px}
+#score .big{font-size:34px}
+#clock{font-size:46px!important;font-variant-numeric:tabular-nums}
+#stage{position:relative;flex:1 1 auto;width:100%;display:grid;place-items:center;min-height:0}
+#box{position:relative;border-radius:22px;overflow:hidden}
+.play #box{box-shadow:0 0 0 4px var(--sun)}
+#gl,#ov{position:absolute;inset:0;width:100%;height:100%;display:block}
+#msg{position:absolute;inset-inline:10px;top:12px;text-align:center;pointer-events:none}
+#msg span{display:inline-block;background:var(--sun);color:var(--ink);font-weight:600;border-radius:12px;padding:6px 14px}
+#msg.bad span{background:var(--red);color:#fff}
+#num{position:absolute;inset:0;display:grid;place-items:center;font-size:min(48vw,240px);color:var(--sun);-webkit-text-stroke:8px var(--ink);paint-order:stroke fill;pointer-events:none}
+#foot{width:100%;max-width:640px;display:flex;flex-direction:column;gap:12px}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>button{flex:1 1 130px}
+.two button{font-size:20px;min-height:64px}
+.small button{font-size:14px;min-height:44px;padding:4px 10px;box-shadow:0 3px 0 var(--ink);flex:1 1 90px}
+#note{margin:0;font-size:13px;text-align:center;line-height:1.45}
+.sheet{position:fixed;inset:0;background:rgba(36,20,54,.72);display:grid;place-items:center;padding:16px;z-index:5}
+.card{background:var(--paper);color:var(--ink);border-radius:22px;border:4px solid var(--ink);padding:20px;width:min(100%,420px);max-height:100%;overflow:auto;display:flex;flex-direction:column;gap:12px}
+.card h2{font-size:32px}.card p{margin:0}
+@media (orientation:landscape){#app{padding-top:calc(6px + var(--t));gap:6px}#head{min-height:44px}#head h1{font-size:40px}#head p{display:none}.two button{min-height:52px}}
+@media (max-height:640px){#head h1{font-size:44px}#note{display:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="head">
+    <div id="title"><h1 data-t="title">وش خشب</h1><p data-t="sub">الكاميرا بتشوّه وشوشكم، وأول واحد يضحك يخسر</p></div>
+    <div id="score" hidden><span class="big" id="sL"></span><span class="big" id="clock">0:00</span><span class="big" id="sR"></span></div>
+    <h2 id="verdict" hidden></h2>
+  </div>
+  <div id="stage"><div id="box"><canvas id="gl"></canvas><canvas id="ov"></canvas><div id="msg" hidden aria-live="polite"><span></span></div><div id="num" class="big" hidden></div></div></div>
+  <div id="foot">
+    <div class="row two" id="menu"><button class="go" id="duo" data-t="duo">اتنين</button><button id="solo" data-t="solo">لوحدي</button></div>
+    <div class="row small" id="opts"><button id="lang"></button><button id="snd"></button><button id="invite" data-t="invite">ابعتها لصاحبك</button></div>
+    <p id="note" data-t="privacy">صورتك بتتقري على موبايلك وبس، ومابتتبعتش لأي حتة.</p>
+    <div class="row" id="quit" hidden><button id="stop" data-t="stop">خروج</button></div>
+    <div class="row" id="after" hidden><button class="go" id="again" data-t="again">جولة كمان</button><button id="send" data-t="send">ابعت الفيديو</button><button id="home" data-t="home">الرئيسية</button></div>
+  </div>
+</div>
+<div class="sheet" id="ask" hidden><div class="card" role="dialog" aria-labelledby="ah"><h2 id="ah"></h2><p id="ap"></p><button class="go" id="ay"></button><button id="an" data-t="home">الرئيسية</button></div></div>
+<div class="sheet" id="langs" hidden><div class="card" role="dialog" aria-label="Language"><div class="row" id="langlist"></div></div></div>
+<script type="module" src="game.js"></script>
+</body>
+</html>
