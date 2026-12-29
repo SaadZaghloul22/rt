@@ -131,7 +131,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-of
 const $=i=>document.getElementById(i);
 const CODES="af al dz ad ao ag ar am au at az bs bh bd bb by be bz bj bt bo ba bw br bn bg bf bi cv kh cm ca cf td cl cn co km cg cd cr ci hr cu cy cz dk dj dm do ec eg sv gq er ee sz et fj fi fr ga gm ge de gh gr gd gt gn gw gy ht hn hk hu is in id ir iq ie it jm jp jo kz ke ki xk kw kg la lv lb ls lr ly li lt lu mg mw my mv ml mt mh mr mu mx fm md mc mn me ma mz mm na nr np nl nz ni ne ng kp mk no om pk pw ps pa pg py pe ph pl pt pr qa ro ru rw kn lc vc ws sm st sa sn rs sc sl sg sk si sb so za kr ss es lk sd sr se ch sy tw tj tz th tl tg to tt tn tr tm tv ug ua ae gb us uy uz vu va ve vn ye zm zw".split(" "),COLS=15,ROWS=Math.ceil(CODES.length/COLS);
 const mem={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
-const calm=matchMedia("(prefers-reduced-motion:reduce)").matches,TOUCH=matchMedia("(pointer:coarse)").matches;
+const calm=matchMedia("(prefers-reduced-motion:reduce)").matches,TOUCH=!!window.FlagApp||matchMedia("(pointer:coarse)").matches;
 const mmss=s=>s>=3600?Math.floor(s/3600)+":"+String(Math.floor(s%3600/60)).padStart(2,"0")+":"+String(Math.floor(s%60)).padStart(2,"0"):Math.floor(s/60)+":"+String(Math.floor(s%60)).padStart(2,"0");
 
 /* ---------- words ---------- */
@@ -279,7 +279,7 @@ function step(dt){
   if(G.over)return;
   if(view&&view.up){G.t=view.s+Math.min(4,(performance.now()-at)/1000);G.h+=(view.h-G.h)*Math.min(1,dt*2.2)}
   else if(!G.up)G.h+=(.28-G.h)*Math.min(1,dt*2);
-  if(G.hold){G.held+=dt;G.beat+=dt;if(G.beat>5){G.beat=0;tx({a:"beat"})}
+  if(G.hold){G.held+=dt;G.beat+=dt;if(G.beat>(G.up?5:1)){G.beat=0;tx({a:G.up?"beat":"hold"})}
     const far=Math.hypot(G.px-G.hx,G.py-G.hy)>R()*1.25;G.slip=far?G.slip+dt:Math.max(0,G.slip-dt*2);if(G.slip>.9)drop(t("slip"))}
   // the real flags of the other countries, then today's fallen ones
   const others=world.up.filter(v=>v[0]!==team.id).slice(0,6).map(v=>({c:v[0],h:v[1]}));
