@@ -1,6 +1,6 @@
 // Two drawn friends used as a stand-in camera: for tests and store pictures, so no real person's face is needed.
 export const FRIENDS=[
- {skin:'#e0a97c',dark:'#b87a4f',lite:'#f6cda6',hair:'#2a1a14',eye:'#5a3417',lip:'#b5655a',brow:'#25160f',shirt:'#2f7d6b',beard:true,style:'curly'},
+ {skin:'#e0a97c',dark:'#b87a4f',lite:'#f6cda6',hair:'#2a1a14',eye:'#5a3417',lip:'#b5655a',brow:'#25160f',shirt:'#2f7d6b',beard:false,style:'curly'},
  {skin:'#eab892',dark:'#c98d66',lite:'#fbdcc0',hair:'#c0563f',eye:'#3b5a3a',lip:'#c2524f',brow:'#5a2c1e',shirt:'#e3a52c',scarf:true}];
 export function friend(c,F,x,y,s,o){            // o: smile 0..1, open 0..1, blink 0..1, tilt, look
   const sm=o.smile||0,op=o.open||0,bl=o.blink||0;c.save();c.translate(x,y);c.scale(s,s);
