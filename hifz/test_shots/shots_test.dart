@@ -70,7 +70,7 @@ void main() {
     tester.view.devicePixelRatio = ratio;
     addTearDown(tester.view.reset);
     final now = DateTime(2026, 12, 30, 9), today = dayOf(now);
-    for (final (lang, theme) in [('ar', 1), ('en', 1), ('ar', 2)]) {
+    for (final (lang, theme) in [('ar', 1), ('en', 1), ('ar', 2), ('en', 2)]) {
       final p = '$lang${theme == 2 ? '_dark' : ''}_', ear = FakeEar();
       SharedPreferences.setMockInitialValues({'lang': lang, 'theme': theme, 'last': '67:13:20'});
       final app = AppState(prefs: await SharedPreferences.getInstance(), quran: quran, memory: history(today), ear: ear, model: ReadyModel(), vocab: ear.vocab, now: () => now);

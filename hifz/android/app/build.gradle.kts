@@ -4,6 +4,9 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+// The universal APK is only for the emulator tests: leave the 32-bit engine out of it so it stays small.
+val testApk = gradle.startParameter.taskNames.any { it.contains("assemble", ignoreCase = true) }
+
 android {
     namespace = "com.quranrecall.hifz"
     compileSdk = flutter.compileSdkVersion
@@ -21,6 +24,13 @@ android {
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+    }
+
+    packaging {
+        jniLibs {
+            excludes += "lib/x86/**" // Flutter has no 32-bit x86 build
+            if (testApk) excludes += "lib/armeabi-v7a/**"
+        }
     }
 
     buildTypes {
