@@ -8,7 +8,7 @@ const save = (k, v) => { try { localStorage.setItem(k, v); } catch (_) {} }, sav
 
 // ---- choosing the verses
 function fill(sel, from, to, pick) { sel.replaceChildren(...Array.from({ length: to - from + 1 }, (_, i) => new Option(from + i, from + i))); sel.value = pick; }
-const plain = (s) => s.replace(/[\u064B-\u0652\u0670]/g, '').replace(/ٱ/g, 'ا');
+const plain = (s) => s.normalize('NFC').replace(/[\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g, '').replace(/ٱ/g, 'ا').replace(/بإ$/, 'بأ');
 function range(keep) { const n = Q[$('sura').value - 1].v.length, a = keep ? Math.min(+$('from').value || 1, n) : 1; fill($('from'), 1, n, a); const b = keep ? Math.max(a, Math.min(+$('to').value || n, n)) : Math.min(n, 10); fill($('to'), a, n, b); }
 async function init() {
   try { const r = await fetch('/quran.json'); if (!r.ok) throw 0; Q = await r.json(); } catch (_) { fail('النص منزّلش. اتأكد من النت وافتح الصفحة تاني.'); $('go').disabled = true; return; }

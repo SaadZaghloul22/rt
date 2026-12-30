@@ -16,9 +16,10 @@ export const heardWords = (text) => text.split(/\s+/).filter((w) => /[\u0621-\u0
 export function spellings(u) {
   let forms = [''];
   const add = (...opts) => { const next = []; for (const f of forms) for (const o of opts) next.push(f + o); forms = next.length > 64 ? next.slice(0, 64) : next; };
-  const c = [...u.replace(/[\u064B-\u064D\u064F-\u0652\u0653\u0655-\u065F\u06D6-\u06E4\u06E7-\u06ED\u0640\uFEFF]/g, (m) => (m === '\u064F' ? m : ''))].filter((x) => x !== '\u064F');
+  const c = [...u.replace(/ا\u06DF/g, '\u0001').replace(/[\u064B-\u064D\u064F-\u0652\u0653\u0655-\u065F\u06D6-\u06E4\u06E7-\u06ED\u0640\uFEFF]/g, (m) => (m === '\u064F' ? m : ''))].filter((x) => x !== '\u064F');
   for (let i = 0; i < c.length; i++) {
     const n = c[i + 1];
+    if (c[i] === '\u0001') { add('ا', ''); continue; } // written but not said: مِا۟ئَة
     if (c[i] === '\u0654') { add('', 'ا', 'ي'); continue; } // hamza above the line
     if (c[i] === '\u064E') continue; // fatha: only used to tell وَٰ from وٰ
     if (c[i] === 'و' && n === '\u0670') { add('ا', 'و'); i++; continue; } // الصلوٰة
