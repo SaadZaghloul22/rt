@@ -1,0 +1,2 @@
+{ "name": "tasmee", "private": true, "scripts": { "build": "mkdir -p ../web/ort && cp node_modules/onnxruntime-web/dist/ort.wasm.min.js node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.mjs node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.wasm ../web/ort/", "deploy": "wrangler deploy" },
+  "dependencies": { "onnxruntime-web": "1.31.1" }, "devDependencies": { "wrangler": "^4.0.0" } }

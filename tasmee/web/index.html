@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#F3F5F1">
+<title>تجربة التسميع</title>
+<style>
+@font-face{font-family:Quran;src:url(/quran.woff2) format("woff2");font-display:swap}
+:root{--bg:#F3F5F1;--card:#FFFFFF;--ink:#17261F;--soft:#5A6B62;--line:#D9E0DA;--main:#1B5E4B;--on:#FFFFFF;--ok:#17261F;--near:#8A5A00;--nearbg:#FCEFD2;--bad:#A3201D;--badbg:#FBE3E0;--hide:#DDE5DF;--ring:#1B5E4B33}
+@media (prefers-color-scheme:dark){:root{--bg:#0F1814;--card:#17231D;--ink:#EAF1EC;--soft:#9DB0A5;--line:#2A3A32;--main:#7CC9AE;--on:#0C1A14;--ok:#EAF1EC;--near:#F2C46B;--nearbg:#3A2D10;--bad:#FF9C94;--badbg:#43201D;--hide:#2B3B33;--ring:#7CC9AE44;color-scheme:dark}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.7 system-ui,-apple-system,"Segoe UI","Noto Sans Arabic",Tahoma,sans-serif;min-height:100dvh}
+.wrap{max-width:680px;margin:0 auto;padding:calc(20px + env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) calc(120px + env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left))}
+h1{font-size:28px;line-height:1.3;margin:0 0 6px;font-weight:700}
+h2{font-size:20px;margin:0 0 4px}
+p{margin:0 0 12px}.dim{color:var(--soft)}.small{font-size:15px}
+[hidden]{display:none!important}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:22px 0}
+.form label{display:grid;gap:4px;font-size:15px;color:var(--soft)}.form .full{grid-column:1/-1}
+select{font:inherit;font-size:18px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;min-height:52px;width:100%}
+.check{display:flex;gap:12px;align-items:center;min-height:48px;margin-bottom:8px}.check input{width:24px;height:24px;accent-color:var(--main)}
+button{font:inherit;cursor:pointer;border:0;border-radius:14px;min-height:52px;padding:10px 20px;background:transparent;color:var(--main);font-weight:600}
+button.big{background:var(--main);color:var(--on);font-size:19px;width:100%}
+button.line{border:1px solid var(--line);background:var(--card)}
+button:disabled{opacity:.5}
+button:focus-visible,select:focus-visible,input:focus-visible,.w:focus-visible{outline:3px solid var(--ring);outline-offset:2px}
+.bar{height:8px;border-radius:9px;background:var(--hide);overflow:hidden;margin:10px 0}.bar i{display:block;height:100%;width:0;background:var(--main);transition:width .2s}
+.page{font-family:Quran,"Amiri Quran","Amiri",serif;font-size:30px;line-height:2.35;text-align:center;margin:10px 0 0;padding:14px 0;word-spacing:.06em}
+.basmala{display:block;font-size:26px;color:var(--soft)}
+.w{border-radius:10px;padding:0 .08em;color:var(--ok);transition:color .25s,background .25s}
+.w.hide{color:transparent;background:linear-gradient(var(--hide),var(--hide)) center/100% .62em no-repeat}
+.w.hide .stop{color:transparent}
+.w.near{color:var(--near);background:var(--nearbg)}.w.bad,.w.miss{color:var(--bad);background:var(--badbg)}.w.miss{text-decoration:underline dotted 2px;text-underline-offset:.35em}
+.w.mine{box-shadow:0 0 0 2px var(--main) inset}
+.num{color:var(--soft);font-size:.8em;margin:0 .1em}
+.dock{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1px solid var(--line);padding:12px max(18px,env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left))}
+.dock>div{max-width:680px;margin:0 auto;display:flex;gap:10px;align-items:center}.dock .big{flex:1;width:auto}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;font-variant-numeric:tabular-nums}
+.level{width:92px;height:8px;border-radius:9px;background:var(--hide);overflow:hidden}.level i{display:block;height:100%;width:0;background:var(--main)}
+.sum{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:16px 0}.sum div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 6px;text-align:center;font-size:14px;color:var(--soft);line-height:1.4}.sum b{display:block;font-size:26px;color:var(--ink);line-height:1.25;font-variant-numeric:tabular-nums}
+.sum .b b{color:var(--bad)}.sum .n b{color:var(--near)}
+.sheet{position:fixed;inset:auto 0 0;background:var(--card);border-top:1px solid var(--line);border-radius:20px 20px 0 0;padding:18px max(18px,env(safe-area-inset-right)) calc(18px + env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left));box-shadow:0 -8px 30px #0003;z-index:5}
+.sheet>div{max-width:680px;margin:0 auto;display:grid;gap:10px}.sheet .q{font-family:Quran,serif;font-size:30px;line-height:2}
+.note{background:var(--badbg);color:var(--bad);border-radius:12px;padding:12px 14px}
+a{color:var(--main)}footer{margin-top:30px;font-size:14px;color:var(--soft)}
+@media (max-width:400px){.page{font-size:27px}.sum{grid-template-columns:repeat(2,1fr)}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <section id="home">
+    <h1>تجربة التسميع</h1>
+    <p>اختار الآيات، وسمّعها بصوتك. البرنامج بيتابعك كلمة كلمة ويقولك نسيت إيه.</p>
+    <div class="form">
+      <label class="full">السورة<select id="sura"></select></label>
+      <label>من آية<select id="from"></select></label>
+      <label>لحد آية<select id="to"></select></label>
+    </div>
+    <label class="check"><input type="checkbox" id="hide" checked>اخفي الآيات وأنا بسمّع</label>
+    <p id="msg" class="note" role="alert" hidden></p>
+    <button class="big" id="go">ابدأ التسميع</button>
+    <div id="loading" hidden><div class="bar"><i id="bar"></i></div><p class="small dim" id="loadtext" role="status"></p></div>
+    <p class="small dim" id="first" style="margin-top:12px">أول مرة بس هينزّل حوالي 90 ميجا، فالأحسن تكون على واي فاي.</p>
+    <p class="small dim">صوتك مش بيتسجل ومش بيتبعت لأي حد. كل حاجة بتتحسب على موبايلك.</p>
+    <p class="small dim">بيراجع الكلمات والحروف بس، مش التشكيل ولا أحكام التجويد. ودي تجربة ممكن تغلط، فراجع من المصحف.</p>
+    <footer>نص القرآن من <a href="https://tanzil.net">مشروع تنزيل</a> (<a href="/TANZIL-NOTICE.txt">الترخيص</a>). نموذج السمع: <a href="https://huggingface.co/muhdur/tilawi-fastconformer-quran">Tilawi</a>، مبني على نموذج من NVIDIA، بترخيص CC BY 4.0. الخط: Amiri Quran.</footer>
+  </section>
+  <section id="read" hidden>
+    <div class="top"><span id="what"></span><span id="time">0:00</span><span class="level" aria-hidden="true"><i id="level"></i></span></div>
+    <p class="small dim" id="status" role="status"></p>
+    <div class="page" id="page"></div>
+  </section>
+  <section id="result" hidden>
+    <h1 id="title"></h1>
+    <p id="line" class="dim"></p>
+    <div class="sum"><div><b id="nok">0</b>صح</div><div class="b"><b id="nmiss">0</b>نسيتها</div><div class="b"><b id="nbad">0</b>كلمة تانية</div><div class="n"><b id="nnear">0</b>راجعها</div></div>
+    <p class="small">دوس على أي كلمة عشان تقولي البرنامج صح ولا غلط فيها. ده اللي هيعرّفنا دقته معاك.</p>
+    <div class="page" id="done"></div>
+  </section>
+</main>
+<div class="dock" id="dockread" hidden><div><button class="line" id="hint">لمّحلي</button><button class="big" id="stop">خلصت</button></div></div>
+<div class="dock" id="dockdone" hidden><div><button class="line" id="again">من الأول</button><button class="big" id="copy">انسخ النتيجة</button></div></div>
+<div class="sheet" id="sheet" role="dialog" aria-label="رأيك في الكلمة" hidden><div><div class="q" id="sw"></div><p id="ss"></p><button class="big" id="s1"></button><button class="line" id="s2"></button><button id="s0">قفل</button></div></div>
+<script type="module" src="/app.js"></script>
+</body>
+</html>
