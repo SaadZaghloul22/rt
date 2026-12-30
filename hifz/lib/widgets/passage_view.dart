@@ -1,0 +1,94 @@
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+
+import '../core/theme.dart';
+import '../ear/match.dart';
+import '../quran/quran.dart';
+
+String arabicDigits(int n) => '$n'.replaceAllMapped(RegExp(r'\d'), (m) => String.fromCharCode(0x0660 + int.parse(m[0]!)));
+
+/// The verses, word by word. Hidden words are bars of the word's own width until they are said.
+class PassageView extends StatelessWidget {
+  const PassageView({super.key, required this.text, required this.marks, required this.size, this.hidden = false, this.helped = const {}, this.keys, this.onTap});
+  final RangeText text;
+  final List<ValueListenable<Mark>> marks;
+  final double size;
+  final bool hidden;
+  final Set<int> helped;
+  final List<GlobalKey>? keys;
+  final void Function(int i)? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final soft = Theme.of(context).colorScheme.onSurfaceVariant;
+    final style = TextStyle(fontFamily: quranFont, fontSize: size, height: 2.05, color: Theme.of(context).colorScheme.onSurface);
+    final children = <Widget>[];
+    for (var i = 0; i < text.length; i++) {
+      final s = text.spots[i];
+      children.add(ValueListenableBuilder<Mark>(
+        key: keys?[i],
+        valueListenable: marks[i],
+        builder: (context, m, _) => _Word(
+          key: ValueKey('w$i'),
+          text: s.word.shown,
+          mark: m,
+          hidden: hidden && m == Mark.none && !helped.contains(i),
+          style: style,
+          onTap: onTap == null ? null : () => onTap!(i),
+        ),
+      ));
+      if (i + 1 == text.length || text.spots[i + 1].ayah != s.ayah) {
+        children.add(Text('\u06DD${arabicDigits(s.ayah)}', style: style.copyWith(color: soft, fontSize: size * .86)));
+      }
+    }
+    final top = text.range.from == 1 ? text.sura.basmala : null;
+    return Directionality(
+      textDirection: TextDirection.rtl,
+      child: Column(children: [
+        if (top != null) Text(top, textAlign: TextAlign.center, style: style.copyWith(color: soft, fontSize: size * .9)),
+        Wrap(alignment: WrapAlignment.center, spacing: size * .2, children: children),
+      ]),
+    );
+  }
+}
+
+class _Word extends StatelessWidget {
+  const _Word({super.key, required this.text, required this.mark, required this.hidden, required this.style, this.onTap});
+  final String text;
+  final Mark mark;
+  final bool hidden;
+  final TextStyle style;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final tones = Tones.of(context);
+    final (ink, paper) = tones.word(mark);
+    final word = Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 2),
+      child: Text(text, softWrap: false, style: style.copyWith(color: hidden ? Colors.transparent : ink)),
+    );
+    if (hidden) {
+      return ExcludeSemantics(child: CustomPaint(painter: _Bar(tones.hidden), child: word));
+    }
+    final box = AnimatedContainer(
+      duration: const Duration(milliseconds: 220),
+      decoration: BoxDecoration(color: paper ?? Colors.transparent, borderRadius: BorderRadius.circular(10)),
+      child: word,
+    );
+    return onTap == null ? box : GestureDetector(behavior: HitTestBehavior.opaque, onTap: onTap, child: box);
+  }
+}
+
+class _Bar extends CustomPainter {
+  const _Bar(this.color);
+  final Color color;
+  @override
+  void paint(Canvas canvas, Size size) {
+    final h = size.height * .3;
+    canvas.drawRRect(RRect.fromRectAndRadius(Rect.fromLTWH(1, size.height * .38, size.width - 2, h), Radius.circular(h * .3)), Paint()..color = color);
+  }
+
+  @override
+  bool shouldRepaint(_Bar old) => old.color != color;
+}

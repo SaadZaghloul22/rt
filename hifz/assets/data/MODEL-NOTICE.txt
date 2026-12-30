@@ -1,0 +1,7 @@
+Speech model: Tilawi FastConformer (Quran recitation, on-device)
+https://huggingface.co/muhdur/tilawi-fastconformer-quran
+Copyright Muhammed Durakovic. Licensed under Creative Commons Attribution 4.0 International (CC BY 4.0), https://creativecommons.org/licenses/by/4.0/
+Used unchanged. Fine-tuned from NVIDIA stt_ar_fastconformer_hybrid_large_pcd_v1.0, CC BY 4.0,
+https://huggingface.co/nvidia/stt_ar_fastconformer_hybrid_large_pcd_v1.0
+
+The first version of the word checker was studied from @tilawi/quran-asr (MIT licence), https://github.com/Tilawi/quran-asr
