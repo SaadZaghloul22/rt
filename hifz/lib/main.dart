@@ -109,7 +109,8 @@ class _HomeShellState extends State<HomeShell> {
 
   @override
   Widget build(BuildContext context) {
-    final app = context.watch<AppState>(), due = app.memory.dueCount(app.today);
+    final app = context.watch<AppState>(), due = app.memory.due(app.quran, app.today).length;
+    final color = Theme.of(context).colorScheme;
     return Scaffold(
       appBar: AppBar(
         title: Text(context.t(const ['app', 'tab_review', 'tab_slips'][_tab])),
@@ -133,8 +134,8 @@ class _HomeShellState extends State<HomeShell> {
         destinations: [
           NavigationDestination(icon: const Icon(Icons.mic_none_rounded), selectedIcon: const Icon(Icons.mic_rounded), label: context.t('tab_recite')),
           NavigationDestination(
-            icon: Badge(isLabelVisible: due > 0, label: Text('$due'), child: const Icon(Icons.event_repeat_outlined)),
-            selectedIcon: Badge(isLabelVisible: due > 0, label: Text('$due'), child: const Icon(Icons.event_repeat_rounded)),
+            icon: Badge(isLabelVisible: due > 0, backgroundColor: color.primary, textColor: color.onPrimary, label: Text('$due'), child: const Icon(Icons.event_repeat_outlined)),
+            selectedIcon: Badge(isLabelVisible: due > 0, backgroundColor: color.primary, textColor: color.onPrimary, label: Text('$due'), child: const Icon(Icons.event_repeat_rounded)),
             label: context.t('tab_review'),
           ),
           NavigationDestination(icon: const Icon(Icons.edit_note_outlined), selectedIcon: const Icon(Icons.edit_note_rounded), label: context.t('tab_slips')),

@@ -86,7 +86,7 @@ class _PrepareScreenState extends State<PrepareScreen> with WidgetsBindingObserv
               final m = app.model, mb = (m.total / 1048576).round();
               final file = !m.ready;
               return ListView(padding: const EdgeInsets.fromLTRB(20, 8, 20, 24), children: [
-                Icon(file ? Icons.hearing_rounded : Icons.mic_none_rounded, size: 44, color: s.primary),
+                Align(alignment: AlignmentDirectional.centerStart, child: Icon(file ? Icons.hearing_rounded : Icons.mic_none_rounded, size: 44, color: s.primary)),
                 const SizedBox(height: 16),
                 Text(context.t(file ? 'file_title' : 'mic_title'), style: t.textTheme.headlineSmall),
                 const SizedBox(height: 8),

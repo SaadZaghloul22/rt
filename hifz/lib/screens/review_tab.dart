@@ -8,13 +8,20 @@ import '../state/memory.dart';
 import '../widgets/common.dart';
 import 'start.dart';
 
-class ReviewTab extends StatelessWidget {
+class ReviewTab extends StatefulWidget {
   const ReviewTab({super.key});
+  @override
+  State<ReviewTab> createState() => _ReviewTabState();
+}
+
+class _ReviewTabState extends State<ReviewTab> {
+  static const _few = 5;
+  bool _all = false;
 
   @override
   Widget build(BuildContext context) {
     final app = context.watch<AppState>(), t = Theme.of(context), m = app.memory, today = app.today;
-    final due = m.due(app.quran, today);
+    final due = m.due(app.quran, today), shown = _all ? due : due.take(_few).toList();
     final later = [for (final h in m.holds.values) if (h.due > today) h.due]..sort();
     final words = m.sessions.fold(0, (a, s) => a + s.good);
     Widget stat(int n, String key) => Expanded(
@@ -49,9 +56,14 @@ class ReviewTab extends StatelessWidget {
           Card(
             clipBehavior: Clip.antiAlias,
             child: Column(children: [
-              for (final (i, r) in due.indexed) ...[if (i > 0) const Divider(), _Due(r)],
+              for (final (i, r) in shown.indexed) ...[if (i > 0) const Divider(), _Due(r)],
             ]),
           ),
+          if (shown.length < due.length)
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: TextButton(onPressed: () => setState(() => _all = true), child: Text(context.t('show_rest', {'n': due.length - shown.length}))),
+            ),
         ],
       ]),
     );

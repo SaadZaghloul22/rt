@@ -75,8 +75,8 @@ List<String> spellings(String u) {
   for (final f in forms) {
     final k = heardKey(f);
     out.add(k);
-    if (k.endsWith('ت')) out.add('${k.substring(0, k.length - 1)}ه');
-    if (k.endsWith('ا') && k.length > 2) out.add('${k.substring(0, k.length - 1)}ي');
+    if (k.endsWith('ت')) out.add(_join(k.substring(0, k.length - 1), 'ه'));
+    if (k.endsWith('ا') && k.length > 2) out.add(_join(k.substring(0, k.length - 1), 'ي'));
   }
   return out.toList();
 }

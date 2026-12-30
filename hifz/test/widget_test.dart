@@ -123,7 +123,9 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.textContaining('333 كلمة'), findsOneWidget);
     await tester.tap(find.byKey(const Key('sheet-go')));
-    await tester.pump(const Duration(milliseconds: 600));
+    for (var i = 0; i < 12; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
     expect(find.byType(RecitalScreen), findsOneWidget);
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox());

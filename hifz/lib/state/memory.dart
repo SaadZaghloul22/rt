@@ -149,7 +149,7 @@ class Memory {
   int get heldCount => holds.values.where((h) => h.step >= 1).length;
   int dueCount(int day) => holds.values.where((h) => h.due <= day).length;
 
-  /// The verses to review by [day], joined into passages of a comfortable length.
+  /// The verses to review by [day], joined into passages of a comfortable length, the weakest first.
   List<Range> due(Quran q, int day, {int most = 180}) {
     final keys = [for (final e in holds.entries) if (e.value.due <= day) e.key]..sort();
     final out = <Range>[];
@@ -163,7 +163,9 @@ class Memory {
         out.add(Range(s, a, a));
       }
     }
-    return out;
+    int weakest(Range r) => [for (var a = r.from; a <= r.to; a++) holds[key(r.s, a)]?.step ?? gaps.length].reduce((a, b) => a < b ? a : b);
+    final order = {for (final (i, r) in out.indexed) r: (weakest(r), i)};
+    return out..sort((a, b) => order[a]!.$1 != order[b]!.$1 ? order[a]!.$1 - order[b]!.$1 : order[a]!.$2 - order[b]!.$2);
   }
 
   /// Weak words, the most repeated first.

@@ -39,7 +39,7 @@ class _Slip extends StatelessWidget {
   Widget build(BuildContext context) {
     final app = context.watch<AppState>(), t = Theme.of(context), tones = Tones.of(context);
     final words = app.quran.sura(at.s).words(at.ayah), i = at.index.clamp(0, words.length - 1);
-    final a = i > 3 ? i - 3 : 0, b = i + 4 < words.length ? i + 4 : words.length;
+    final a = i > 2 ? i - 2 : 0, b = i + 3 < words.length ? i + 3 : words.length;
     final style = TextStyle(fontFamily: quranFont, fontSize: 24, height: 2, color: t.colorScheme.onSurface);
     return Card(
       clipBehavior: Clip.antiAlias,
@@ -51,8 +51,10 @@ class _Slip extends StatelessWidget {
             Text.rich(
               TextSpan(children: [
                 if (a > 0) const TextSpan(text: '… '),
-                for (var k = a; k < b; k++)
-                  TextSpan(text: '${words[k].plain}${k + 1 < b ? ' ' : ''}', style: k == i ? TextStyle(color: tones.bad, backgroundColor: tones.badBg) : null),
+                for (var k = a; k < b; k++) ...[
+                  TextSpan(text: words[k].plain, style: k == i ? TextStyle(color: tones.bad, backgroundColor: tones.badBg) : null),
+                  if (k + 1 < b) const TextSpan(text: ' '),
+                ],
                 if (b < words.length) const TextSpan(text: ' …'),
               ]),
               textDirection: TextDirection.rtl,

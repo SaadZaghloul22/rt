@@ -30,7 +30,7 @@ export function spellings(u) {
     add(c[i]);
   }
   const out = new Set();
-  for (const f of forms) { const k = key(f); out.add(k); if (/ت$/.test(k)) out.add(k.slice(0, -1) + 'ه'); if (/ا$/.test(k) && k.length > 2) out.add(k.slice(0, -1) + 'ي'); }
+  for (const f of forms) { const k = key(f); out.add(k); if (/ت$/.test(k)) out.add(join(k.slice(0, -1), 'ه')); if (/ا$/.test(k) && k.length > 2) out.add(join(k.slice(0, -1), 'ي')); }
   return [...out];
 }
 
