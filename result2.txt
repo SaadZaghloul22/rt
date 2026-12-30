@@ -1,0 +1,11 @@
+[0;93m2026-12-30 07:26:01.462393178 [W:onnxruntime:onnxruntime-node, device_discovery.cc:95 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
+Husary_128kbps 12 passages
+Alafasy_128kbps 12 passages
+Abdul_Basit_Murattal_192kbps 12 passages
+Mohammad_al_Tablaway_128kbps 12 passages
+khalefa_al_tunaiji_64kbps 12 passages
+Ghamadi_40kbps 12 passages
+Hani_Rifai_192kbps 12 passages
+Parhizgar_48kbps 12 passages
+MaherAlMuaiqly128kbps 12 passages
+Muhammad_Ayyoub_128kbps 12 passages
