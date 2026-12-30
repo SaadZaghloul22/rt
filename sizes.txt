@@ -1,0 +1,9 @@
+total 101320
+drwxr-xr-x  2 runner runner     4096 Dec 30 08:02 .
+drwxr-xr-x 11 runner runner     4096 Dec 30 08:02 ..
+-rw-r--r--  1 runner runner      338 Dec 30 08:02 SHA256SUMS
+-rw-r--r--  1 runner runner     1818 Dec 30 08:02 TANZIL-NOTICE.txt
+-rw-r--r--  1 runner runner 88307366 Dec 30 08:02 fastconformer_full_mixed.onnx
+-rw-r--r--  1 runner runner  3186385 Dec 30 08:02 quran.json
+-rw-r--r--  1 runner runner 12211783 Dec 30 08:02 quran_ctc_tokens.json
+-rw-r--r--  1 runner runner    21062 Dec 30 08:02 vocab.json

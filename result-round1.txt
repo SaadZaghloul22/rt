@@ -1,0 +1,169 @@
+[0;93m2026-12-30 07:04:47.960638631 [W:onnxruntime:onnxruntime-node, device_discovery.cc:95 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
+verse sample {"surah":2,"ayah":1,"text_uthmani":"بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ الٓمٓ","text_clean":"بسم الله الرحمن الرحيم الم","surah_name":"سُورَةُ البَقَرَةِ","surah_name_en":"Al-Baqara"}
+Minshawy_Teacher_128kbps 2:59 | فبدل الذين ظلموا قولا غير الذي قيل لهم فانزلنا علي الذين ظلموا رجزا من السماء بما كانوا يفسقون | heard | لوا الذييل لهمبدل الينموا قولر الذييل لهم فنزلنا علي الذين ظلموا رجزا منماء فانزلنا علي الذين ظلموا رجزا من السماء بما كانوا يفسقون
+Minshawy_Teacher_128kbps 24:24 | يوم تشهد عليهم السنتهم وايديهم وارجلهم بما كانوا يعملون | heard | يم يوم تشهد عليهم السنتهم وايديهم وارجلهم بما كانوا يعملون
+done Minshawy_Teacher_128kbps 61.5 min of sound 3.2 min of work
+Husary_Muallim_128kbps 5:21 | يقوم ادخلوا الارض المقدسه التي كتب الله لكم ولا ترتدوا علي ادباركم فتنقلبوا خسرين | heard | يا قوم ادخلوا الارض المقدسه التي كتب الله لكم ولا ترتدوا علي ادباركم فتنقلبوا خاسرين
+Husary_Muallim_128kbps 35:44 | اولم يسيروا في الارض فينظروا كيف كان عقبه الذين من قبلهم وكانوا اشد منهم قوه وما كان الله ليعجزهۥ من شيء في السموت ولا في الارض انهۥ كان عليما قديرا | heard | اولم يسيروا في الارض فينظروا كيف كان عاقبه الذين من قبلهم وكانوا اشد منهم قوه وما كان الله ليعجزه من شيء في السماوات ولا في الارض انه كان عليما قديرا
+done Husary_Muallim_128kbps 114.7 min of sound 5.6 min of work
+Abdul_Basit_Murattal_192kbps 26:62 | قال كلا ان معي ربي سيهدين | heard | قال كلا ان معي ربي سيهدين
+Abdul_Basit_Murattal_192kbps 83:1 | بسم الله الرحمن الرحيم ويل للمطففين | heard | ويل للمطففين
+done Abdul_Basit_Murattal_192kbps 143.7 min of sound 7.2 min of work
+Mohammad_al_Tablaway_128kbps 40:4 | ما يجدل في ءايت الله الا الذين كفروا فلا يغررك تقلبهم في البلد | heard | ما يجادل في ايات الله الا الذين كفروا فلا يغررك تقلبهم في البلاد
+Mohammad_al_Tablaway_128kbps 11:8 | ولئن اخرنا عنهم العذاب الي امه معدوده ليقولن ما يحبسهۥ الا يوم ياتيهم ليس مصروفا عنهم وحاق بهم ما كانوا بهۦ يستهزءون | heard | ولئن اخرنا عنهم العذاب الي امه معدوده ليقولن ما يحبسه الا يوم ياتيهم ليس مصروف عنهم وحاق بهم ما كانوا به يستهزئون
+done Mohammad_al_Tablaway_128kbps 170.7 min of sound 8.6 min of work
+khalefa_al_tunaiji_64kbps 32:11 | قل يتوفيكم ملك الموت الذي وكل بكم ثم الي ربكم ترجعون | heard | قل يتوفاكم ملك الموت الذي وكل بكم ثم الي ربكم ترجعون
+khalefa_al_tunaiji_64kbps 2:268 | الشيطن يعدكم الفقر ويامركم بالفحشاء والله يعدكم مغفره منه وفضلا والله وسع عليم | heard | الشيطان يعدكم الفقر ويامركم بالفحشاء والله يعدكم مغفره منه وفضلا والله واسع عليم
+done khalefa_al_tunaiji_64kbps 198.7 min of sound 10.1 min of work
+Menshawi_32kbps 58:3 | والذين يظهرون من نسائهم ثم يعودون لما قالوا فتحرير رقبه من قبل ان يتماسا ذلكم توعظون بهۦ والله بما تعملون خبير | heard | والذين يطهرون من نسائهم ثم يعودون لما قالوا فتحرموا رقد من قبل ان يتماافا ذلكم توعدون به والله بما تعملون خبير
+Menshawi_32kbps 21:28 | يعلم ما بين ايديهم وما خلفهم ولا يشفعون الا لمن ارتضي وهم من خشيتهۦ مشفقون | heard | يعلم ما بين ايديهم وما خلفهم ولا يشفعون الا لمن قضي وهم من خشده مشفقون
+done Menshawi_32kbps 226.7 min of sound 11.6 min of work
+warsh/warsh_yassin_al_jazaery_64kbps 20:72 | قالوا لن نؤثرك علي ما جاءنا من البينت والذي فطرنا فاقض ما انت قاض انما تقضي هذه الحيوه الدنيا | heard | قالوا لن نؤثرك علي ما جاءنا من البينات والذي فطرنا فاقض ما انت قاض انما تقضي هذه الحياه الدنيا
+warsh/warsh_yassin_al_jazaery_64kbps 18:30 | ان الذين ءامنوا وعملوا الصلحت انا لا نضيع اجر من احسن عملا | heard | ان الذين امنوا وعملوا الصالحات انا لا نضيع اجر من احسن عملا
+done warsh/warsh_yassin_al_jazaery_64kbps 261.0 min of sound 13.4 min of work
+
+ALL clean: 180 verses, 2176 words
+  correct word blamed 3.2% | unsure 0.7% | verse fully right 73.3%
+  skipped word caught 98.3% | wrong word caught 91.0% (+7.3% unsure) | added word caught 95.0%
+
+Minshawy_Teacher_128kbps clean: 30 verses, 398 words
+  correct word blamed 8.3% | unsure 1.0% | verse fully right 10.0%
+  skipped word caught 93.3% | wrong word caught 100.0% (+0.0% unsure) | added word caught 93.3%
+
+ALL phone: 180 verses, 2176 words
+  correct word blamed 3.0% | unsure 0.5% | verse fully right 71.7%
+  skipped word caught 98.3% | wrong word caught 96.7% (+2.2% unsure) | added word caught 97.2%
+
+Minshawy_Teacher_128kbps phone: 30 verses, 398 words
+  correct word blamed 7.8% | unsure 0.8% | verse fully right 6.7%
+  skipped word caught 96.7% | wrong word caught 93.3% (+0.0% unsure) | added word caught 93.3%
+
+ALL noisy: 180 verses, 2176 words
+  correct word blamed 2.8% | unsure 0.5% | verse fully right 73.3%
+  skipped word caught 98.3% | wrong word caught 92.2% (+5.0% unsure) | added word caught 95.6%
+
+Minshawy_Teacher_128kbps noisy: 30 verses, 398 words
+  correct word blamed 7.5% | unsure 0.8% | verse fully right 10.0%
+  skipped word caught 93.3% | wrong word caught 93.3% (+3.3% unsure) | added word caught 93.3%
+
+ALL fast: 180 verses, 2176 words
+  correct word blamed 3.5% | unsure 0.5% | verse fully right 75.6%
+  skipped word caught 99.4% | wrong word caught 92.7% (+5.6% unsure) | added word caught 96.1%
+
+Minshawy_Teacher_128kbps fast: 30 verses, 398 words
+  correct word blamed 9.8% | unsure 0.8% | verse fully right 26.7%
+  skipped word caught 100.0% | wrong word caught 96.7% (+0.0% unsure) | added word caught 100.0%
+
+Husary_Muallim_128kbps clean: 30 verses, 374 words
+  correct word blamed 0.0% | unsure 0.0% | verse fully right 83.3%
+  skipped word caught 100.0% | wrong word caught 93.3% (+3.3% unsure) | added word caught 100.0%
+
+Husary_Muallim_128kbps phone: 30 verses, 374 words
+  correct word blamed 0.0% | unsure 0.0% | verse fully right 83.3%
+  skipped word caught 96.7% | wrong word caught 96.7% (+3.3% unsure) | added word caught 100.0%
+
+Husary_Muallim_128kbps noisy: 30 verses, 374 words
+  correct word blamed 0.0% | unsure 0.0% | verse fully right 80.0%
+  skipped word caught 96.7% | wrong word caught 93.3% (+6.7% unsure) | added word caught 100.0%
+
+Husary_Muallim_128kbps fast: 30 verses, 374 words
+  correct word blamed 0.0% | unsure 0.0% | verse fully right 83.3%
+  skipped word caught 100.0% | wrong word caught 96.7% (+3.3% unsure) | added word caught 100.0%
+
+Abdul_Basit_Murattal_192kbps clean: 30 verses, 345 words
+  correct word blamed 2.6% | unsure 0.0% | verse fully right 83.3%
+  skipped word caught 100.0% | wrong word caught 86.2% (+13.8% unsure) | added word caught 93.3%
+
+Abdul_Basit_Murattal_192kbps phone: 30 verses, 345 words
+  correct word blamed 2.3% | unsure 0.0% | verse fully right 86.7%
+  skipped word caught 100.0% | wrong word caught 96.7% (+3.3% unsure) | added word caught 96.7%
+
+Abdul_Basit_Murattal_192kbps noisy: 30 verses, 345 words
+  correct word blamed 2.3% | unsure 0.0% | verse fully right 86.7%
+  skipped word caught 100.0% | wrong word caught 93.3% (+3.3% unsure) | added word caught 93.3%
+
+Abdul_Basit_Murattal_192kbps fast: 30 verses, 345 words
+  correct word blamed 2.3% | unsure 0.0% | verse fully right 86.7%
+  skipped word caught 100.0% | wrong word caught 86.7% (+13.3% unsure) | added word caught 96.7%
+
+Mohammad_al_Tablaway_128kbps clean: 30 verses, 332 words
+  correct word blamed 2.4% | unsure 0.3% | verse fully right 90.0%
+  skipped word caught 100.0% | wrong word caught 93.3% (+6.7% unsure) | added word caught 93.3%
+
+Mohammad_al_Tablaway_128kbps phone: 30 verses, 332 words
+  correct word blamed 2.4% | unsure 0.3% | verse fully right 86.7%
+  skipped word caught 100.0% | wrong word caught 100.0% (+0.0% unsure) | added word caught 96.7%
+
+Mohammad_al_Tablaway_128kbps noisy: 30 verses, 332 words
+  correct word blamed 2.4% | unsure 0.9% | verse fully right 90.0%
+  skipped word caught 100.0% | wrong word caught 93.3% (+6.7% unsure) | added word caught 93.3%
+
+Mohammad_al_Tablaway_128kbps fast: 30 verses, 332 words
+  correct word blamed 2.4% | unsure 0.6% | verse fully right 86.7%
+  skipped word caught 100.0% | wrong word caught 93.3% (+6.7% unsure) | added word caught 93.3%
+
+khalefa_al_tunaiji_64kbps clean: 30 verses, 358 words
+  correct word blamed 1.1% | unsure 0.6% | verse fully right 90.0%
+  skipped word caught 96.7% | wrong word caught 82.8% (+10.3% unsure) | added word caught 100.0%
+
+khalefa_al_tunaiji_64kbps phone: 30 verses, 358 words
+  correct word blamed 1.1% | unsure 0.6% | verse fully right 90.0%
+  skipped word caught 100.0% | wrong word caught 96.7% (+3.3% unsure) | added word caught 100.0%
+
+khalefa_al_tunaiji_64kbps noisy: 30 verses, 358 words
+  correct word blamed 1.1% | unsure 0.3% | verse fully right 90.0%
+  skipped word caught 100.0% | wrong word caught 86.7% (+6.7% unsure) | added word caught 100.0%
+
+khalefa_al_tunaiji_64kbps fast: 30 verses, 358 words
+  correct word blamed 1.1% | unsure 0.3% | verse fully right 90.0%
+  skipped word caught 100.0% | wrong word caught 93.1% (+6.9% unsure) | added word caught 100.0%
+
+Menshawi_32kbps clean: 30 verses, 369 words
+  correct word blamed 4.3% | unsure 2.2% | verse fully right 83.3%
+  skipped word caught 100.0% | wrong word caught 90.0% (+10.0% unsure) | added word caught 90.0%
+
+Menshawi_32kbps phone: 30 verses, 369 words
+  correct word blamed 4.1% | unsure 1.4% | verse fully right 76.7%
+  skipped word caught 96.7% | wrong word caught 96.7% (+3.3% unsure) | added word caught 96.7%
+
+Menshawi_32kbps noisy: 30 verses, 369 words
+  correct word blamed 3.0% | unsure 1.1% | verse fully right 83.3%
+  skipped word caught 100.0% | wrong word caught 93.3% (+3.3% unsure) | added word caught 93.3%
+
+Menshawi_32kbps fast: 30 verses, 369 words
+  correct word blamed 4.6% | unsure 1.1% | verse fully right 80.0%
+  skipped word caught 96.7% | wrong word caught 90.0% (+3.3% unsure) | added word caught 86.7%
+
+warsh clean: 30 verses, 438 words
+  correct word blamed 0.0% | unsure 0.0% | verse fully right 90.0%
+  skipped word caught 96.7% | wrong word caught 93.3% (+6.7% unsure) | added word caught 100.0%
+
+warsh/warsh_yassin_al_jazaery_64kbps clean: 30 verses, 438 words
+  correct word blamed 0.0% | unsure 0.0% | verse fully right 90.0%
+  skipped word caught 96.7% | wrong word caught 93.3% (+6.7% unsure) | added word caught 100.0%
+
+warsh phone: 30 verses, 438 words
+  correct word blamed 0.0% | unsure 0.2% | verse fully right 90.0%
+  skipped word caught 100.0% | wrong word caught 93.3% (+3.3% unsure) | added word caught 100.0%
+
+warsh/warsh_yassin_al_jazaery_64kbps phone: 30 verses, 438 words
+  correct word blamed 0.0% | unsure 0.2% | verse fully right 90.0%
+  skipped word caught 100.0% | wrong word caught 93.3% (+3.3% unsure) | added word caught 100.0%
+
+warsh noisy: 30 verses, 438 words
+  correct word blamed 0.0% | unsure 0.9% | verse fully right 86.7%
+  skipped word caught 100.0% | wrong word caught 93.3% (+6.7% unsure) | added word caught 100.0%
+
+warsh/warsh_yassin_al_jazaery_64kbps noisy: 30 verses, 438 words
+  correct word blamed 0.0% | unsure 0.9% | verse fully right 86.7%
+  skipped word caught 100.0% | wrong word caught 93.3% (+6.7% unsure) | added word caught 100.0%
+
+warsh fast: 30 verses, 438 words
+  correct word blamed 0.0% | unsure 0.7% | verse fully right 90.0%
+  skipped word caught 100.0% | wrong word caught 90.0% (+6.7% unsure) | added word caught 100.0%
+
+warsh/warsh_yassin_al_jazaery_64kbps fast: 30 verses, 438 words
+  correct word blamed 0.0% | unsure 0.7% | verse fully right 90.0%
+  skipped word caught 100.0% | wrong word caught 90.0% (+6.7% unsure) | added word caught 100.0%
+
+speed: 0.051 s of work per second of sound
