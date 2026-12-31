@@ -58,6 +58,8 @@ void main() {
 
     await tester.scrollUntilVisible(find.byKey(const Key('save-case')), 200,
         scrollable: find.descendant(of: find.byKey(const Key('result-list')), matching: find.byType(Scrollable)).first);
+    await tester.ensureVisible(find.byKey(const Key('save-case')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('save-case')));
     await tester.pump();
     expect(app.saved.length, 1);
