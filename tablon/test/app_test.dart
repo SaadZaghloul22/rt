@@ -5,6 +5,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:tablon/core/say.dart';
+import 'package:tablon/data/cases.dart';
 import 'package:tablon/data/exam.dart';
 import 'package:tablon/data/lamps.dart';
 import 'package:tablon/main.dart';
@@ -49,6 +51,61 @@ void main() {
     for (final f in Cluster.possibleFaults) {
       expect(lampOf(f).id, f);
     }
+  });
+
+  test('both wordings are complete, and only the Egyptian one is Egyptian', () {
+    addTearDown(() => Dialect.egyptian.value = true);
+    List<String> all() => [
+          for (final l in lamps) ...[l.name, l.meaning, l.action],
+          for (final c in lampCases) ...[c.title, c.why, c.todo],
+          for (final u in Urgency.values) u.label,
+        ];
+    Dialect.egyptian.value = true;
+    final eg = all();
+    Dialect.egyptian.value = false;
+    final ar = all();
+    expect(ar.length, eg.length);
+    final egyptian = RegExp(r'(^|[ .،:«(])(مش|إيه|بتاع|بتاعة|دي|ده|وإنت|عشان|لسه|عربية|العربية|عربيتك|أقف|دوس|مية|الموتور|كاوتش|الكاوتش|منوّرة|بتنوّر|هيبقى|متكمّلش|اكشف)([ .،:»)]|$)');
+    for (final (i, t) in ar.indexed) {
+      expect(egyptian.hasMatch(t), isFalse, reason: t);
+      expect(t.trim(), isNotEmpty);
+      expect(eg[i].trim(), isNotEmpty);
+    }
+    expect(lamps.map((l) => l.name).toSet().length, lamps.length);
+    for (final c in lampCases) {
+      expect(c.show.map(lampOf), isNotEmpty);
+    }
+    expect(lampCases.map((c) => c.id).toSet().length, lampCases.length);
+  });
+
+  test('phones in Egypt start in Egyptian, others in plain Arabic, and a choice is kept', () async {
+    addTearDown(() => Dialect.egyptian.value = true);
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    Dialect.init(prefs, country: 'EG');
+    expect(Dialect.egyptian.value, isTrue);
+    Dialect.init(prefs, country: 'SA');
+    expect(Dialect.egyptian.value, isFalse);
+    Dialect.init(prefs);
+    expect(say('أ', 'ب'), 'ب');
+    Dialect.set(true);
+    await Future<void>.delayed(Duration.zero);
+    Dialect.init(prefs, country: 'SA');
+    expect(Dialect.egyptian.value, isTrue);
+  });
+
+  test('every lamp can be found by its shape, and a colour never hides all of them', () {
+    final reachable = {for (final s in Shape.values) ...findLamps(shape: s).lamps.map((l) => l.id)};
+    expect(reachable, {for (final l in lamps) l.id});
+    for (final c in LampColor.values) {
+      for (final s in Shape.values) {
+        expect(findLamps(color: c, shape: s).lamps, isNotEmpty);
+      }
+    }
+    expect(findLamps(color: LampColor.red, shape: Shape.liquid).lamps.map((l) => l.id), ['oil', 'temp']);
+    final person = findLamps(color: LampColor.blue, shape: Shape.person);
+    expect(person.otherColor, isTrue);
+    expect(findLamps().lamps.length, lamps.length);
   });
 
   test('starting: needs the brake, then the self-test clears', () {
@@ -204,6 +261,27 @@ void main() {
       expect(find.byKey(const Key('lamp-tpms')), findsNothing);
       await tapKey('lamp-oil');
       expect(find.textContaining('اطفي الموتور على طول'), findsOneWidget);
+      await t.binding.handlePopRoute();
+      await settle(t);
+
+      await tapKey('open-finder');
+      await settle(t);
+      await tapKey('color-red');
+      await tapKey('shape-liquid');
+      await t.scrollUntilVisible(find.byKey(const Key('found-oil')), 80, scrollable: find.byType(Scrollable).first);
+      expect(find.byKey(const Key('found-washer')), findsNothing);
+      await t.tap(find.byKey(const Key('found-oil')));
+      await settle(t);
+      expect(find.text('زيت الموتور مش بيوصل بالضغط الكافي.'), findsOneWidget);
+      await t.binding.handlePopRoute();
+      await settle(t);
+      await t.binding.handlePopRoute();
+      await settle(t);
+      await tapKey('open-cases');
+      await settle(t);
+      await tapKey('case-flicker');
+      await settle(t);
+      expect(find.textContaining('أصابع البطارية مرخية'), findsOneWidget);
       await t.binding.handlePopRoute();
       await settle(t);
 

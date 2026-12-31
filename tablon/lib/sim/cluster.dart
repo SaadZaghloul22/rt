@@ -2,6 +2,8 @@ import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 
+import '../core/say.dart';
+
 enum Power { off, on, cranking, running }
 
 enum Gear {
@@ -94,17 +96,17 @@ class Cluster extends ChangeNotifier {
   String? pressStart() {
     switch (power) {
       case Power.off:
-        if (gear != Gear.p && gear != Gear.n) return 'لازم الفتيس يبقى على P أو N عشان تدوّر.';
+        if (gear != Gear.p && gear != Gear.n) return say('لازم الفتيس يبقى على P أو N عشان تدوّر.', 'يجب أن يكون القير على P أو N لتشغيل السيارة.');
         _sinceOn = 0;
         power = brake ? Power.cranking : Power.on;
         _crank = 0;
         notifyListeners();
-        return brake ? null : 'الكهربا اشتغلت بس. عشان تدوّر الموتور: دوس فرامل وبعدين START.';
+        return brake ? null : say('الكهربا اشتغلت بس. عشان تدوّر الموتور: دوس فرامل وبعدين START.', 'اشتغلت الكهرباء فقط. لتشغيل المحرك: اضغط الفرامل ثم START.');
       case Power.on:
         if (!brake) {
           power = Power.off;
         } else {
-          if (gear != Gear.p && gear != Gear.n) return 'لازم الفتيس يبقى على P أو N عشان تدوّر.';
+          if (gear != Gear.p && gear != Gear.n) return say('لازم الفتيس يبقى على P أو N عشان تدوّر.', 'يجب أن يكون القير على P أو N لتشغيل السيارة.');
           power = Power.cranking;
           _crank = 0;
         }
@@ -113,7 +115,7 @@ class Cluster extends ChangeNotifier {
       case Power.cranking:
         return null;
       case Power.running:
-        if (speed > 1) return 'أقف الأول، وبعدين اطفي الموتور.';
+        if (speed > 1) return say('أقف الأول، وبعدين اطفي الموتور.', 'قف أولًا ثم أطفئ المحرك.');
         power = Power.off;
         gas = false;
         notifyListeners();
@@ -124,10 +126,10 @@ class Cluster extends ChangeNotifier {
   /// Why the lever did not move, or null when it did.
   String? shift(Gear to) {
     if (to == gear) return null;
-    if (power == Power.off) return 'شغّل الكهربا الأول.';
-    if (gear == Gear.p && !brake) return 'دوس فرامل عشان تخرج من P.';
-    if ((to == Gear.p || to == Gear.r) && speed > 3) return 'أقف خالص قبل ${to.label}.';
-    if (to == Gear.d && gear == Gear.r && speed > 3) return 'أقف خالص قبل D.';
+    if (power == Power.off) return say('شغّل الكهربا الأول.', 'شغّل الكهرباء أولًا.');
+    if (gear == Gear.p && !brake) return say('دوس فرامل عشان تخرج من P.', 'اضغط الفرامل لتخرج من P.');
+    if ((to == Gear.p || to == Gear.r) && speed > 3) return say('أقف خالص قبل ${to.label}.', 'قف تمامًا قبل ${to.label}.');
+    if (to == Gear.d && gear == Gear.r && speed > 3) return say('أقف خالص قبل D.', 'قف تمامًا قبل D.');
     gear = to;
     _step = 0;
     notifyListeners();

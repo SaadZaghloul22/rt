@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 
+import '../core/say.dart';
 import '../data/lamps.dart';
+import '../kit/kit.dart';
 import '../widgets/lamp_icon.dart';
+import 'finder_screen.dart';
 
 class LampsScreen extends StatefulWidget {
   const LampsScreen({super.key});
@@ -20,9 +23,40 @@ class _LampsScreenState extends State<LampsScreen> {
       bottom: false,
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         const Padding(
-          padding: EdgeInsets.fromLTRB(18, 10, 18, 2),
+          padding: EdgeInsets.fromLTRB(18, 10, 18, 0),
           child: Text('معنى لمبات الطبلون', style: TextStyle(fontSize: 24, fontWeight: FontWeight.w800, color: Tones.text)),
         ),
+        const Padding(
+          padding: EdgeInsets.symmetric(horizontal: 18),
+          child: Text('التابلوه • الدشبول • عدادات السيارة', style: TextStyle(fontSize: 13.5, color: Tones.soft)),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(14, 10, 14, 2),
+          child: IntrinsicHeight(
+            child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              Expanded(
+                child: _Door(
+                  key: const Key('open-finder'),
+                  icon: Icons.search_rounded,
+                  color: const Color(0xFFFFB020),
+                  text: say('نوّرت عندي لمبة', 'أضاءت عندي لمبة'),
+                  onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const FinderScreen())),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: _Door(
+                  key: const Key('open-cases'),
+                  icon: Icons.car_repair_rounded,
+                  color: const Color(0xFF4AA3FF),
+                  text: say('مشاكل بتحصل كتير', 'مشاكل شائعة'),
+                  onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const CasesScreen())),
+                ),
+              ),
+            ]),
+          ),
+        ),
+        const Padding(padding: EdgeInsets.symmetric(horizontal: 14), child: RateCard()),
         SingleChildScrollView(
           scrollDirection: Axis.horizontal,
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
@@ -80,4 +114,30 @@ class _LampsScreenState extends State<LampsScreen> {
       ]),
     );
   }
+}
+
+class _Door extends StatelessWidget {
+  final IconData icon;
+  final Color color;
+  final String text;
+  final VoidCallback onTap;
+  const _Door({super.key, required this.icon, required this.color, required this.text, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) => Material(
+        color: Tones.raised,
+        borderRadius: BorderRadius.circular(16),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(16),
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+            child: Row(children: [
+              Icon(icon, color: color, size: 26),
+              const SizedBox(width: 8),
+              Expanded(child: Text(text, style: const TextStyle(fontSize: 15, height: 1.35, fontWeight: FontWeight.w800, color: Tones.text))),
+            ]),
+          ),
+        ),
+      );
 }

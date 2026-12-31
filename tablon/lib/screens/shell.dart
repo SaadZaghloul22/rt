@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../ads/ads.dart';
+import '../core/say.dart';
 import '../sim/cluster.dart';
 import '../widgets/lamp_icon.dart';
 import 'exam_screen.dart';
@@ -44,10 +45,10 @@ class _ShellState extends State<Shell> {
             Ads.onBreak();
             setState(() => _tab = i);
           },
-          destinations: const [
-            NavigationDestination(key: Key('tab-sim'), icon: Icon(Icons.speed_rounded), label: 'الطبلون'),
-            NavigationDestination(key: Key('tab-lamps'), icon: Icon(Icons.lightbulb_outline_rounded), label: 'اللمبات'),
-            NavigationDestination(key: Key('tab-exam'), icon: Icon(Icons.quiz_outlined), label: 'امتحن نفسك'),
+          destinations: [
+            const NavigationDestination(key: Key('tab-sim'), icon: Icon(Icons.speed_rounded), label: 'الطبلون'),
+            const NavigationDestination(key: Key('tab-lamps'), icon: Icon(Icons.lightbulb_outline_rounded), label: 'اللمبات'),
+            NavigationDestination(key: const Key('tab-exam'), icon: const Icon(Icons.quiz_outlined), label: say('امتحن نفسك', 'اختبر نفسك')),
           ],
         ),
       );

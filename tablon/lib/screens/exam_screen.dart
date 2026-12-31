@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../core/say.dart';
 import '../ads/ads.dart';
 import '../data/exam.dart';
 import '../kit/kit.dart';
@@ -72,18 +73,18 @@ class _ExamScreenState extends State<ExamScreen> {
     return ListView(padding: const EdgeInsets.fromLTRB(22, 30, 22, 20), children: [
       const Icon(Icons.car_repair_rounded, size: 92, color: Color(0xFFFFB020)),
       const SizedBox(height: 14),
-      const Text('لمبة نوّرت وإنت ماشي... تعرف تتصرف؟',
+      Text(say('لمبة نوّرت وإنت ماشي... تعرف تتصرف؟', 'أضاءت لمبة وأنت تقود... هل تعرف كيف تتصرف؟'),
           textAlign: TextAlign.center, style: TextStyle(fontSize: 25, height: 1.45, fontWeight: FontWeight.w800, color: Tones.text)),
       const SizedBox(height: 10),
-      const Text('10 أسئلة: تعرف اللمبة، وتقرر تقف ولا تكمّل. بعد كل سؤال هتعرف الصح وليه.',
+      Text(say('10 أسئلة: تعرف اللمبة، وتقرر تقف ولا تكمّل. بعد كل سؤال هتعرف الصح وليه.', '10 أسئلة: تعرف اللمبة وتقرر هل تقف أم تكمل. بعد كل سؤال تعرف الصحيح ولماذا.'),
           textAlign: TextAlign.center, style: TextStyle(fontSize: 16.5, height: 1.6, color: Tones.soft)),
       if (best != null)
         Padding(
           padding: const EdgeInsets.only(top: 14),
-          child: Text('أحسن نتيجة ليك: $best من 10', textAlign: TextAlign.center, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: _ok)),
+          child: Text(say('أحسن نتيجة ليك: $best من 10', 'أفضل نتيجة لك: $best من 10'), textAlign: TextAlign.center, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: _ok)),
         ),
       const SizedBox(height: 26),
-      FilledButton(key: const Key('begin'), onPressed: _begin, child: const Text('ابدأ الامتحان')),
+      FilledButton(key: const Key('begin'), onPressed: _begin, child: Text(say('ابدأ الامتحان', 'ابدأ الاختبار'))),
       const RateCard(),
     ]);
   }
@@ -95,7 +96,7 @@ class _ExamScreenState extends State<ExamScreen> {
             Row(children: [
               Text('سؤال ${_index + 1} من $total', style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: Tones.soft)),
               const Spacer(),
-              Text('صح: $_score', style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: _ok)),
+              Text(say('صح: $_score', 'صحيح: $_score'), style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: _ok)),
             ]),
             const SizedBox(height: 12),
             Container(
@@ -123,7 +124,7 @@ class _ExamScreenState extends State<ExamScreen> {
             padding: const EdgeInsets.fromLTRB(18, 2, 18, 12),
             child: SizedBox(
               width: double.infinity,
-              child: FilledButton(key: const Key('next'), onPressed: _next, child: Text(_index == total - 1 ? 'شوف النتيجة' : 'اللي بعده')),
+              child: FilledButton(key: const Key('next'), onPressed: _next, child: Text(_index == total - 1 ? say('شوف النتيجة', 'عرض النتيجة') : say('اللي بعده', 'التالي'))),
             ),
           ),
       ]);
@@ -159,10 +160,10 @@ class _ExamScreenState extends State<ExamScreen> {
 
   Widget _result(int total) {
     final text = switch (_score) {
-      >= 9 => 'أسطى! الميكانيكي هيسألك إنت.',
-      >= 7 => 'كويس جدًا، عربيتك في إيد أمينة.',
-      >= 5 => 'ماشي الحال، بس راجع اللمبات الحمرا.',
-      _ => 'ادخل على «اللمبات» وارجع تاني، دي ممكن تنقذ الموتور.',
+      >= 9 => say('أسطى! الميكانيكي هيسألك إنت.', 'خبير! الميكانيكي سيسألك أنت.'),
+      >= 7 => say('كويس جدًا، عربيتك في إيد أمينة.', 'ممتاز، سيارتك في يد أمينة.'),
+      >= 5 => say('ماشي الحال، بس راجع اللمبات الحمرا.', 'لا بأس، لكن راجع اللمبات الحمراء.'),
+      _ => say('ادخل على «اللمبات» وارجع تاني، دي ممكن تنقذ الموتور.', 'راجع صفحة «اللمبات» ثم أعد الاختبار، فقد تنقذ محرك سيارتك.'),
     };
     return ListView(padding: const EdgeInsets.fromLTRB(22, 40, 22, 20), children: [
       Text('$_score من $total',
@@ -178,7 +179,7 @@ class _ExamScreenState extends State<ExamScreen> {
           Ads.onBreak();
           _begin();
         },
-        child: const Text('امتحان جديد'),
+        child: Text(say('امتحان جديد', 'اختبار جديد')),
       ),
       const RateCard(),
     ]);

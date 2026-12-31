@@ -13,6 +13,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../core/say.dart';
 import '../ads/ads.dart';
 import '../services/store_prompts.dart';
 
@@ -172,9 +173,9 @@ class RateCard extends StatelessWidget {
             decoration: BoxDecoration(color: scheme.surfaceContainerHighest, borderRadius: BorderRadius.circular(18)),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(title, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
-              const Text('تقييمك على Google Play يساعدنا نضيف محتوى أكتر.', style: TextStyle(fontSize: 13.5)),
+              Text(say('تقييمك على Google Play يساعدنا نضيف محتوى أكتر.', 'تقييمك على Google Play يساعدنا على إضافة محتوى أكثر.'), style: TextStyle(fontSize: 13.5)),
               Row(mainAxisAlignment: MainAxisAlignment.end, children: [
-                TextButton(onPressed: StorePrompts.closeCard, child: const Text('مش دلوقتي')),
+                TextButton(onPressed: StorePrompts.closeCard, child: Text(say('مش دلوقتي', 'لاحقًا'))),
                 TextButton(
                   onPressed: () async {
                     await StorePrompts.closeCard();
@@ -209,7 +210,7 @@ void showKitSettings(BuildContext context, {List<Widget> extra = const [], Strin
           ),
           ListTile(
             leading: const Icon(Icons.share_outlined),
-            title: const Text('شارك التطبيق مع أصحابك'),
+            title: Text(say('شارك التطبيق مع أصحابك', 'شارك التطبيق مع أصدقائك')),
             onTap: () => SharePlus.instance.share(ShareParams(text: '${info.shareLine}\n${info.storeUrl}')),
           ),
           const AdsPrivacyTile(),

@@ -6,10 +6,12 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../core/say.dart';
 import '../data/lamps.dart';
 import '../kit/kit.dart';
 import '../kit/sound.dart';
 import '../sim/cluster.dart';
+import '../widgets/dialect_tile.dart';
 import '../widgets/gauges.dart';
 import '../widgets/lamp_icon.dart';
 
@@ -117,7 +119,7 @@ class _SimScreenState extends State<SimScreen> with SingleTickerProviderStateMix
                   car.repair(lamp.id);
                   Navigator.of(context).pop();
                 },
-                child: const Text('صلّح العطل'),
+                child: Text(say('صلّح العطل', 'أصلح العطل')),
               )
             : lamp.id == 'fuel'
             ? FilledButton(
@@ -126,7 +128,7 @@ class _SimScreenState extends State<SimScreen> with SingleTickerProviderStateMix
                   car.set(() => car.fuel = 1);
                   Navigator.of(context).pop();
                 },
-                child: const Text('فوّل التانك'),
+                child: Text(say('فوّل التانك', 'املأ التانكي')),
               )
             : null,
       );
@@ -143,11 +145,13 @@ class _SimScreenState extends State<SimScreen> with SingleTickerProviderStateMix
               ),
               IconButton(
                 key: const Key('fault'),
-                tooltip: 'اعمل عطل مفاجئ',
+                tooltip: say('اعمل عطل مفاجئ', 'عطل مفاجئ'),
                 onPressed: () {
-                  if (!car.running) return _say('دوّر الموتور الأول، وبعدين جرّب عطل مفاجئ.');
+                  if (!car.running) return _say(say('دوّر الموتور الأول، وبعدين جرّب عطل مفاجئ.', 'شغّل المحرك أولًا ثم جرّب عطلًا مفاجئًا.'));
                   final f = car.breakSomething(_random);
-                  _say(f == null ? 'كل الأعطال منوّرة! اضغط على اللمبات وصلّحها.' : 'في لمبة نوّرت. اضغط عليها واعرف تعمل إيه.');
+                  _say(f == null
+                      ? say('كل الأعطال منوّرة! اضغط على اللمبات وصلّحها.', 'كل الأعطال مضيئة! اضغط على اللمبات وأصلحها.')
+                      : say('في لمبة نوّرت. اضغط عليها واعرف تعمل إيه.', 'أضاءت لمبة. اضغط عليها لتعرف ماذا تفعل.'));
                 },
                 icon: const Icon(Icons.car_crash_outlined, color: Tones.soft),
               ),
@@ -155,7 +159,7 @@ class _SimScreenState extends State<SimScreen> with SingleTickerProviderStateMix
                 valueListenable: Sfx.muted,
                 builder: (_, off, _) => IconButton(
                   key: const Key('mute'),
-                  tooltip: off ? 'شغّل الصوت' : 'اقفل الصوت',
+                  tooltip: off ? 'شغّل الصوت' : say('اقفل الصوت', 'أغلق الصوت'),
                   onPressed: () {
                     Sfx.muted.value = !off;
                     widget.prefs.setBool('muted', !off);
@@ -166,7 +170,7 @@ class _SimScreenState extends State<SimScreen> with SingleTickerProviderStateMix
               ),
               IconButton(
                 key: const Key('style'),
-                tooltip: 'غيّر شكل العدادات',
+                tooltip: say('غيّر شكل العدادات', 'تغيير شكل العدادات'),
                 onPressed: () {
                   setState(() => _style = (_style + 1) % DialStyle.all.length);
                   widget.prefs.setInt('style', _style);
@@ -176,7 +180,11 @@ class _SimScreenState extends State<SimScreen> with SingleTickerProviderStateMix
               IconButton(
                 key: const Key('settings'),
                 tooltip: 'الإعدادات',
-                onPressed: () => showKitSettings(context, about: 'لعبة للتعلم والتسلية، مش بتقرأ بيانات عربيتك.'),
+                onPressed: () => showKitSettings(
+                  context,
+                  extra: const [DialectTile()],
+                  about: say('لعبة للتعلم والتسلية، مش بتقرأ بيانات عربيتك.', 'لعبة للتعلم والتسلية، ولا تقرأ بيانات سيارتك.'),
+                ),
                 icon: const Icon(Icons.settings_rounded, color: Tones.soft),
               ),
             ]),
@@ -220,10 +228,10 @@ class _SimScreenState extends State<SimScreen> with SingleTickerProviderStateMix
       );
 
   String get _nextStep => switch (car.power) {
-        Power.off => 'دوس على الفرامل، وبعدين START.',
-        Power.on => 'الكهربا شغالة. دوس فرامل وبعدين START.',
-        Power.cranking => 'بيدوّر...',
-        Power.running => 'اضغط على أي لمبة منوّرة تعرف معناها.',
+        Power.off => say('دوس على الفرامل، وبعدين START.', 'اضغط الفرامل ثم START.'),
+        Power.on => say('الكهربا شغالة. دوس فرامل وبعدين START.', 'الكهرباء تعمل. اضغط الفرامل ثم START.'),
+        Power.cranking => say('بيدوّر...', 'يشتغل...'),
+        Power.running => say('اضغط على أي لمبة منوّرة تعرف معناها.', 'اضغط على أي لمبة مضيئة لتعرف معناها.'),
       };
 
   // The dashboard keeps its real left and right whatever the language.
@@ -280,12 +288,12 @@ class _SimScreenState extends State<SimScreen> with SingleTickerProviderStateMix
   Widget _switchGrid() => Padding(
           padding: const EdgeInsets.symmetric(horizontal: 10),
           child: Wrap(alignment: WrapAlignment.center, spacing: 8, runSpacing: 8, children: [
-            _switch('turn_left', 'شمال', car.left, car.toggleLeft),
+            _switch('turn_left', say('شمال', 'يسار'), car.left, car.toggleLeft),
             _switch('hazard', 'انتظار', car.hazard, () => car.set(() => car.hazard = !car.hazard)),
             _switch('turn_right', 'يمين', car.right, car.toggleRight),
-            _switch('low_beam', 'واطي', car.low, () => car.set(() => car.low = !car.low)),
+            _switch('low_beam', say('واطي', 'منخفض'), car.low, () => car.set(() => car.low = !car.low)),
             _switch('high_beam', 'عالي', car.high, () => car.set(() => car.high = !car.high)),
-            _switch('fog_front', 'شبورة', car.fog, () => car.set(() => car.fog = !car.fog)),
+            _switch('fog_front', say('شبورة', 'ضباب'), car.fog, () => car.set(() => car.fog = !car.fog)),
             _switch('seatbelt', 'الحزام', car.belt, () => car.set(() => car.belt = !car.belt)),
             _switch('door', 'الباب', car.doorOpen, () => car.set(() => car.doorOpen = !car.doorOpen)),
             _switch('handbrake', 'فرامل يد', car.handbrake, () => car.set(() => car.handbrake = !car.handbrake)),
@@ -326,7 +334,7 @@ class _SimScreenState extends State<SimScreen> with SingleTickerProviderStateMix
             child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
               _Pedal(
                 key: const Key('brake'),
-                label: car.brake ? 'ماسك' : 'فرامل',
+                label: car.brake ? say('ماسك', 'ممسوك') : 'فرامل',
                 height: 104,
                 down: car.brake,
                 color: const Color(0xFFC6393F),
@@ -392,7 +400,7 @@ class _SimScreenState extends State<SimScreen> with SingleTickerProviderStateMix
                     car.gas = d && car.running;
                     if (d) car.brake = false;
                   });
-                  if (d && !car.running) _say('الموتور لسه مدارش.');
+                  if (d && !car.running) _say(say('الموتور لسه مدارش.', 'المحرك لم يشتغل بعد.'));
                 },
               ),
             ]),

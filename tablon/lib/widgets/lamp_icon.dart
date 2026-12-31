@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
+import '../core/say.dart';
 import '../data/lamps.dart';
+import '../services/store_prompts.dart';
 
 class Tones {
   static const panel = Color(0xFF0B0E13);
@@ -32,7 +34,10 @@ class LampIcon extends StatelessWidget {
 }
 
 /// What the lamp means and what to do about it.
-Future<void> showLamp(BuildContext context, Lamp lamp, {Widget? action}) => showModalBottomSheet<void>(
+Future<void> showLamp(BuildContext context, Lamp lamp, {Widget? action}) {
+  // Learning what a lamp means is what people come for.
+  StorePrompts.success();
+  return showModalBottomSheet<void>(
       context: context,
       showDragHandle: true,
       isScrollControlled: true,
@@ -44,6 +49,7 @@ Future<void> showLamp(BuildContext context, Lamp lamp, {Widget? action}) => show
         ),
       ),
     );
+}
 
 class LampDetails extends StatelessWidget {
   final Lamp lamp;
@@ -68,13 +74,13 @@ class LampDetails extends StatelessWidget {
           ),
         ]),
         const SizedBox(height: 16),
-        const Text('معناها', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Tones.soft)),
+        Text(say('معناها', 'المعنى'), style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Tones.soft)),
         Text(lamp.meaning, style: const TextStyle(fontSize: 17, height: 1.6, color: Tones.text)),
         const SizedBox(height: 12),
-        const Text('تعمل إيه', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Tones.soft)),
+        Text(say('تعمل إيه', 'ماذا تفعل'), style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Tones.soft)),
         Text(lamp.action, style: const TextStyle(fontSize: 17, height: 1.6, color: Tones.text)),
         if (action != null) Padding(padding: const EdgeInsets.only(top: 16), child: action),
         const SizedBox(height: 14),
-        const Text('ده المعنى العام. لو كتيّب عربيتك بيقول حاجة تانية، امشي ورا الكتيّب.', style: TextStyle(fontSize: 13.5, color: Tones.soft)),
+        Text(say('ده المعنى العام. لو كتيّب عربيتك بيقول حاجة تانية، امشي ورا الكتيّب.', 'هذا هو المعنى العام. إن كان كتيّب سيارتك يقول غير ذلك فاتبع الكتيّب.'), style: TextStyle(fontSize: 13.5, color: Tones.soft)),
       ]);
 }

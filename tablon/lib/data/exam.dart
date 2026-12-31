@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import '../core/say.dart';
 import 'lamps.dart';
 
 /// One question: name the lamp, or decide what to do when it lights up on the road.
@@ -9,7 +10,7 @@ class ExamQuestion {
   final List<String> options;
   const ExamQuestion(this.lamp, this.askAction, this.options);
 
-  String get prompt => askAction ? 'نوّرت وإنت ماشي. تعمل إيه؟' : 'اللمبة دي بتاعة إيه؟';
+  String get prompt => askAction ? say('نوّرت وإنت ماشي. تعمل إيه؟', 'أضاءت وأنت تقود. ماذا تفعل؟') : say('اللمبة دي بتاعة إيه؟', 'ما معنى هذه اللمبة؟');
   String get answer => askAction ? lamp.urgency.label : lamp.name;
 }
 
