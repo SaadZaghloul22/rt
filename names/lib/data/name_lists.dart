@@ -10,10 +10,13 @@ class NameList {
   /// Whole words looked for in the meaning, already normalised.
   final Set<String> words;
 
+  /// Names that are themselves the word, whatever their meaning text says ("ورد" is also Arabic for "it occurs").
+  final Set<String> also;
+
   /// A hand-picked list instead of a rule.
   final List<String> picked;
   final int letters;
-  const NameList(this.id, this.ar, this.en, {this.words = const {}, this.picked = const [], this.letters = 0});
+  const NameList(this.id, this.ar, this.en, {this.words = const {}, this.also = const {}, this.picked = const [], this.letters = 0});
 
   String title(String lang) => lang == 'ar' ? ar : en;
 
@@ -31,7 +34,7 @@ class NameList {
     if (letters > 0) return n.key.length == letters;
     // A modern name's text may mention a meaning only to say it is unconfirmed.
     if (n.isModern) return false;
-    return words.contains(n.key) || _word.allMatches(n.nMeaning).any((m) => words.contains(m[0]));
+    return words.contains(n.key) || also.contains(n.key) || _word.allMatches(n.nMeaning).any((m) => words.contains(m[0]));
   }
 }
 
@@ -43,16 +46,16 @@ const nameLists = <NameList>[
   ]),
   NameList('three', 'من ٣ حروف', 'Three letters', letters: 3),
   NameList('moon', 'معناها القمر', 'Meaning moon', words: {'القمر', 'قمر', 'الهلال', 'هلال', 'البدر', 'بدر'}),
-  NameList('light', 'معناها النور', 'Meaning light', words: {'النور', 'نور', 'الضوء', 'ضوء', 'الضياء', 'ضياء', 'المضيءه', 'المضييه', 'المضيء', 'المشرقه', 'سنا', 'وهج'}),
+  NameList('light', 'معناها النور', 'Meaning light', words: {'النور', 'نور', 'الضوء', 'ضوء', 'الضياء', 'ضياء', 'المضيءه', 'المضييه', 'المضيء', 'المشرقه'}, also: {'سنا', 'وهج'}),
   NameList('flowers', 'ورد وزهور', 'Flowers', words: {
-    'الورد', 'الوردي', 'زهر', 'الزهر', 'زهره', 'الزهره', 'زهور', 'الزهور', 'ريحان', 'الريحان', 'الياسمين', 'ياسمين', 'ورد', 'ورده', //
-  }),
-  NameList('rain', 'مطر وسحاب', 'Rain and clouds', words: {'المطر', 'مطر', 'السحاب', 'الغيث', 'الندي', 'غيث', 'غيم', 'ندي'}),
-  NameList('gazelle', 'معناها الغزال', 'Meaning gazelle', words: {'الظبي', 'الظباء', 'ظبي', 'ظبيه', 'الظبيه', 'الغزال', 'غزال', 'الغزاله', 'ريم', 'غزاله'}),
+    'الورد', 'الوردي', 'زهر', 'الزهر', 'زهره', 'الزهره', 'زهور', 'الزهور', 'ريحان', 'الريحان', 'الياسمين', 'ياسمين', //
+  }, also: {'ورد', 'ورده'}),
+  NameList('rain', 'مطر وسحاب', 'Rain and clouds', words: {'المطر', 'مطر', 'السحاب', 'الغيث', 'الندي'}, also: {'غيث', 'غيم', 'ندي'}),
+  NameList('gazelle', 'معناها الغزال', 'Meaning gazelle', words: {'الظبي', 'الظباء', 'ظبي', 'ظبيه', 'الظبيه', 'الغزال', 'غزال', 'الغزاله'}, also: {'ريم', 'غزاله'}),
   NameList('lion', 'معناها الأسد', 'Meaning lion', words: {'الاسد', 'اسد'}),
   NameList('jewels', 'لؤلؤ وجواهر', 'Pearls and jewels', words: {
-    'اللولو', 'لولو', 'لولوه', 'اللولوه', 'الذهب', 'الفضه', 'الماس', 'الجوهر', 'الجواهر', 'جوهره', 'كريم', 'ذهب', 'زمرد', 'ياقوت', //
-  }),
+    'اللولو', 'لولو', 'لولوه', 'اللولوه', 'الذهب', 'الفضه', 'الماس', 'الجوهر', 'الجواهر', 'جوهره', //
+  }, also: {'ذهب', 'زمرد', 'ياقوت'}),
   NameList('prophets', 'أسماء الأنبياء', 'Prophets', picked: [
     'محمد', 'آدم', 'نوح', 'إدريس', 'هود', 'صالح', 'إبراهيم', 'لوط', 'إسماعيل', 'إسحاق', 'يعقوب', 'يوسف', 'شعيب', 'أيوب', 'موسى', 'هارون', 'داود', 'سليمان', //
     'إلياس', 'اليسع', 'يونس', 'زكريا', 'يحيى', 'عيسى',

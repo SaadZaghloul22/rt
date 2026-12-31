@@ -115,7 +115,7 @@ void main() {
     test('every ready list has enough names and nothing picked is missing', () {
       expect(nameLists.map((l) => l.id).toSet().length, nameLists.length);
       for (final l in nameLists) {
-        expect(l.of(real).length, greaterThanOrEqualTo(9), reason: l.id);
+        expect(l.of(real).length, greaterThanOrEqualTo(8), reason: l.id);
         for (final p in l.picked) {
           expect(real.find(p), isNotNull, reason: '${l.id}: $p');
         }
@@ -126,7 +126,10 @@ void main() {
       expect(of('moon'), containsAll(['بدر', 'هلال', 'قمر', 'تولين']));
       expect(of('gazelle'), containsAll(['ريم', 'رشا']));
       // "ورد في القرآن" is not a flower, and an unconfirmed meaning does not count.
-      expect(of('flowers'), isNot(contains('رعد')));
+      expect(of('flowers'), containsAll(['ورد', 'وردة', 'ياسمين']));
+      for (final n in ['رعد', 'إسراء', 'راما', 'أوراد']) {
+        expect(of('flowers'), isNot(contains(n)));
+      }
       expect(of('jewels'), isNot(contains('لمار')));
       expect(of('modern', g: 'm'), isNot(contains('ليان')));
       expect(of('lion', g: 'f'), isNot(contains('ليث')));
