@@ -40,6 +40,21 @@ void main() {
     expect(find.text('7/16'), findsNWidgets(2)); // son and the two daughters together
     expect(find.text('1/8'), findsOneWidget);
 
+    // Land: 160 m2 split as 1/8, 7/16 and 7/16.
+    await tester.scrollUntilVisible(find.byKey(const Key('open-land')), 200,
+        scrollable: find.descendant(of: find.byKey(const Key('result-list')), matching: find.byType(Scrollable)).first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('open-land')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('land-area')), '١٦٠');
+    await tester.pumpAndSettle();
+    expect(find.text('20 م²'), findsOneWidget);
+    expect(find.text('70 م²'), findsNWidgets(2));
+    expect(find.text('3 قيراط من 24 قيراطًا'), findsOneWidget);
+    expect(find.text('لكل فرد 35 م²'), findsOneWidget);
+    Navigator.of(tester.element(find.byKey(const Key('land-list')))).pop();
+    await tester.pumpAndSettle();
+
     await tester.scrollUntilVisible(find.byKey(const Key('save-case')), 200,
         scrollable: find.descendant(of: find.byKey(const Key('result-list')), matching: find.byType(Scrollable)).first);
     await tester.tap(find.byKey(const Key('save-case')));
@@ -51,6 +66,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(ShareCard), findsOneWidget);
     expect(find.byKey(const Key('share-image')), findsOneWidget);
+    expect(find.byKey(const Key('share-pdf')), findsOneWidget);
     Navigator.of(tester.element(find.byType(ShareCard))).pop();
     await tester.pumpAndSettle();
 

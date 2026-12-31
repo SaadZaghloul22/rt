@@ -11,7 +11,10 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'package:mawarith/engine/heirs.dart';
 import 'package:mawarith/engine/solver.dart';
 import 'package:mawarith/main.dart';
+import 'package:mawarith/screens/land_screen.dart';
 import 'package:mawarith/screens/result_screen.dart';
+import 'package:mawarith/services/report.dart';
+import 'package:mawarith/services/store_prompts.dart';
 import 'package:mawarith/state/app_state.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -100,6 +103,40 @@ void main() {
       await shot(tester, '${p}08_share');
       nav.pop();
       await settle(tester);
+      nav.pop();
+      await settle(tester);
+
+      // Land: metres in the Saudi case, feddans in the Egyptian one, and the same on paper.
+      final sol = Solver.solve(family, School.saudi);
+      nav.push(MaterialPageRoute(builder: (_) => LandScreen(solution: sol, estate: const Estate(total: 900000, funeral: 5000, debts: 20000))));
+      await settle(tester);
+      await tester.enterText(find.byKey(const Key('land-area')), '600');
+      await tester.enterText(find.byKey(const Key('land-price')), '1500');
+      FocusManager.instance.primaryFocus?.unfocus();
+      await settle(tester);
+      await shot(tester, '${p}09_land');
+      nav.pop();
+      await settle(tester);
+      final eg = Solver.solve(family, School.egypt);
+      nav.push(MaterialPageRoute(builder: (_) => LandScreen(solution: eg, estate: const Estate())));
+      await settle(tester);
+      await tester.enterText(find.byKey(const Key('land-area')), '5');
+      FocusManager.instance.primaryFocus?.unfocus();
+      await settle(tester);
+      await shot(tester, '${p}10_feddan');
+      nav.pop();
+      await settle(tester);
+      await tester.runAsync(() async {
+        final doc = reportOf(lang, sol, const Estate(total: 900000, funeral: 5000, debts: 20000),
+            land: const Land(area: 600, price: 1500), reason: (h) => basisText(lang, h), now: DateTime(2026, 12, 31));
+        File('screenshots/${p}11_pdf.png').writeAsBytesSync(await doc.png(0));
+        File('screenshots/${p}report.pdf').writeAsBytesSync(await doc.pdf());
+      });
+      StorePrompts.card.value = true;
+      open(School.saudi, Gender.male, const {Heir.son: 1, Heir.daughter: 1}, const Estate(total: 300000));
+      await settle(tester);
+      await shot(tester, '${p}12_rate');
+      StorePrompts.card.value = false;
       nav.pop();
       await settle(tester);
 

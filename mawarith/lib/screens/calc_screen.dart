@@ -5,6 +5,7 @@ import '../core/theme.dart';
 import '../engine/heirs.dart';
 import '../l10n/strings.dart';
 import '../state/app_state.dart';
+import '../services/store_prompts.dart';
 import '../widgets/common.dart';
 import 'result_screen.dart';
 
@@ -18,6 +19,7 @@ class CalcScreen extends StatelessWidget {
       return;
     }
     FocusManager.instance.primaryFocus?.unfocus();
+    StorePrompts.success();
     Navigator.of(context).push(MaterialPageRoute(
       builder: (_) => ResultScreen(school: app.school, gender: app.gender, counts: app.heirs, estate: app.estate),
     ));

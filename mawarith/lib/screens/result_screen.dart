@@ -10,9 +10,12 @@ import '../engine/frac.dart';
 import '../engine/heirs.dart';
 import '../engine/solver.dart';
 import '../l10n/strings.dart';
+import '../paper/paper.dart';
+import '../services/report.dart';
 import '../services/store_prompts.dart';
 import '../state/app_state.dart';
 import '../widgets/common.dart';
+import 'land_screen.dart';
 
 String fracText(Frac f) => f.toString();
 String pct(Frac f) => fmt(double.parse((f.value * 100).toStringAsFixed(2)));
@@ -147,6 +150,17 @@ class ResultScreen extends StatelessWidget {
             ),
             const SizedBox(height: 8),
           ],
+          Card(
+            child: ListTile(
+              key: const Key('open-land'),
+              leading: Icon(Icons.landscape_outlined, color: Theme.of(context).colorScheme.primary),
+              title: Text(context.t('land'), style: const TextStyle(fontWeight: FontWeight.w800)),
+              subtitle: Text(context.t('land_help')),
+              trailing: const Icon(Icons.chevron_right_rounded),
+              onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => LandScreen(solution: s, estate: estate))),
+            ),
+          ),
+          const RateCard(),
           if (excluded.isNotEmpty) ...[
             SectionTitle(context.t('blocked_list')),
             Card(
@@ -178,7 +192,7 @@ class ResultScreen extends StatelessWidget {
                 onPressed: () {
                   app.saveCase();
                   ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.tr('saved'))));
-                  StorePrompts.maybeAskReview();
+                  StorePrompts.success();
                 },
               ),
             ),
@@ -198,7 +212,45 @@ class ResultScreen extends StatelessWidget {
 }
 
 
-/// Share as a picture (preview first) or as plain text.
+/// Prepares the report and opens the share sheet; shows progress while the pages are drawn.
+class PdfButton extends StatefulWidget {
+  final PaperDoc Function() build;
+  const PdfButton({super.key, required this.build});
+
+  @override
+  State<PdfButton> createState() => _PdfButtonState();
+}
+
+class _PdfButtonState extends State<PdfButton> {
+  bool _busy = false;
+
+  Future<void> _share() async {
+    final failed = context.tr('pdf_failed');
+    final messenger = ScaffoldMessenger.of(context);
+    setState(() => _busy = true);
+    try {
+      await sharePdf(widget.build());
+      StorePrompts.success();
+    } catch (e) {
+      debugPrint('pdf: $e');
+      messenger.showSnackBar(SnackBar(content: Text(failed)));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => OutlinedButton.icon(
+        key: const Key('share-pdf'),
+        onPressed: _busy ? null : _share,
+        icon: _busy
+            ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2.2))
+            : const Icon(Icons.picture_as_pdf_outlined),
+        label: Text(context.t('share_pdf')),
+      );
+}
+
+/// Share as a picture (preview first), a PDF or plain text.
 Future<void> showShareSheet(BuildContext context, Solution s, Estate estate) async {
   final lang = context.read<AppState>().lang;
   final key = GlobalKey();
@@ -231,6 +283,8 @@ Future<void> showShareSheet(BuildContext context, Solution s, Estate estate) asy
               }
             },
           ),
+          const SizedBox(height: 8),
+          PdfButton(build: () => reportOf(lang, s, estate, reason: (h) => basisText(lang, h))),
           const SizedBox(height: 8),
           OutlinedButton.icon(
             icon: const Icon(Icons.notes),
