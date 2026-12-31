@@ -5,6 +5,7 @@ flutter build apk --release -t tool/check_main.dart > $S/build.txt 2>&1 || { tai
 BT=$ANDROID_HOME/build-tools/$(ls $ANDROID_HOME/build-tools | sort -V | tail -1)
 keytool -genkeypair -keystore t.jks -storepass android -keypass android -alias t -keyalg RSA -keysize 2048 -validity 100 -dname "CN=T" > /dev/null 2>&1
 $BT/apksigner sign --ks t.jks --ks-pass pass:android --out t.apk build/app/outputs/flutter-apk/app-release.apk
+adb shell settings put global hide_error_dialogs 1
 adb install -r -g t.apk; adb logcat -c
 adb shell monkey -p $A -c android.intent.category.LAUNCHER 1 > /dev/null 2>&1
 for i in $(seq 1 40); do sleep 4; adb logcat -d | grep -q "CHECK end" && break; done
