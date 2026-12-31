@@ -123,6 +123,16 @@ class SettingsScreen extends StatelessWidget {
             },
           ),
           ListTile(
+            key: const Key('shop-info'),
+            leading: const Icon(Icons.receipt_long_rounded),
+            title: Text(context.t('shop_info')),
+            subtitle: Text(app.shopInfo.isEmpty ? context.t('shop_info_help') : app.shopInfo),
+            onTap: () async {
+              final v = await _text(context, title: context.tr('shop_info'), value: app.shopInfo, help: context.tr('shop_info_help'), lines: 2);
+              if (v != null) await app.setShopInfo(v);
+            },
+          ),
+          ListTile(
             key: const Key('country'),
             leading: const Icon(Icons.public_rounded),
             title: Text(context.t('country')),

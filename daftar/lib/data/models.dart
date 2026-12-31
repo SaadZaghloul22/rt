@@ -21,6 +21,9 @@ class Customer {
   /// When the customer promised to pay (start of that day, ms), cleared when the balance is settled.
   final int? due;
 
+  /// When a WhatsApp reminder was last opened for them (ms), so nobody is reminded twice in a day.
+  final int? reminded;
+
   const Customer({
     required this.id,
     required this.name,
@@ -31,6 +34,7 @@ class Customer {
     required this.created,
     required this.lastAt,
     this.due,
+    this.reminded,
   });
 
   /// Every balance by currency code, '' being the shop's own currency.
@@ -53,6 +57,9 @@ class Customer {
 
   bool overdue(DateTime now) => owes && due != null && due! < DateTime(now.year, now.month, now.day).millisecondsSinceEpoch;
 
+  bool remindedOn(DateTime day) =>
+      reminded != null && reminded! >= DateTime(day.year, day.month, day.day).millisecondsSinceEpoch;
+
   DateTime? get dueDate => due == null ? null : DateTime.fromMillisecondsSinceEpoch(due!);
 
   factory Customer.fromRow(Map<String, Object?> r, [Map<String, int> others = const {}]) => Customer(
@@ -65,10 +72,37 @@ class Customer {
         created: r['created'] as int,
         lastAt: r['last_at'] as int,
         due: r['due'] as int?,
+        reminded: r['reminded'] as int?,
       );
 
   Map<String, Object?> toJson() =>
-      {'id': id, 'name': name, 'phone': phone, 'note': note, 'created': created, 'last_at': lastAt, 'due': due};
+      {'id': id, 'name': name, 'phone': phone, 'note': note, 'created': created, 'last_at': lastAt, 'due': due, 'reminded': ?reminded};
+}
+
+/// One line of an invoice. [qty] and [price] are thousandths, like every amount.
+class Item {
+  final String name;
+  final int qty;
+  final int price;
+  const Item({required this.name, this.qty = 1000, required this.price});
+
+  /// Quantity times price, rounded to what the currency can show.
+  int total(int decimals) {
+    final step = switch (decimals) { 0 => 1000, 1 => 100, 2 => 10, _ => 1 };
+    return (qty * price / (1000 * step)).round() * step;
+  }
+
+  static int sum(List<Item> items, int decimals) => items.fold(0, (t, i) => t + i.total(decimals));
+
+  factory Item.fromRow(Map<String, Object?> r) => Item(name: r['name'] as String, qty: r['qty'] as int, price: r['price'] as int);
+
+  Map<String, Object?> toRow(int entryId, int pos) => {'entry_id': entryId, 'pos': pos, 'name': name, 'qty': qty, 'price': price};
+
+  @override
+  bool operator ==(Object other) => other is Item && other.name == name && other.qty == qty && other.price == price;
+
+  @override
+  int get hashCode => Object.hash(name, qty, price);
 }
 
 class Entry {
@@ -83,6 +117,9 @@ class Entry {
   final int at;
   final int created;
 
+  /// What was bought, when the owner listed it; the amount is their total.
+  final List<Item> items;
+
   const Entry({
     required this.id,
     required this.customerId,
@@ -92,6 +129,7 @@ class Entry {
     this.note = '',
     required this.at,
     required this.created,
+    this.items = const [],
   });
 
   /// Effect on the customer's balance in [currency].
@@ -102,7 +140,7 @@ class Entry {
   static EntryKind kindOf(int v) => v == 1 ? EntryKind.credit : EntryKind.payment;
   static int kindValue(EntryKind k) => k == EntryKind.credit ? 1 : 2;
 
-  factory Entry.fromRow(Map<String, Object?> r) => Entry(
+  factory Entry.fromRow(Map<String, Object?> r, [List<Item> items = const []]) => Entry(
         id: r['id'] as int,
         customerId: r['customer_id'] as int,
         kind: kindOf(r['kind'] as int),
@@ -111,6 +149,7 @@ class Entry {
         note: (r['note'] as String?) ?? '',
         at: r['at'] as int,
         created: r['created'] as int,
+        items: items,
       );
 
   Map<String, Object?> toRow() => {
@@ -124,7 +163,7 @@ class Entry {
         'created': created,
       };
 
-  Entry copyWith({EntryKind? kind, int? amount, String? currency, String? note, int? at}) => Entry(
+  Entry copyWith({EntryKind? kind, int? amount, String? currency, String? note, int? at, List<Item>? items}) => Entry(
         id: id,
         customerId: customerId,
         kind: kind ?? this.kind,
@@ -133,6 +172,7 @@ class Entry {
         note: note ?? this.note,
         at: at ?? this.at,
         created: created,
+        items: items ?? this.items,
       );
 }
 

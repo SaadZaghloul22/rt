@@ -8,7 +8,7 @@ import '../state/app_state.dart';
 import 'common.dart';
 
 /// What owners can ask for with one tap.
-const askTopics = ['ask_pdf', 'ask_items', 'ask_suppliers', 'ask_alerts', 'ask_sync'];
+const askTopics = ['ask_suppliers', 'ask_alerts', 'ask_sync', 'ask_devices'];
 
 /// The message an owner sends us. It goes through their own email app; the app itself sends nothing.
 String askText(AppState app, Set<String> topics, String details) => [

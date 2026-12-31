@@ -10,6 +10,8 @@ import '../state/app_state.dart';
 import '../state/ledger.dart';
 import '../widgets/common.dart';
 import '../widgets/currencies.dart';
+import '../widgets/items_editor.dart';
+import 'paper_screen.dart';
 
 /// Adds a credit or a payment for [customer], or edits [entry]. Returns the saved entry.
 /// A new entry starts in [currency], normally the one of the customer's latest entry.
@@ -45,6 +47,13 @@ class EntrySheetState extends State<EntrySheet> {
   String? error;
   bool saving = false;
 
+  /// Invoice lines; while there are any, the amount is their total.
+  final List<ItemRow> rows = [];
+  List<Item> usual = const [];
+  bool itemErrors = false;
+
+  int get _decimals => context.read<AppState>().decimalsOf(currency);
+
   bool get editing => widget.entry != null;
 
   @override
@@ -57,6 +66,45 @@ class EntrySheetState extends State<EntrySheet> {
     amount = TextEditingController(text: e == null ? '' : amountInput(e.amount, decimals: decimals));
     note = TextEditingController(text: e?.note ?? '');
     date = e?.date ?? DateTime.now();
+    for (final i in e?.items ?? const <Item>[]) {
+      rows.add(ItemRow.of(i, decimals));
+    }
+    if (kind == EntryKind.credit) _loadUsual();
+  }
+
+  Future<void> _loadUsual() async {
+    final list = await context.read<Ledger>().db.usualItems();
+    if (mounted && list.isNotEmpty) setState(() => usual = list);
+  }
+
+  void addItem([Item? i]) {
+    setState(() {
+      // A usual item fills the empty line the owner is looking at.
+      if (i != null && rows.isNotEmpty && rows.last.blank) _drop(rows.removeLast());
+      final row = i == null ? ItemRow() : ItemRow.of(i, _decimals);
+      rows.add(row);
+      if (i == null) WidgetsBinding.instance.addPostFrameCallback((_) => row.focus.requestFocus());
+    });
+    _sumItems();
+  }
+
+  void removeItem(ItemRow r) {
+    setState(() => rows.remove(r));
+    _drop(r);
+    _sumItems();
+  }
+
+  /// Its text fields still use the controllers until the next frame.
+  void _drop(ItemRow r) => WidgetsBinding.instance.addPostFrameCallback((_) => r.dispose());
+
+  void _sumItems() {
+    if (rows.isEmpty) return setState(() => itemErrors = false);
+    final d = _decimals;
+    final sum = Item.sum([for (final r in rows) ?r.item(d)], d);
+    setState(() {
+      amount.text = sum == 0 ? '' : amountInput(sum, decimals: d);
+      error = null;
+    });
   }
 
   /// A payment starts in the currency owed when there is only one.
@@ -72,6 +120,9 @@ class EntrySheetState extends State<EntrySheet> {
   void dispose() {
     amount.dispose();
     note.dispose();
+    for (final r in rows) {
+      r.dispose();
+    }
     super.dispose();
   }
 
@@ -115,9 +166,18 @@ class EntrySheetState extends State<EntrySheet> {
   }
 
   Future<void> save() async {
-    final app = context.read<AppState>();
-    final v = parseAmount(amount.text, decimals: app.decimalsOf(currency));
-    if (v == null) {
+    final d = _decimals;
+    final lines = kind == EntryKind.credit ? rows.where((r) => !r.blank).toList() : const <ItemRow>[];
+    final items = [for (final r in lines) ?r.item(d)];
+    if (items.length != lines.length) {
+      setState(() {
+        itemErrors = true;
+        error = context.tr('items_bad');
+      });
+      return;
+    }
+    final v = items.isEmpty ? parseAmount(amount.text, decimals: d) : Item.sum(items, d);
+    if (v == null || v <= 0) {
       setState(() => error = context.tr('amount_bad'));
       return;
     }
@@ -128,7 +188,7 @@ class EntrySheetState extends State<EntrySheet> {
     final e = widget.entry;
     Entry saved;
     if (e != null) {
-      saved = e.copyWith(kind: kind, amount: v, currency: currency, note: note.text.trim(), at: date.millisecondsSinceEpoch);
+      saved = e.copyWith(kind: kind, amount: v, currency: currency, note: note.text.trim(), at: date.millisecondsSinceEpoch, items: items);
       await ledger.change((db) => db.updateEntry(saved));
     } else {
       final now = DateTime.now().millisecondsSinceEpoch;
@@ -141,6 +201,7 @@ class EntrySheetState extends State<EntrySheet> {
             at: date.millisecondsSinceEpoch,
             due: kind == EntryKind.credit ? dueValue : null,
             now: now,
+            items: items,
           ));
       saved = Entry(
         id: id,
@@ -151,6 +212,7 @@ class EntrySheetState extends State<EntrySheet> {
         note: note.text.trim(),
         at: date.millisecondsSinceEpoch,
         created: now,
+        items: items,
       );
     }
     nav.pop(saved);
@@ -177,6 +239,7 @@ class EntrySheetState extends State<EntrySheet> {
     final color = credit ? AppColors.debt(context) : AppColors.pay(context);
     final c = widget.customer;
     final owed = c.balanceIn(currency);
+    final listed = credit && rows.isNotEmpty;
     final title = editing ? context.t('title_edit') : context.t(credit ? 'title_credit' : 'title_payment', {'name': c.name});
     return Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
@@ -192,7 +255,10 @@ class EntrySheetState extends State<EntrySheet> {
                 ButtonSegment(value: EntryKind.payment, label: Text(context.t('payment_word')), icon: const Icon(Icons.south_west_rounded)),
               ],
               selected: {kind},
-              onSelectionChanged: (s) => setState(() => kind = s.first),
+              onSelectionChanged: (s) {
+                setState(() => kind = s.first);
+                if (kind == EntryKind.credit && usual.isEmpty) _loadUsual();
+              },
             ),
           ],
           const SizedBox(height: 16),
@@ -200,6 +266,7 @@ class EntrySheetState extends State<EntrySheet> {
             key: const Key('amount'),
             controller: amount,
             autofocus: !editing,
+            readOnly: listed,
             keyboardType: TextInputType.numberWithOptions(decimal: app.decimalsOf(currency) > 0),
             inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9٠-٩۰-۹.,٫٬]'))],
             textInputAction: TextInputAction.next,
@@ -208,7 +275,7 @@ class EntrySheetState extends State<EntrySheet> {
               if (error != null) setState(() => error = null);
             },
             decoration: InputDecoration(
-              labelText: context.t('amount'),
+              labelText: context.t(listed ? 'items_sum' : 'amount'),
               suffixText: app.symbolOf(currency),
               errorText: error,
               prefixIcon: Icon(credit ? Icons.north_east_rounded : Icons.south_west_rounded, color: color),
@@ -218,11 +285,39 @@ class EntrySheetState extends State<EntrySheet> {
           CurrencyChips(
             value: currency,
             also: c.others.keys,
-            onChanged: (v) => setState(() {
-              currency = v;
-              error = null;
-            }),
+            onChanged: (v) {
+              setState(() {
+                currency = v;
+                error = null;
+              });
+              if (listed) _sumItems();
+            },
           ),
+          if (credit) ...[
+            const SizedBox(height: 4),
+            if (listed)
+              ItemsEditor(
+                rows: rows,
+                usual: usual,
+                decimals: app.decimalsOf(currency),
+                symbol: app.symbolOf(currency),
+                showErrors: itemErrors,
+                onChanged: _sumItems,
+                onAdd: addItem,
+                onPick: addItem,
+                onRemove: removeItem,
+              )
+            else
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: TextButton.icon(
+                  key: const Key('items-open'),
+                  onPressed: addItem,
+                  icon: const Icon(Icons.playlist_add_rounded),
+                  label: Text(context.t('items_add')),
+                ),
+              ),
+          ],
           if (!credit && !editing && owed > 0) ...[
             const SizedBox(height: 4),
             Align(
@@ -288,6 +383,13 @@ class EntrySheetState extends State<EntrySheet> {
                 tooltip: context.t('delete'),
                 onPressed: delete,
                 icon: Icon(Icons.delete_outline_rounded, color: AppColors.debt(context)),
+              ),
+              const SizedBox(width: 8),
+              IconButton.outlined(
+                key: const Key('entry-invoice'),
+                tooltip: context.t(widget.entry!.kind == EntryKind.credit ? 'doc_invoice' : 'doc_receipt'),
+                onPressed: () => openInvoice(context, c, widget.entry!),
+                icon: const Icon(Icons.receipt_long_rounded),
               ),
               const SizedBox(width: 12),
             ],

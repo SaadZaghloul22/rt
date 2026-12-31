@@ -30,13 +30,22 @@ class LedgerDb {
             balance INTEGER NOT NULL,
             PRIMARY KEY (customer_id, currency)) WITHOUT ROWID''';
 
+  /// Invoice lines of an entry, in the order they were written.
+  static const _createItems = '''CREATE TABLE items(
+            entry_id INTEGER NOT NULL REFERENCES entries(id) ON DELETE CASCADE,
+            pos INTEGER NOT NULL,
+            name TEXT NOT NULL,
+            qty INTEGER NOT NULL,
+            price INTEGER NOT NULL,
+            PRIMARY KEY (entry_id, pos)) WITHOUT ROWID''';
+
   static Future<LedgerDb> open({DatabaseFactory? factory, String? path}) async {
     final f = factory ?? databaseFactory;
     final file = path ?? p.join(await f.getDatabasesPath(), 'ledger.db');
     final db = await f.openDatabase(
       file,
       options: OpenDatabaseOptions(
-        version: 2,
+        version: 3,
         singleInstance: file != inMemoryDatabasePath,
         onConfigure: (db) => db.execute('PRAGMA foreign_keys = ON'),
         onCreate: (db, _) async {
@@ -50,7 +59,8 @@ class LedgerDb {
             balance INTEGER NOT NULL DEFAULT 0,
             created INTEGER NOT NULL,
             last_at INTEGER NOT NULL,
-            due INTEGER)''');
+            due INTEGER,
+            reminded INTEGER)''');
           b.execute('''CREATE TABLE entries(
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             customer_id INTEGER NOT NULL REFERENCES customers(id) ON DELETE CASCADE,
@@ -61,6 +71,7 @@ class LedgerDb {
             created INTEGER NOT NULL,
             currency TEXT NOT NULL DEFAULT '')''');
           b.execute(_createBalances);
+          b.execute(_createItems);
           b.execute('CREATE INDEX entries_customer_at ON entries(customer_id, at DESC, id DESC)');
           b.execute('CREATE INDEX entries_at ON entries(at)');
           b.execute('CREATE INDEX customers_last ON customers(last_at DESC)');
@@ -73,6 +84,11 @@ class LedgerDb {
           if (from < 2) {
             await db.execute("ALTER TABLE entries ADD COLUMN currency TEXT NOT NULL DEFAULT ''");
             await db.execute(_createBalances);
+          }
+          // Version 3 adds invoice lines and the day of the last reminder.
+          if (from < 3) {
+            await db.execute(_createItems);
+            await db.execute('ALTER TABLE customers ADD COLUMN reminded INTEGER');
           }
         },
       ),
@@ -104,6 +120,15 @@ class LedgerDb {
       );
 
   Future<void> setDue(int id, int? due) => db.update('customers', {'due': due}, where: 'id = ?', whereArgs: [id]);
+
+  Future<void> markReminded(int id, [DateTime? at]) =>
+      db.update('customers', {'reminded': (at ?? DateTime.now()).millisecondsSinceEpoch}, where: 'id = ?', whereArgs: [id]);
+
+  /// Everyone with a phone number, for the owner's address book and messages to all.
+  Future<List<Customer>> customersWithPhone() async {
+    final rows = await db.query('customers', where: "trim(phone) != ''", orderBy: 'name_key ASC, id ASC');
+    return _withOthers(rows);
+  }
 
   Future<void> deleteCustomer(int id) => db.delete('customers', where: 'id = ?', whereArgs: [id]);
 
@@ -205,6 +230,7 @@ class LedgerDb {
     required int at,
     int? due,
     int? now,
+    List<Item> items = const [],
   }) {
     if (amount <= 0) throw ArgumentError.value(amount, 'amount');
     return db.transaction((txn) async {
@@ -217,6 +243,7 @@ class LedgerDb {
         'at': at,
         'created': now ?? DateTime.now().millisecondsSinceEpoch,
       });
+      await _writeItems(txn, id, items);
       if (kind == EntryKind.credit && due != null) {
         await txn.update('customers', {'due': due}, where: 'id = ?', whereArgs: [customerId]);
       }
@@ -229,14 +256,49 @@ class LedgerDb {
         await txn.update('entries',
             {'kind': Entry.kindValue(e.kind), 'amount': e.amount, 'currency': e.currency, 'note': e.note.trim(), 'at': e.at},
             where: 'id = ?', whereArgs: [e.id]);
+        await txn.delete('items', where: 'entry_id = ?', whereArgs: [e.id]);
+        await _writeItems(txn, e.id, e.items);
         await _recompute(txn, e.customerId);
       });
+
+  Future<void> _writeItems(Transaction txn, int entryId, List<Item> items) async {
+    if (items.isEmpty) return;
+    final b = txn.batch();
+    for (final (i, item) in items.indexed) {
+      b.insert('items', item.toRow(entryId, i));
+    }
+    await b.commit(noResult: true);
+  }
+
+  /// Entries from their rows plus their invoice lines, in one extra query.
+  Future<List<Entry>> _withItems(DatabaseExecutor db, List<Map<String, Object?>> rows) async {
+    if (rows.isEmpty) return [];
+    final ids = rows.map((r) => r['id'] as int).join(',');
+    final items = <int, List<Item>>{};
+    for (final r in await db.rawQuery('SELECT * FROM items WHERE entry_id IN ($ids) ORDER BY entry_id, pos')) {
+      (items[r['entry_id'] as int] ??= []).add(Item.fromRow(r));
+    }
+    return [for (final r in rows) Entry.fromRow(r, items[r['id'] as int] ?? const [])];
+  }
+
+  /// Things sold before, most often first, each with its latest price.
+  Future<List<Item>> usualItems({int limit = 12}) async {
+    final rows = await db.rawQuery('''SELECT name, COUNT(*) AS n, MAX(entry_id) AS last FROM items
+        WHERE name != '' GROUP BY name ORDER BY n DESC, last DESC LIMIT ?''', [limit]);
+    if (rows.isEmpty) return [];
+    final prices = <String, int>{};
+    for (final r in await db.rawQuery(
+        'SELECT name, price FROM items WHERE entry_id IN (${rows.map((r) => r['last']).toSet().join(',')}) ORDER BY entry_id, pos')) {
+      prices[r['name'] as String] = r['price'] as int;
+    }
+    return [for (final r in rows) Item(name: r['name'] as String, price: prices[r['name']] ?? 0)];
+  }
 
   /// Deletes an entry and returns it, so the caller can offer undo with [restoreEntry].
   Future<Entry?> deleteEntry(int id) => db.transaction((txn) async {
         final r = await txn.query('entries', where: 'id = ?', whereArgs: [id], limit: 1);
         if (r.isEmpty) return null;
-        final e = Entry.fromRow(r.first);
+        final e = (await _withItems(txn, r)).first;
         await txn.delete('entries', where: 'id = ?', whereArgs: [id]);
         await _recompute(txn, e.customerId);
         return e;
@@ -244,6 +306,8 @@ class LedgerDb {
 
   Future<void> restoreEntry(Entry e) => db.transaction((txn) async {
         await txn.insert('entries', e.toRow(), conflictAlgorithm: ConflictAlgorithm.replace);
+        await txn.delete('items', where: 'entry_id = ?', whereArgs: [e.id]);
+        await _writeItems(txn, e.id, e.items);
         await _recompute(txn, e.customerId);
       });
 
@@ -282,8 +346,7 @@ class LedgerDb {
         where: 'customer_id = ?', whereArgs: [customerId], orderBy: 'at DESC, id DESC', limit: limit, offset: offset);
     final running = {...balances};
     final out = <EntryLine>[];
-    for (final r in rows) {
-      final e = Entry.fromRow(r);
+    for (final e in await _withItems(db, rows)) {
       final after = running[e.currency] ?? 0;
       out.add(EntryLine(e, after));
       running[e.currency] = after - e.signed;
@@ -301,10 +364,17 @@ class LedgerDb {
   }
 
   Future<List<Entry>> allEntries(int customerId, {int? limit}) async {
-    final rows = await db.query('entries', where: 'customer_id = ?', whereArgs: [customerId], orderBy: 'at ASC, id ASC');
-    final list = rows.map(Entry.fromRow).toList();
-    if (limit != null && list.length > limit) return list.sublist(list.length - limit);
-    return list;
+    final rows = await db.query('entries', where: 'customer_id = ?', whereArgs: [customerId], orderBy: 'at DESC, id DESC', limit: limit);
+    return _withItems(db, rows.reversed.toList());
+  }
+
+  /// The customer's balance in the entry's currency right after [e].
+  Future<int> balanceAfter(Entry e) async {
+    final r = await db.rawQuery(
+      'SELECT COALESCE(SUM($_signed), 0) AS b FROM entries WHERE customer_id = ? AND currency = ? AND (at < ? OR (at = ? AND id <= ?))',
+      [e.customerId, e.currency, e.at, e.at, e.id],
+    );
+    return r.first['b'] as int;
   }
 
   Future<int> countEntries(int customerId) async {
@@ -376,6 +446,7 @@ class LedgerDb {
   Future<Map<String, Object?>> exportData({DateTime? now, String? country, List<String> currencies = const []}) async {
     final cs = await db.query('customers', orderBy: 'id ASC');
     final es = await db.query('entries', orderBy: 'id ASC');
+    final items = await db.query('items', orderBy: 'entry_id ASC, pos ASC');
     return {
       'format': es.any((r) => (r['currency'] as String).isNotEmpty) ? backupFormat2 : backupFormat,
       'version': 2,
@@ -384,6 +455,7 @@ class LedgerDb {
       'currencies': currencies,
       'customers': [for (final r in cs) Customer.fromRow(r).toJson()],
       'entries': [for (final r in es) Entry.fromRow(r).toRow()],
+      if (items.isNotEmpty) 'items': items,
     };
   }
 
@@ -405,6 +477,15 @@ class LedgerDb {
       if (e['amount'] is! int || (e['amount'] as int) <= 0 || e['at'] is! int || e['created'] is! int) return null;
       if (e['currency'] != null && e['currency'] is! String) return null;
     }
+    final items = data['items'];
+    if (items != null) {
+      if (items is! List) return null;
+      final entryIds = {for (final e in es) (e as Map)['id']};
+      for (final i in items) {
+        if (i is! Map || !entryIds.contains(i['entry_id']) || i['pos'] is! int || i['name'] is! String) return null;
+        if (i['qty'] is! int || i['price'] is! int) return null;
+      }
+    }
     return (cs.length, es.length);
   }
 
@@ -413,6 +494,7 @@ class LedgerDb {
     if (inspect(data) == null) throw const FormatException('not a backup');
     await db.transaction((txn) async {
       await txn.delete('balances');
+      await txn.delete('items');
       await txn.delete('entries');
       await txn.delete('customers');
       final b = txn.batch();
@@ -427,6 +509,7 @@ class LedgerDb {
           'created': c['created'],
           'last_at': c['last_at'],
           'due': c['due'] is int ? c['due'] : null,
+          'reminded': c['reminded'] is int ? c['reminded'] : null,
         });
       }
       for (final e in (data['entries'] as List).cast<Map>()) {
@@ -440,6 +523,9 @@ class LedgerDb {
           'at': e['at'],
           'created': e['created'],
         });
+      }
+      for (final i in ((data['items'] as List?) ?? const []).cast<Map>()) {
+        b.insert('items', {'entry_id': i['entry_id'], 'pos': i['pos'], 'name': i['name'], 'qty': i['qty'], 'price': i['price']});
       }
       await b.commit(noResult: true);
       await txn.rawInsert('''INSERT INTO balances(customer_id, currency, balance)

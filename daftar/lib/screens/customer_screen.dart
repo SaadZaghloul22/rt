@@ -13,6 +13,7 @@ import '../state/ledger.dart';
 import '../widgets/common.dart';
 import 'customer_form.dart';
 import 'entry_sheet.dart';
+import 'paper_screen.dart';
 
 class CustomerScreen extends StatefulWidget {
   final int id;
@@ -99,7 +100,17 @@ class CustomerScreenState extends State<CustomerScreen> {
     toast(
       context.tr('entry_saved', {'v': moneyOf(context, fresh.balanceIn(r.currency), r.currency)}),
       duration: const Duration(seconds: 6),
-      action: SnackBarAction(label: context.tr('send_customer'), onPressed: () => sendToCustomer(app, fresh.phone, msg)),
+      action: SnackBarAction(
+        label: context.tr('send_customer'),
+        // The choice needs this page; from anywhere else the message goes straight to WhatsApp.
+        onPressed: () => mounted
+            ? chooseHowToSend(
+                context,
+                text: () => sendToCustomer(app, fresh.phone, msg),
+                document: () => openInvoice(context, fresh, r),
+              )
+            : sendToCustomer(app, fresh.phone, msg),
+      ),
     );
     StorePrompts.success();
   }
@@ -117,11 +128,19 @@ class CustomerScreenState extends State<CustomerScreen> {
       toast(context.tr('nothing_owed'));
       return;
     }
+    final db = context.read<Ledger>().db;
     await sendToCustomer(context.read<AppState>(), c.phone, messagesOf(context).reminder(c));
+    await db.markReminded(c.id);
     StorePrompts.success();
   }
 
   Future<void> statement() async {
+    final c = customer;
+    if (c == null) return;
+    await chooseHowToSend(context, text: _statementText, document: () => openStatement(context, c));
+  }
+
+  Future<void> _statementText() async {
     final c = customer;
     if (c == null) return;
     final db = context.read<Ledger>().db;
@@ -368,6 +387,12 @@ class EntryTile extends StatelessWidget {
   final VoidCallback onTap;
   const EntryTile({super.key, required this.line, required this.onTap});
 
+  static String _title(BuildContext context, Entry e) {
+    if (e.note.isNotEmpty) return e.note;
+    final names = e.items.map((i) => i.name).where((n) => n.isNotEmpty).join(context.t('list_join'));
+    return names.isNotEmpty ? names : context.t(e.kind == EntryKind.credit ? 'credit_word' : 'payment_word');
+  }
+
   @override
   Widget build(BuildContext context) {
     final e = line.entry;
@@ -389,7 +414,7 @@ class EntryTile extends StatelessWidget {
           const SizedBox(width: 14),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(e.note.isEmpty ? context.t(credit ? 'credit_word' : 'payment_word') : e.note,
+              Text(_title(context, e),
                   maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
               Text(context.t('balance_after', {'v': moneyOf(context, line.balanceAfter, e.currency)}), style: TextStyle(fontSize: 12.5, color: hint)),
             ]),

@@ -17,6 +17,8 @@ class AppState extends ChangeNotifier {
         themeMode = prefs.getInt('theme') ?? 0,
         country = countryByCode(prefs.getString('country') ?? defaultCountry),
         shop = prefs.getString('shop') ?? '',
+        shopInfo = prefs.getString('shop_info') ?? '',
+        bulkText = prefs.getString('bulk_text') ?? '',
         template = prefs.getString('template') ?? '',
         _extras = prefs.getStringList('currencies') ?? const [],
         _pin = prefs.getString('pin') ?? '',
@@ -26,6 +28,12 @@ class AppState extends ChangeNotifier {
   int themeMode;
   Country country;
   String shop;
+
+  /// Phone, address or anything else printed under the shop's name on invoices.
+  String shopInfo;
+
+  /// The last message written for all customers.
+  String bulkText;
 
   /// The owner's own reminder text; empty means the default text of the current language.
   String template;
@@ -85,6 +93,17 @@ class AppState extends ChangeNotifier {
     shop = v.trim();
     await prefs.setString('shop', shop);
     notifyListeners();
+  }
+
+  Future<void> setShopInfo(String v) async {
+    shopInfo = v.trim();
+    await prefs.setString('shop_info', shopInfo);
+    notifyListeners();
+  }
+
+  Future<void> setBulkText(String v) async {
+    bulkText = v;
+    await prefs.setString('bulk_text', v);
   }
 
   Future<void> setTemplate(String v) async {

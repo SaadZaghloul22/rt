@@ -33,12 +33,23 @@ class Messages {
 
   String get shopName => shop.trim().isEmpty ? tx(lang, 'msg_shop_fallback') : shop.trim();
 
+  /// The owner's own words with this customer's name, balance and the shop's name filled in.
+  String personal(String text, Customer c) =>
+      text.trim().replaceAll('{name}', c.name).replaceAll('{amount}', owedText(c)).replaceAll('{shop}', shopName);
+
   String reminder(Customer c) {
-    final base = template.trim().isEmpty ? tx(lang, 'msg_default') : template.trim();
-    final b = StringBuffer(base.replaceAll('{name}', c.name).replaceAll('{amount}', owedText(c)).replaceAll('{shop}', shopName));
+    final b = StringBuffer(personal(template.trim().isEmpty ? tx(lang, 'msg_default') : template, c));
     final due = c.dueDate;
     if (due != null && c.owes) b.write('\n${tx(lang, 'msg_due', {'d': dateText(due, lang)})}');
     return b.toString();
+  }
+
+  int decimalsOf(String currency) => currency.isEmpty ? decimals : currencyOf(currency).decimals;
+
+  /// "• خبز × 3 = 6 ر.س"
+  String itemLine(Item i, String currency) {
+    final qty = i.qty == unit ? '' : ' × ${qtyText(i.qty)}';
+    return '• ${i.name.trim().isEmpty ? tx(lang, 'item') : i.name.trim()}$qty = ${m(i.total(decimalsOf(currency)), currency)}';
   }
 
   /// Sent right after recording an entry; [c] already has the balances after it.
@@ -47,6 +58,7 @@ class Messages {
     final lines = <String>[
       tx(lang, 'receipt_hello', {'name': c.name}),
       tx(lang, e.kind == EntryKind.credit ? 'receipt_credit' : 'receipt_payment', {'amount': m(e.amount, e.currency), 'd': dateText(e.date, lang)}),
+      for (final i in e.items) itemLine(i, e.currency),
       if (e.note.trim().isNotEmpty) '(${e.note.trim()})',
       if (c.settled) tx(lang, 'receipt_clear') else _balanceLine(balance, e.currency),
       for (final (currency, v) in c.open)

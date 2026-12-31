@@ -13,6 +13,7 @@ import '../state/app_state.dart';
 import '../state/ledger.dart';
 import '../widgets/ask_sheet.dart';
 import '../widgets/common.dart';
+import 'bulk_screen.dart';
 import 'customer_form.dart';
 import 'customer_screen.dart';
 import 'reports_screen.dart';
@@ -112,6 +113,9 @@ class HomeScreenState extends State<HomeScreen> {
     if (id != null && mounted) openCustomer(id);
   }
 
+  void openBulk({required bool late}) =>
+      Navigator.of(context).push(MaterialPageRoute(builder: (_) => BulkScreen(lateOnly: late)));
+
   void openCustomer(int id) => Navigator.of(context).push(MaterialPageRoute(builder: (_) => CustomerScreen(id: id)));
 
   @override
@@ -124,6 +128,13 @@ class HomeScreenState extends State<HomeScreen> {
       appBar: AppBar(
         title: Text(app.shop.isEmpty ? context.t('app') : app.shop, maxLines: 1, overflow: TextOverflow.ellipsis),
         actions: [
+          if (!empty)
+            IconButton(
+              key: const Key('bulk-btn'),
+              tooltip: context.t('bulk'),
+              icon: const Icon(Icons.campaign_outlined),
+              onPressed: () => openBulk(late: false),
+            ),
           IconButton(
             key: const Key('reports-btn'),
             tooltip: context.t('reports'),
@@ -169,6 +180,18 @@ class HomeScreenState extends State<HomeScreen> {
                       ),
                       SliverToBoxAdapter(child: _searchBar(context)),
                       SliverToBoxAdapter(child: _filters(context, s)),
+                      if ((filter == CustomerFilter.owing || filter == CustomerFilter.overdue) && _items.isNotEmpty)
+                        SliverToBoxAdapter(
+                          child: Padding(
+                            padding: const EdgeInsets.fromLTRB(16, 2, 16, 6),
+                            child: OutlinedButton.icon(
+                              key: const Key('remind-all'),
+                              onPressed: () => openBulk(late: filter == CustomerFilter.overdue),
+                              icon: const Icon(Icons.campaign_rounded, color: Color(0xFF1E8A57)),
+                              label: Text(context.t('remind_all')),
+                            ),
+                          ),
+                        ),
                       if (_items.isEmpty)
                         SliverToBoxAdapter(
                           child: Padding(

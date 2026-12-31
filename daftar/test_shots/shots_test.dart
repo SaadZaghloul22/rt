@@ -7,11 +7,15 @@ import 'package:daftar/data/ledger_db.dart';
 import 'package:daftar/data/models.dart';
 import 'package:daftar/l10n/strings.dart' show appLangs;
 import 'package:daftar/main.dart';
+import 'package:daftar/screens/bulk_screen.dart';
 import 'package:daftar/screens/customer_form.dart';
 import 'package:daftar/screens/customer_screen.dart';
 import 'package:daftar/screens/entry_sheet.dart';
+import 'package:daftar/screens/paper_screen.dart';
 import 'package:daftar/screens/reports_screen.dart';
+import 'package:daftar/screens/round_screen.dart';
 import 'package:daftar/screens/settings_screen.dart';
+import 'package:daftar/services/documents.dart';
 import 'package:daftar/services/store_prompts.dart';
 import 'package:daftar/state/app_state.dart';
 import 'package:daftar/state/ledger.dart';
@@ -35,6 +39,18 @@ Future<void> loadFonts() async {
 const countryOf = {'ar': 'SA', 'en': 'AE', 'ur': 'PK'};
 const noteOf = {'ar': 'كرتون ماء وخبز', 'en': 'Water carton and bread', 'ur': 'پانی کا کارٹن اور ڈبل روٹی'};
 const shopOf = {'ar': 'بقالة الخير', 'en': 'Al Noor Grocery', 'ur': 'مدینہ جنرل اسٹور'};
+
+const infoOf = {'ar': '0551234567 • الرياض، حي النخيل', 'en': '+971 50 123 4567 • Al Rigga, Dubai', 'ur': '0300 1234567 • ماڈل ٹاؤن، لاہور'};
+const itemsOf = {
+  'ar': [('أرز بسمتي ٥ كجم', '2', '42.5'), ('زيت دوار الشمس', '1', '18.75'), ('سكر', '3', '6')],
+  'en': [('Basmati rice 5 kg', '2', '42.5'), ('Sunflower oil', '1', '18.75'), ('Sugar', '3', '6')],
+  'ur': [('باسمتی چاول 5 کلو', '2', '1850'), ('سورج مکھی کا تیل', '1', '560'), ('چینی', '3', '150')],
+};
+const bulkOf = {
+  'ar': 'عملاءنا الكرام، المحل مغلق غدًا الجمعة ونعود يوم السبت الساعة ٨ صباحًا بإذن الله.',
+  'en': 'Dear customers, we are closed tomorrow and back on Saturday at 8 am.',
+  'ur': 'معزز گاہک، کل جمعہ کو دکان بند رہے گی، ہفتے کو صبح 8 بجے کھلے گی۔',
+};
 
 /// Amounts are written in riyals and scaled for rupees.
 const scale = {'ar': 1, 'en': 1, 'ur': 75};
@@ -130,6 +146,8 @@ void main() {
         'lang': lang,
         'country': countryOf[lang]!,
         'shop': shopOf[lang]!,
+        'shop_info': infoOf[lang]!,
+        'bulk_text': bulkOf[lang]!,
         'theme': 1,
         'backup_at': DateTime.now().subtract(const Duration(days: 1)).toIso8601String(),
       });
@@ -171,6 +189,70 @@ void main() {
       await shot(tester, '${p}04_payment');
       nav.pop();
       await settle(tester);
+
+      final ctx3 = tester.element(find.byType(CustomerScreen));
+      showEntrySheet(ctx3, customer: fresh, kind: EntryKind.credit);
+      await settle(tester);
+      await tester.tap(find.byKey(const Key('items-open')));
+      await settle(tester);
+      for (final (i, (name, qty, price)) in itemsOf[lang]!.indexed) {
+        if (i > 0) {
+          await tester.ensureVisible(find.byKey(const Key('item-add')));
+          await tester.tap(find.byKey(const Key('item-add')));
+          await settle(tester);
+        }
+        await tester.enterText(find.byKey(Key('item-name-$i')), name);
+        await tester.enterText(find.byKey(Key('item-qty-$i')), qty);
+        await tester.enterText(find.byKey(Key('item-price-$i')), price);
+        await settle(tester, 300);
+      }
+      FocusManager.instance.primaryFocus?.unfocus();
+      await settle(tester);
+      await tester.drag(find.byKey(const Key('amount')), const Offset(0, 400));
+      await settle(tester);
+      await shot(tester, '${p}09_items');
+      await tester.ensureVisible(find.byKey(const Key('save-entry')));
+      await tester.tap(find.byKey(const Key('save-entry')));
+      await settle(tester, 1500);
+
+      final ctx4 = tester.element(find.byType(CustomerScreen));
+      final now2 = (await db.customer(top.id))!;
+      final sold = (await db.allEntries(top.id)).last;
+      final docs = documentsOf(ctx4);
+      final invoice = docs.invoice(now2, sold, after: await db.balanceAfter(sold));
+      nav.push(MaterialPageRoute(builder: (_) => PaperScreen(invoice)));
+      await settle(tester);
+      ScaffoldMessenger.of(ctx4).hideCurrentSnackBar();
+      await settle(tester);
+      await shot(tester, '${p}10_invoice');
+      nav.pop();
+      await settle(tester);
+      final statement = docs.statement(now2, await db.allEntries(top.id, limit: Documents.maxStatement), totals: await db.customerTotals(top.id), total: await db.countEntries(top.id));
+      nav.push(MaterialPageRoute(builder: (_) => PaperScreen(statement)));
+      await settle(tester);
+      await shot(tester, '${p}11_statement');
+      nav.pop();
+      await settle(tester);
+      await tester.runAsync(() async {
+        File('screenshots/${p}invoice.pdf').writeAsBytesSync(await invoice.pdf());
+        File('screenshots/${p}statement.pdf').writeAsBytesSync(await statement.pdf());
+        File('screenshots/${p}invoice_share.png').writeAsBytesSync(await invoice.png(0));
+      });
+      nav.pop();
+      await settle(tester);
+
+      nav.push(MaterialPageRoute(builder: (_) => const BulkScreen()));
+      await settle(tester);
+      await shot(tester, '${p}12_remind_all');
+      await tester.tap(find.byKey(const Key('tab-all')));
+      await settle(tester);
+      await shot(tester, '${p}13_one_message');
+      nav.pop();
+      await settle(tester);
+      final msgs = docs.msgs;
+      nav.push(MaterialPageRoute(builder: (_) => RoundScreen(customers: [now2, now2], message: msgs.reminder, open: (_) async => true)));
+      await settle(tester);
+      await shot(tester, '${p}14_round');
       nav.pop();
       await settle(tester);
 

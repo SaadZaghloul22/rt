@@ -52,6 +52,9 @@ String amountText(int milli, {int decimals = 2}) {
   return s;
 }
 
+/// A quantity without trailing zeros: "3", "1.5", "0.25".
+String qtyText(int milli) => amountInput(milli, decimals: 3);
+
 /// Amount with the currency: "1,250 ر.س" in Arabic/Urdu, "SAR 1,250" in English.
 String money(int milli, {required String symbol, required String lang, int decimals = 2}) {
   final a = amountText(milli, decimals: decimals);
@@ -66,6 +69,9 @@ String amountInput(int milli, {int decimals = 2}) {
   final f = frac.toString().padLeft(3, '0').substring(0, decimals).replaceFirst(RegExp(r'0+$'), '');
   return f.isEmpty ? '$whole' : '$whole.$f';
 }
+
+/// A phone number that keeps its digits in order inside Arabic text.
+String ltrPhone(String phone) => '\u2066${latinDigits(phone.trim())}\u2069';
 
 DateTime dayStart(DateTime d) => DateTime(d.year, d.month, d.day);
 
