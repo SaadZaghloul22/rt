@@ -17,8 +17,13 @@ for try in 1 2 3; do
   adb logcat -d > "$OUT/logcat.txt"
   # A fresh emulator updates Google Play services, and Android then closes every app that was using them.
   # That is not the app's fault: launch it again.
-  grep -E "Killing [0-9]+:$PKG/.*depends on provider com.google.android.gms" "$OUT/logcat.txt" || break
-  echo "closed by a Play services update, launching again"
+  if grep -E "Killing [0-9]+:$PKG/.*depends on provider com.google.android.gms" "$OUT/logcat.txt"; then
+    echo "closed by a Play services update, launching again"
+  elif ! grep -q "Start proc [0-9]*:$PKG" "$OUT/logcat.txt"; then
+    echo "the launch never reached the app (emulator still busy), launching again"
+  else
+    break
+  fi
 done
 grep -n -A60 "FATAL EXCEPTION" "$OUT/logcat.txt" > "$OUT/crash.txt" || true
 grep -n "E/flutter\|F libc\|DEBUG   :\|AndroidRuntime" "$OUT/logcat.txt" | head -200 > "$OUT/errors.txt" || true

@@ -19,6 +19,7 @@ class CalcScreen extends StatelessWidget {
       return;
     }
     FocusManager.instance.primaryFocus?.unfocus();
+    ScaffoldMessenger.of(context).clearSnackBars(); // an earlier "add an heir" would cover the buttons
     StorePrompts.success();
     Navigator.of(context).push(MaterialPageRoute(
       builder: (_) => ResultScreen(school: app.school, gender: app.gender, counts: app.heirs, estate: app.estate),
