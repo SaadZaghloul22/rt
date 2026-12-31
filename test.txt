@@ -1,0 +1,16 @@
+00:00 +0: loading /home/runner/work/rt/rt/tablon/test/app_test.dart
+00:00 +0: (setUpAll)
+00:00 +0: every lamp has a picture, texts and its own id
+00:00 +1: both wordings are complete, and only the Egyptian one is Egyptian
+00:00 +2: phones in Egypt start in Egyptian, others in plain Arabic, and a choice is kept
+00:00 +3: every lamp can be found by its shape, and a colour never hides all of them
+00:00 +4: starting: needs the brake, then the self-test clears
+00:00 +5: gear rules
+00:00 +6: driving: speeds up through the gears, brakes, and will not park while moving
+00:00 +7: revving in park moves the needle but not the car
+00:00 +8: switches, blinkers, faults and fuel light their lamps
+00:00 +9: exam questions always hold exactly one right answer
+00:00 +10: drive, read a lamp and sit the exam on a phone
+00:02 +11: drive, read a lamp and sit the exam on a small phone
+00:03 +12: (tearDownAll)
+00:03 +12: All tests passed!
