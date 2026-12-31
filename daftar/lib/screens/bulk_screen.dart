@@ -136,18 +136,18 @@ class _RemindersState extends State<_Reminders> with AutomaticKeepAliveClientMix
               return Padding(
                 padding: const EdgeInsets.fromLTRB(16, 14, 16, 4),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(context.t('bulk_remind_help'), style: TextStyle(fontSize: 13.5, height: 1.6, color: hint)),
+                  Text(context.tr('bulk_remind_help'), style: TextStyle(fontSize: 13.5, height: 1.6, color: hint)),
                   if (_noPhone > 0)
                     Padding(
                       padding: const EdgeInsets.only(top: 4),
-                      child: Text(context.t('bulk_no_phone', {'n': _noPhone}), style: TextStyle(fontSize: 12.5, color: hint)),
+                      child: Text(context.tr('bulk_no_phone', {'n': _noPhone}), style: TextStyle(fontSize: 12.5, color: hint)),
                     ),
                   const SizedBox(height: 10),
                   Wrap(spacing: 8, runSpacing: 6, crossAxisAlignment: WrapCrossAlignment.center, children: [
                     for (final (v, k, count) in [(false, 'bulk_owing', owing.length), (true, 'bulk_late', late)])
                       ChoiceChip(
                         key: Key(k),
-                        label: Text(context.t(k, {'n': count})),
+                        label: Text(context.tr(k, {'n': count})),
                         selected: _late == v,
                         onSelected: (_) => setState(() {
                           _late = v;
@@ -157,7 +157,7 @@ class _RemindersState extends State<_Reminders> with AutomaticKeepAliveClientMix
                     TextButton(
                       key: const Key('bulk-select-all'),
                       onPressed: () => setState(() => _picked.addAll(shown.map((c) => c.id))),
-                      child: Text(context.t('bulk_select_all')),
+                      child: Text(context.tr('bulk_select_all')),
                     ),
                   ]),
                 ]),
@@ -173,7 +173,7 @@ class _RemindersState extends State<_Reminders> with AutomaticKeepAliveClientMix
               subtitle: Text.rich(
                 TextSpan(children: [
                   TextSpan(text: messagesOf(context).owedText(c), style: TextStyle(color: AppColors.debt(context), fontWeight: FontWeight.w700)),
-                  if (done) TextSpan(text: '  •  ${context.t('bulk_today')}', style: TextStyle(color: AppColors.pay(context))),
+                  if (done) TextSpan(text: '  •  ${context.tr('bulk_today')}', style: TextStyle(color: AppColors.pay(context))),
                 ]),
               ),
               secondary: Avatar(c.name),

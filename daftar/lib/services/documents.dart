@@ -28,9 +28,9 @@ class Documents {
       );
 
   List<(String, double, FontWeight, Color?)> _customerBlock(Customer c, String label) => [
-        (label, 10, FontWeight.w600, const Color(0xFF6B7385)),
-        (c.name, 15, FontWeight.w800, null),
-        if (c.phone.trim().isNotEmpty) (ltrPhone(c.phone), 10.5, FontWeight.w400, null),
+        (label, 11.5, FontWeight.w600, const Color(0xFF6B7385)),
+        (c.name, 17, FontWeight.w800, null),
+        if (c.phone.trim().isNotEmpty) (ltrPhone(c.phone), 12.5, FontWeight.w400, null),
       ];
 
   void _footer(PaperBuilder p) {
@@ -50,14 +50,15 @@ class Documents {
     p.pair([
       ..._customerBlock(c, _t(credit ? 'doc_to' : 'doc_from')),
     ], [
-      (title, 19, FontWeight.w800, color),
-      (_t('doc_no', {'n': e.id}), 11, FontWeight.w600, null),
-      (dateText(e.date, _lang), 11, FontWeight.w400, null),
+      (title, 22, FontWeight.w800, color),
+      (_t('doc_no', {'n': e.id}), 12.5, FontWeight.w600, null),
+      (dateText(e.date, _lang), 12.5, FontWeight.w400, null),
     ]);
     p.gap(4);
     if (e.items.isNotEmpty) {
       p.table(
         color: color,
+        size: 12.5,
         header: [
           PaperCell(_t('item'), flex: 5),
           PaperCell(_t('qty'), flex: 1.6, align: TextAlign.center),
@@ -74,10 +75,11 @@ class Documents {
             ],
         ],
       );
-      if (e.note.trim().isNotEmpty) p.text(e.note.trim(), size: 10.5, color: p.muted, after: 8);
+      if (e.note.trim().isNotEmpty) p.text(e.note.trim(), size: 12, color: p.muted, after: 8);
     } else {
       p.table(
         color: color,
+        size: 12.5,
         header: [PaperCell(_t('doc_details'), flex: 5), PaperCell(_t('amount'), flex: 2.4, align: TextAlign.end)],
         rows: [
           [
@@ -94,7 +96,7 @@ class Documents {
       if (after == 0) (_t('doc_after'), _t('settled'), false) else (_t(after > 0 ? 'doc_after' : 'doc_after_credit'), msgs.m(after, e.currency), false),
     ], color: color);
     final due = c.dueDate;
-    if (credit && due != null && after > 0) p.text(_t('msg_due', {'d': dateText(due, _lang)}), size: 11.5, weight: FontWeight.w700);
+    if (credit && due != null && after > 0) p.text(_t('msg_due', {'d': dateText(due, _lang)}), size: 13, weight: FontWeight.w700);
     _footer(p);
     return p.build();
   }
@@ -104,8 +106,8 @@ class Documents {
     const color = AppColors.ink;
     final p = _paper(_t('st_title', {'name': c.name}))..banner(msgs.shopName, small: shopInfo.trim(), color: color);
     p.pair(_customerBlock(c, _t('doc_customer')), [
-      (_t('statement'), 19, FontWeight.w800, color),
-      (dateText(now ?? DateTime.now(), _lang), 11, FontWeight.w400, null),
+      (_t('statement'), 22, FontWeight.w800, color),
+      (dateText(now ?? DateTime.now(), _lang), 12.5, FontWeight.w400, null),
       if (total > entries.length) (_t('st_last', {'n': entries.length}), 10, FontWeight.w400, p.muted),
     ]);
     final byCurrency = <String, List<Entry>>{for (final k in totals.keys) k: []};
@@ -122,7 +124,7 @@ class Documents {
       p.gap(4);
       p.table(
         color: color,
-        size: 10,
+        size: 11,
         header: [
           PaperCell(_t('date'), flex: 2.1),
           PaperCell(_t('doc_details'), flex: 4.4),
@@ -164,7 +166,7 @@ class Documents {
       ], color: balance > 0 ? AppColors.owed : AppColors.paid);
     }
     final due = c.dueDate;
-    if (due != null && c.owes) p.text(_t('msg_due', {'d': dateText(due, _lang)}), size: 11.5, weight: FontWeight.w700);
+    if (due != null && c.owes) p.text(_t('msg_due', {'d': dateText(due, _lang)}), size: 13, weight: FontWeight.w700);
     p.need(40);
     _footer(p);
     return p.build();

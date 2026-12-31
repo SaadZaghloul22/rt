@@ -5,6 +5,7 @@
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math' as math;
+import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
@@ -210,8 +211,8 @@ class PaperBuilder {
 
   /// The coloured strip at the top: a big name, a smaller line under it.
   void banner(String big, {String small = '', required Color color}) {
-    final a = _painter(big, 21, FontWeight.w800, Colors.white, TextAlign.start, _innerWidth, maxLines: 2);
-    final b = small.isEmpty ? null : _painter(small, 11, FontWeight.w400, Colors.white.withValues(alpha: .86), TextAlign.start, _innerWidth, maxLines: 2);
+    final a = _painter(big, 24, FontWeight.w800, Colors.white, TextAlign.start, _innerWidth, maxLines: 2);
+    final b = small.isEmpty ? null : _painter(small, 12.5, FontWeight.w400, Colors.white.withValues(alpha: .86), TextAlign.start, _innerWidth, maxLines: 2);
     const pad = 20.0;
     final h = pad * 2 + a.height + (b?.height ?? 0);
     _draw((c) {
@@ -269,7 +270,7 @@ class PaperBuilder {
           PaperCell(name, flex: 3, weight: strong ? FontWeight.w800 : FontWeight.w600, color: strong ? Colors.white : null),
           PaperCell(value, flex: 2, align: TextAlign.end, weight: FontWeight.w800, color: strong ? Colors.white : null),
         ],
-        size: strong ? 13 : 11.5,
+        size: strong ? 15 : 13,
         fill: strong ? color : null,
         line: !strong,
       );
