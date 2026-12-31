@@ -91,7 +91,7 @@ void main() {
     await shot(t, '14_finder_plain');
     await t.binding.handlePopRoute();
     await settle(t);
-    await tapOn(t, 'tab-dash');
+    await tapOn(t, 'tab-sim');
     await settle(t);
     await shot(t, '15_dash_plain');
     await tapOn(t, 'tab-lamps');
