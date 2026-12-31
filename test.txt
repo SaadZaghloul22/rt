@@ -1,0 +1,62 @@
+00:00 +0: loading /home/runner/work/rt/rt/mawarith/test/land_test.dart
+00:00 +0: /home/runner/work/rt/rt/mawarith/test/solver_test.dart: fractions arithmetic reduces
+00:00 +1: /home/runner/work/rt/rt/mawarith/test/solver_test.dart: common rules (School.saudi) husband, daughter, father
+00:00 +2: /home/runner/work/rt/rt/mawarith/test/land_test.dart: 24 qirats of any property
+00:00 +3: /home/runner/work/rt/rt/mawarith/test/land_test.dart: 24 qirats of any property
+00:00 +4: /home/runner/work/rt/rt/mawarith/test/land_test.dart: 24 qirats of any property
+00:00 +5: /home/runner/work/rt/rt/mawarith/test/land_test.dart: 24 qirats of any property
+00:00 +6: /home/runner/work/rt/rt/mawarith/test/land_test.dart: 24 qirats of any property
+00:00 +7: /home/runner/work/rt/rt/mawarith/test/land_test.dart: 24 qirats of any property
+00:00 +8: /home/runner/work/rt/rt/mawarith/test/solver_test.dart: common rules (School.saudi) radd: mother and daughter
+00:00 +9: /home/runner/work/rt/rt/mawarith/test/land_test.dart: land in Egyptian units
+00:00 +10: /home/runner/work/rt/rt/mawarith/test/land_test.dart: land in Egyptian units
+00:00 +11: /home/runner/work/rt/rt/mawarith/test/solver_test.dart: common rules (School.saudi) wife alone receives the rest
+00:00 +12: /home/runner/work/rt/rt/mawarith/test/land_test.dart: parts of the land add up to the whole
+00:00 +13: /home/runner/work/rt/rt/mawarith/test/land_test.dart: parts of the land add up to the whole
+00:00 +14: /home/runner/work/rt/rt/mawarith/test/land_test.dart: parts of the land add up to the whole
+00:00 +15: /home/runner/work/rt/rt/mawarith/test/land_test.dart: parts of the land add up to the whole
+00:00 +16: /home/runner/work/rt/rt/mawarith/test/land_test.dart: parts of the land add up to the whole
+00:00 +17: /home/runner/work/rt/rt/mawarith/test/solver_test.dart: common rules (School.saudi) two wives and a son
+00:00 +18: /home/runner/work/rt/rt/mawarith/test/land_test.dart: without fixed shares the base is the number of heads
+00:00 +19: /home/runner/work/rt/rt/mawarith/test/solver_test.dart: common rules (School.saudi) siblings reduce the mother
+00:00 +20: /home/runner/work/rt/rt/mawarith/test/land_test.dart: the wording
+00:00 +21: /home/runner/work/rt/rt/mawarith/test/land_test.dart: the wording
+00:00 +22: /home/runner/work/rt/rt/mawarith/test/land_test.dart: the wording
+00:00 +23: /home/runner/work/rt/rt/mawarith/test/land_test.dart: the wording
+00:00 +24: /home/runner/work/rt/rt/mawarith/test/land_test.dart: the wording
+00:00 +25: /home/runner/work/rt/rt/mawarith/test/land_test.dart: the wording
+00:00 +26: /home/runner/work/rt/rt/mawarith/test/land_test.dart: the wording
+00:00 +27: /home/runner/work/rt/rt/mawarith/test/land_test.dart: the wording
+00:00 +28: /home/runner/work/rt/rt/mawarith/test/land_test.dart: the wording
+00:00 +29: /home/runner/work/rt/rt/mawarith/test/solver_test.dart: common rules (School.egypt) ʿawl: husband, full sister, paternal sister
+00:00 +30: /home/runner/work/rt/rt/mawarith/test/land_test.dart: every string has both languages
+00:00 +31: /home/runner/work/rt/rt/mawarith/test/land_test.dart: every string has both languages
+00:00 +32: /home/runner/work/rt/rt/mawarith/test/land_test.dart: every string has both languages
+00:00 +33: /home/runner/work/rt/rt/mawarith/test/land_test.dart: every string has both languages
+00:00 +34: /home/runner/work/rt/rt/mawarith/test/solver_test.dart: common rules (School.egypt) wife alone receives the rest
+00:00 +35: /home/runner/work/rt/rt/mawarith/test/land_test.dart: the report becomes a PDF, on more pages when needed
+00:00 +36: /home/runner/work/rt/rt/mawarith/test/land_test.dart: the report becomes a PDF, on more pages when needed
+00:00 +37: /home/runner/work/rt/rt/mawarith/test/land_test.dart: the report becomes a PDF, on more pages when needed
+00:00 +38: /home/runner/work/rt/rt/mawarith/test/land_test.dart: the report becomes a PDF, on more pages when needed
+00:00 +39: /home/runner/work/rt/rt/mawarith/test/land_test.dart: the report becomes a PDF, on more pages when needed
+00:00 +40: /home/runner/work/rt/rt/mawarith/test/land_test.dart: the report becomes a PDF, on more pages when needed
+00:00 +41: /home/runner/work/rt/rt/mawarith/test/land_test.dart: the report becomes a PDF, on more pages when needed
+00:00 +42: /home/runner/work/rt/rt/mawarith/test/land_test.dart: the report becomes a PDF, on more pages when needed
+00:00 +43: /home/runner/work/rt/rt/mawarith/test/land_test.dart: the report becomes a PDF, on more pages when needed
+00:00 +44: /home/runner/work/rt/rt/mawarith/test/land_test.dart: the report becomes a PDF, on more pages when needed
+00:00 +45: /home/runner/work/rt/rt/mawarith/test/land_test.dart: the report becomes a PDF, on more pages when needed
+00:00 +46: /home/runner/work/rt/rt/mawarith/test/land_test.dart: the report becomes a PDF, on more pages when needed
+00:00 +47: /home/runner/work/rt/rt/mawarith/test/land_test.dart: the report becomes a PDF, on more pages when needed
+00:00 +48: /home/runner/work/rt/rt/mawarith/test/land_test.dart: the report becomes a PDF, on more pages when needed
+00:00 +49: /home/runner/work/rt/rt/mawarith/test/land_test.dart: the report becomes a PDF, on more pages when needed
+00:00 +50: /home/runner/work/rt/rt/mawarith/test/land_test.dart: the report becomes a PDF, on more pages when needed
+00:00 +51: /home/runner/work/rt/rt/mawarith/test/land_test.dart: the report becomes a PDF, on more pages when needed
+00:00 +52: /home/runner/work/rt/rt/mawarith/test/land_test.dart: the report becomes a PDF, on more pages when needed
+00:00 +53: /home/runner/work/rt/rt/mawarith/test/land_test.dart: the report becomes a PDF, on more pages when needed
+00:00 +54: /home/runner/work/rt/rt/mawarith/test/land_test.dart: the report becomes a PDF, on more pages when needed
+00:00 +55: /home/runner/work/rt/rt/mawarith/test/land_test.dart: the report becomes a PDF, on more pages when needed
+00:00 +56: /home/runner/work/rt/rt/mawarith/test/land_test.dart: the report becomes a PDF, on more pages when needed
+00:00 +57: /home/runner/work/rt/rt/mawarith/test/land_test.dart: the report becomes a PDF, on more pages when needed
+00:00 +58: /home/runner/work/rt/rt/mawarith/test/land_test.dart: the rating card comes with the first result and leaves for good
+00:02 +59: /home/runner/work/rt/rt/mawarith/test/widget_test.dart: pick heirs, see shares, save
+00:05 +60: All tests passed!
