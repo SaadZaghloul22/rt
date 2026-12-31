@@ -184,6 +184,7 @@ class _SearchScreenState extends State<SearchScreen> {
           SliverPadding(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
             sliver: SliverList.list(children: [
+              const RateCard(),
               if (today != null) ...[
                 SectionTitle(context.t('name_of_day')),
                 GestureDetector(onTap: () => _open(today), child: NameCard(name: today)),

@@ -44,8 +44,11 @@ class NameEntry {
   bool get isFemale => gender == 'f' || gender == 'u';
   bool get isArabic => origin.toLowerCase().contains('arabic');
 
+  /// A recent coinage without a confirmed origin; its meaning text says so.
+  bool get isModern => origin == 'Modern';
+
   /// Names from other languages (Persian, Turkish, Latin, Greek...).
-  bool get isInternational => origin.isNotEmpty && !isArabic;
+  bool get isInternational => origin.isNotEmpty && !isArabic && !isModern;
 
   factory NameEntry.fromJson(Map<String, dynamic> j, {bool fromAi = false}) {
     var g = '${j['g'] ?? 'u'}'.toLowerCase();
@@ -161,6 +164,8 @@ class NamesDb {
               (!intlOnly || n.isInternational))
             n
       ];
+
+  List<NameEntry> named(Iterable<String> list) => [for (final n in list) ?find(n)];
 
   /// A random name for the suggestion card; [seed] makes it reproducible.
   NameEntry? random({String gender = '', String letter = '', int? seed}) {

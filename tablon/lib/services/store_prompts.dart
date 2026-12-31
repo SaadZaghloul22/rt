@@ -6,7 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// Google Play in-app review, a one-time "rate us" card, and in-app update.
 /// - The review sheet is requested after a success moment, from the 2nd launch, at least
 ///   one day after first use, and at most once every 45 days (Play applies its own quota too).
-/// - The card appears after two successes until it is used or dismissed. It sends everyone
+/// - The card appears after [cardAfter] successes until it is used or dismissed. It sends everyone
 ///   to the store page: no "do you like the app?" gate and no reward, as Play policy requires.
 /// - The update check runs at most every 12 hours as a flexible update.
 class StorePrompts {
@@ -20,6 +20,9 @@ class StorePrompts {
   static const _wins = 'sp_wins';
   static const _cardDone = 'sp_card_done';
 
+  /// How many good moments come before the card; apps people use once or twice set it lower.
+  static int cardAfter = 2;
+
   /// Shows or hides the rate card.
   static final card = ValueNotifier<bool>(false);
 
@@ -30,7 +33,7 @@ class StorePrompts {
     card.value = cardAllowed(wins: prefs.getInt(_wins) ?? 0, done: prefs.getBool(_cardDone) ?? false);
   }
 
-  static bool cardAllowed({required int wins, required bool done}) => !done && wins >= 2;
+  static bool cardAllowed({required int wins, required bool done}) => !done && wins >= cardAfter;
 
   static bool reviewAllowed({required int launches, DateTime? first, DateTime? last, DateTime? now}) {
     final t = now ?? DateTime.now();

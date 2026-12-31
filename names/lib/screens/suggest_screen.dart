@@ -4,10 +4,13 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../core/arabic.dart';
+import '../core/theme.dart';
+import '../data/name_lists.dart';
 import '../data/names.dart';
 import '../l10n/strings.dart';
 import '../widgets/common.dart';
 import 'browse_screen.dart';
+import 'match_screen.dart';
 import 'name_screen.dart';
 
 /// Pick boy/girl and a first letter; get five random names to consider.
@@ -47,6 +50,27 @@ class _SuggestScreenState extends State<SuggestScreen> {
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
       children: [
+        Card(
+          child: ListTile(
+            key: const Key('open-match'),
+            contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+            leading: const Icon(Icons.family_restroom_rounded, color: AppColors.gold, size: 30),
+            title: Text(context.t('match_title'), style: const TextStyle(fontWeight: FontWeight.w800)),
+            subtitle: Text(context.t('match_sub'), style: const TextStyle(height: 1.5)),
+            trailing: const Icon(Icons.chevron_right_rounded),
+            onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const MatchScreen())),
+          ),
+        ),
+        SectionTitle(context.t('lists')),
+        Wrap(spacing: 8, runSpacing: 8, children: [
+          for (final l in nameLists)
+            ActionChip(
+              key: Key('list-${l.id}'),
+              label: Text(l.title(Localizations.localeOf(context).languageCode)),
+              onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => ListScreen(list: l))),
+            ),
+        ]),
+        SectionTitle(context.t('random_title')),
         Text(context.t('suggest_sub'), style: const TextStyle(height: 1.6)),
         const SizedBox(height: 12),
         GenderFilter(

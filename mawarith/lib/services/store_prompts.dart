@@ -3,12 +3,12 @@ import 'package:in_app_review/in_app_review.dart';
 import 'package:in_app_update/in_app_update.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// Google Play in-app review and in-app update, with conservative rules:
-/// - review is requested only after a success moment, from the 3rd launch, at least
-///   2 days after first use, and at most once every 60 days (Play applies its own quota too);
-///   no "do you like the app?" gate before it, as Play policy requires;
-/// - the update check runs at most every 12 hours and uses a flexible update, so the
-///   user keeps using the app while it downloads.
+/// Google Play in-app review, a one-time "rate us" card, and in-app update.
+/// - The review sheet is requested after a success moment, from the 2nd launch, at least
+///   one day after first use, and at most once every 45 days (Play applies its own quota too).
+/// - The card appears after [cardAfter] successes until it is used or dismissed. It sends everyone
+///   to the store page: no "do you like the app?" gate and no reward, as Play policy requires.
+/// - The update check runs at most every 12 hours as a flexible update.
 class StorePrompts {
   StorePrompts._();
 
@@ -17,25 +17,37 @@ class StorePrompts {
   static const _first = 'sp_first';
   static const _reviewAt = 'sp_review_at';
   static const _updateAt = 'sp_update_at';
+  static const _wins = 'sp_wins';
+  static const _cardDone = 'sp_card_done';
 
-  /// Call once per app start.
+  /// How many good moments come before the card; apps people use once or twice set it lower.
+  static int cardAfter = 2;
+
+  /// Shows or hides the rate card.
+  static final card = ValueNotifier<bool>(false);
+
   static Future<void> init(SharedPreferences prefs) async {
     _prefs = prefs;
     await prefs.setInt(_launches, (prefs.getInt(_launches) ?? 0) + 1);
     if (prefs.getString(_first) == null) await prefs.setString(_first, DateTime.now().toIso8601String());
+    card.value = cardAllowed(wins: prefs.getInt(_wins) ?? 0, done: prefs.getBool(_cardDone) ?? false);
   }
 
-  /// True when the rules above allow asking now (pure, for tests).
+  static bool cardAllowed({required int wins, required bool done}) => !done && wins >= cardAfter;
+
   static bool reviewAllowed({required int launches, DateTime? first, DateTime? last, DateTime? now}) {
     final t = now ?? DateTime.now();
-    if (launches < 3 || first == null || t.difference(first).inDays < 2) return false;
-    return last == null || t.difference(last).inDays >= 60;
+    if (launches < 2 || first == null || t.difference(first).inHours < 24) return false;
+    return last == null || t.difference(last).inDays >= 45;
   }
 
-  /// Call right after something went well for the user (a result, a share, a saved alert).
-  static Future<void> maybeAskReview() async {
+  /// Call right after something went well (a result, a share, a saved item).
+  static Future<void> success() async {
     final p = _prefs;
     if (p == null) return;
+    final wins = (p.getInt(_wins) ?? 0) + 1;
+    await p.setInt(_wins, wins);
+    card.value = cardAllowed(wins: wins, done: p.getBool(_cardDone) ?? false);
     final ok = reviewAllowed(
       launches: p.getInt(_launches) ?? 0,
       first: DateTime.tryParse(p.getString(_first) ?? ''),
@@ -53,8 +65,23 @@ class StorePrompts {
     }
   }
 
-  /// Checks Play for a newer version and downloads it in the background; when ready,
-  /// offers a restart with a snackbar.
+  /// The card was used or closed: never show it again.
+  static Future<void> closeCard() async {
+    card.value = false;
+    await _prefs?.setBool(_cardDone, true);
+  }
+
+  /// Opens this app's Play store page; returns false when it could not.
+  static Future<bool> openStore() async {
+    try {
+      await InAppReview.instance.openStoreListing();
+      return true;
+    } catch (e) {
+      debugPrint('store: $e');
+      return false;
+    }
+  }
+
   static Future<void> checkUpdate(
     GlobalKey<ScaffoldMessengerState> messenger, {
     required String readyText,
@@ -76,7 +103,6 @@ class StorePrompts {
         action: SnackBarAction(label: restartText, onPressed: () => InAppUpdate.completeFlexibleUpdate()),
       ));
     } catch (e) {
-      // not installed from Play (tests, sideloaded builds) or Play unavailable
       debugPrint('update: $e');
     }
   }

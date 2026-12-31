@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:names/core/arabic.dart';
+import 'package:names/data/name_lists.dart';
 import 'package:names/data/names.dart';
 import 'package:names/l10n/strings.dart';
 import 'package:names/main.dart';
@@ -84,7 +85,7 @@ void main() {
     test('bundled data is valid when present', () {
       final f = File('assets/data/names.json');
       final real = NamesDb.parse(f.readAsStringSync());
-      expect(real.names.length, greaterThan(500));
+      expect(real.names.length, greaterThan(1050));
       for (final n in real.names) {
         expect(n.meaningAr.trim(), isNotEmpty, reason: n.ar);
         expect(['m', 'f', 'u'], contains(n.gender));
@@ -96,8 +97,52 @@ void main() {
       expect(intl.every((n) => !n.isArabic), isTrue);
       expect(real.find('صوفيا')?.en, 'Sofia');
       expect(real.search('sofia').first.name.ar, 'صوفيا');
+      // The names people search for most are all there, and a coinage is not called foreign.
+      for (final n in ['راكان', 'فهد', 'يزن', 'ريتال', 'لمار', 'زينب', 'حمزة', 'طه', 'هاجر', 'سمية', 'جوري', 'تالين', 'مشاري', 'موضي', 'بلقيس']) {
+        expect(real.find(n), isNotNull, reason: n);
+      }
+      expect(real.find('ريتال')!.isInternational, isFalse);
+      expect(originLabel('ar', 'Modern'), 'اسم حديث');
+      expect(originLabel('ar', 'Armenian'), 'غير عربي');
       expect(originLabel('ar', 'Kurdish'), 'كردي');
       expect(originLabel('en', 'Slavic'), 'Slavic');
+    });
+  });
+
+  group('lists and pairs', () {
+    final real = NamesDb.parse(File('assets/data/names.json').readAsStringSync());
+
+    test('every ready list has enough names and nothing picked is missing', () {
+      expect(nameLists.map((l) => l.id).toSet().length, nameLists.length);
+      for (final l in nameLists) {
+        expect(l.of(real).length, greaterThanOrEqualTo(9), reason: l.id);
+        for (final p in l.picked) {
+          expect(real.find(p), isNotNull, reason: '${l.id}: $p');
+        }
+      }
+      NameList list(String id) => nameLists.firstWhere((l) => l.id == id);
+      List<String> of(String id, {String g = ''}) => [for (final n in list(id).of(real, gender: g)) n.ar];
+      expect(of('three').every((n) => Ar.nameKey(n).length == 3), isTrue);
+      expect(of('moon'), containsAll(['بدر', 'هلال', 'قمر', 'تولين']));
+      expect(of('gazelle'), containsAll(['ريم', 'رشا']));
+      // "ورد في القرآن" is not a flower, and an unconfirmed meaning does not count.
+      expect(of('flowers'), isNot(contains('رعد')));
+      expect(of('jewels'), isNot(contains('لمار')));
+      expect(of('modern', g: 'm'), isNot(contains('ليان')));
+      expect(of('lion', g: 'f'), isNot(contains('ليث')));
+    });
+
+    test('names that go with a sibling share its sound', () {
+      List<String> top(String n, String g, [int k = 12]) => [for (final p in pairsFor(real, n, gender: g).take(k)) p.name.ar];
+      expect(top('سلطان', 'm', 3), containsAll(['سلمان', 'عثمان']));
+      expect(top('حلا', 'f', 2), containsAll(['غلا', 'هلا']));
+      expect(top('ديم', 'f'), contains('ريم'));
+      expect(pairsFor(real, 'محمد', gender: 'm').first.reasons, containsAll([PairReason.rhyme, PairReason.root]));
+      // A name outside the list still finds company; the name itself is never suggested.
+      expect(pairsFor(real, 'زبلاط'), isNotEmpty);
+      expect(top('زياد', '', 40), isNot(contains('زياد')));
+      expect(pairsFor(real, 'سعد', gender: 'f').every((p) => p.name.isFemale), isTrue);
+      expect(pairsFor(real, 'س'), isEmpty);
     });
   });
 
@@ -199,6 +244,21 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('اقترح لي').last);
       await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('list-prophets')));
+      await tester.pumpAndSettle();
+      expect(find.text('محمد'), findsOneWidget);
+      await tester.tap(find.byType(BackButton));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('open-match')));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byKey(const Key('match-field')), 'محمد');
+      await tester.pump(const Duration(milliseconds: 400));
+      await tester.pumpAndSettle();
+      expect(find.text('محمود'), findsOneWidget);
+      expect(find.textContaining('نفس الجذر'), findsWidgets);
+      await tester.tap(find.byType(BackButton));
+      await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(find.byKey(const Key('suggest-btn')), 200, scrollable: find.byType(Scrollable).last);
       await tester.tap(find.byKey(const Key('suggest-btn')));
       await tester.pumpAndSettle();
       expect(find.text('غيره'), findsOneWidget);
@@ -206,6 +266,20 @@ void main() {
       await tester.tap(find.text('المفضلة').last);
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('share-list')), findsOneWidget);
+    });
+
+    testWidgets('the rating card shows after a few names and goes away for good', (tester) async {
+      final (_, _) = await pump(tester);
+      StorePrompts.card.value = true;
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('rate-card')), findsOneWidget);
+      await tester.tap(find.byKey(const Key('rate-later')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('rate-card')), findsNothing);
+      StorePrompts.cardAfter = 3;
+      expect(StorePrompts.cardAllowed(wins: 2, done: false), isFalse);
+      expect(StorePrompts.cardAllowed(wins: 3, done: false), isTrue);
+      expect(StorePrompts.cardAllowed(wins: 9, done: true), isFalse);
     });
 
     testWidgets('english interface', (tester) async {

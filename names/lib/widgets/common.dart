@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../core/theme.dart';
 import '../data/names.dart';
 import '../l10n/strings.dart';
+import '../services/store_prompts.dart';
 
 class SectionTitle extends StatelessWidget {
   final String text;
@@ -16,6 +17,40 @@ class SectionTitle extends StatelessWidget {
           Expanded(child: Text(text, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800))),
           ?trailing,
         ]),
+      );
+}
+
+/// Asks for a rating once, after a few useful moments. Takes no space otherwise.
+class RateCard extends StatelessWidget {
+  const RateCard({super.key});
+
+  @override
+  Widget build(BuildContext context) => ValueListenableBuilder<bool>(
+        valueListenable: StorePrompts.card,
+        builder: (context, show, _) => !show
+            ? const SizedBox.shrink()
+            : Card(
+                key: const Key('rate-card'),
+                margin: const EdgeInsets.only(top: 14),
+                child: Padding(
+                  padding: const EdgeInsetsDirectional.fromSTEB(16, 12, 8, 6),
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text(context.tr('rate_title'), style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w800)),
+                    const SizedBox(height: 2),
+                    Text(context.tr('rate_body'), style: const TextStyle(fontSize: 13, height: 1.5)),
+                    Row(mainAxisAlignment: MainAxisAlignment.end, children: [
+                      TextButton(key: const Key('rate-later'), onPressed: StorePrompts.closeCard, child: Text(context.tr('later'))),
+                      TextButton(
+                        onPressed: () async {
+                          await StorePrompts.closeCard();
+                          await StorePrompts.openStore();
+                        },
+                        child: Text(context.tr('rate_now'), style: const TextStyle(fontWeight: FontWeight.w800)),
+                      ),
+                    ]),
+                  ]),
+                ),
+              ),
       );
 }
 

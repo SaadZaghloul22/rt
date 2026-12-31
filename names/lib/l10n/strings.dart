@@ -100,6 +100,22 @@ const Map<String, Map<String, String>> texts = {
     'o_spanish': 'إسباني',
     'o_italian': 'إيطالي',
     'o_french': 'فرنسي',
+    'match_title': 'اسم يليق مع أخيه',
+    'match_sub': 'اكتب اسم الابن أو البنت، نقترح لك أسماء تناسبه في الوزن والقافية.',
+    'match_hint': 'مثال: زياد',
+    'match_none': 'لم نجد أسماء قريبة. جرّب اسمًا آخر أو غيّر النوع.',
+    'match_with': 'أسماء تليق مع «{q}»',
+    'pr_rhyme': 'نفس القافية',
+    'pr_rhythm': 'نفس الوزن',
+    'pr_letter': 'نفس الحرف الأول',
+    'pr_root': 'نفس الجذر',
+    'lists': 'قوائم جاهزة',
+    'random_title': 'اقتراح عشوائي',
+    'o_modern': 'اسم حديث',
+    'rate_title': 'هل وجدت الاسم الذي تبحث عنه؟',
+    'rate_body': 'تقييمك على Google Play يساعد غيرك في العثور على التطبيق.',
+    'rate_now': 'قيّم الآن',
+    'later': 'لاحقًا',
     'intl_only': 'أسماء عالمية',
   },
   'en': {
@@ -198,11 +214,27 @@ const Map<String, Map<String, String>> texts = {
     'o_spanish': 'Spanish',
     'o_italian': 'Italian',
     'o_french': 'French',
+    'match_title': 'A name to go with a sibling',
+    'match_sub': 'Type a son’s or daughter’s name and get names that match its rhythm and rhyme.',
+    'match_hint': 'e.g. Zeyad',
+    'match_none': 'No close names found. Try another name or change the gender.',
+    'match_with': 'Names that go with “{q}”',
+    'pr_rhyme': 'Same rhyme',
+    'pr_rhythm': 'Same rhythm',
+    'pr_letter': 'Same first letter',
+    'pr_root': 'Same root',
+    'lists': 'Ready lists',
+    'random_title': 'Random picks',
+    'o_modern': 'Modern name',
+    'rate_title': 'Did you find the name you wanted?',
+    'rate_body': 'Your rating on Google Play helps others find the app.',
+    'rate_now': 'Rate now',
+    'later': 'Later',
     'intl_only': 'International names',
   },
 };
 
-const popularNames = ['محمد', 'فاطمة', 'ليان', 'عبدالله', 'جود', 'ريان', 'نورة', 'تيم', 'سلمان', 'لمى', 'يوسف', 'مريم'];
+const popularNames = ['محمد', 'فاطمة', 'راكان', 'ليان', 'عبدالله', 'جود', 'ريان', 'نورة', 'تيم', 'سلمان', 'لمى', 'يوسف', 'مريم'];
 
 String tx(String lang, String key, [Map<String, String> args = const {}]) {
   var s = texts[lang]?[key] ?? texts['ar']![key] ?? key;
@@ -214,7 +246,7 @@ String tx(String lang, String key, [Map<String, String> args = const {}]) {
 String originLabel(String lang, String origin) {
   final o = origin.toLowerCase();
   const map = [
-    ['quran', 'o_quranic'], ['arab', 'o_arabic'], ['pers', 'o_persian'], ['turk', 'o_turkish'],
+    ['modern', 'o_modern'], ['quran', 'o_quranic'], ['arab', 'o_arabic'], ['pers', 'o_persian'], ['turk', 'o_turkish'],
     ['hebr', 'o_hebrew'], ['aram', 'o_aramaic'], ['greek', 'o_greek'], ['latin', 'o_latin'],
     ['engl', 'o_english'], ['kurd', 'o_kurdish'], ['amaz', 'o_amazigh'], ['germ', 'o_german'],
     ['slav', 'o_slavic'], ['celt', 'o_celtic'], ['span', 'o_spanish'], ['ital', 'o_italian'],

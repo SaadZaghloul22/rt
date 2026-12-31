@@ -13,6 +13,7 @@ import '../l10n/strings.dart';
 import '../services/store_prompts.dart';
 import '../state/app_state.dart';
 import '../widgets/common.dart';
+import 'match_screen.dart';
 import 'settings_screen.dart';
 
 /// One name: meaning in both languages, gender, origin, root, Quran, a famous
@@ -54,10 +55,17 @@ class _NameScreenState extends State<NameScreen> {
         files: [XFile.fromData(png.buffer.asUint8List(), mimeType: 'image/png', name: 'name.png')],
         text: footer,
       ));
-      StorePrompts.maybeAskReview();
+      StorePrompts.success();
     } catch (e) {
       debugPrint('share card: $e');
     }
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    // Reading a meaning is what people come for.
+    StorePrompts.success();
   }
 
   @override
@@ -107,7 +115,7 @@ class _NameScreenState extends State<NameScreen> {
             icon: const Icon(Icons.share_rounded),
             onPressed: () async {
               await SharePlus.instance.share(ShareParams(text: _text(context)));
-              StorePrompts.maybeAskReview();
+              StorePrompts.success();
             },
           ),
         ],
@@ -122,6 +130,13 @@ class _NameScreenState extends State<NameScreen> {
             onPressed: _shareCard,
             icon: const Icon(Icons.image_outlined),
             label: Text(context.t('share_card')),
+          ),
+          const SizedBox(height: 8),
+          OutlinedButton.icon(
+            key: const Key('name-match'),
+            onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => MatchScreen(initial: n.ar))),
+            icon: const Icon(Icons.family_restroom_rounded),
+            label: Text(context.t('match_with', {'q': n.ar})),
           ),
           const SizedBox(height: 12),
           if (n.fromAi) ...[

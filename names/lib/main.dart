@@ -33,6 +33,7 @@ Future<void> main() async {
   SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
   SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
   final prefs = await SharedPreferences.getInstance();
+  StorePrompts.cardAfter = 3;
   await StorePrompts.init(prefs);
   Ads.init(const AdIds('ca-app-pub-1982414703735990/4463747666', 'ca-app-pub-1982414703735990/5681781369'));
   runApp(NamesRoot(
