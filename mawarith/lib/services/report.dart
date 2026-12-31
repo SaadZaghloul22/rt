@@ -65,9 +65,9 @@ PaperDoc reportOf(String lang, Solution s, Estate estate, {Land? land, required 
     ] else
       (t('app'), 13, FontWeight.w700, null),
   ], [
-    (t('base', {'asl': '${s.asl}'}), 12.5, FontWeight.w700, null),
+    (t('base', {'asl': '${s.statedAsl}'}), 12.5, FontWeight.w700, null),
     if (s.awlTo != null) (t('awl_to', {'n': '${s.awlTo}'}), 12, FontWeight.w400, null),
-    if (s.base != (s.awlTo ?? s.asl)) (t('tashih', {'n': '${s.base}'}), 12, FontWeight.w400, null),
+    if (s.corrected) (t('tashih', {'n': '${s.base}'}), 12, FontWeight.w400, null),
     (DateFormat('yyyy/MM/dd', 'en').format(now ?? DateTime.now()), 11.5, FontWeight.w400, p.muted),
   ]);
   p.gap(4);

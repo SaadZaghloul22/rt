@@ -85,6 +85,10 @@ class Solution {
     this.awlTo,
   });
 
+  /// With no fixed shares at all, the base is the number of heads, already whole.
+  int get statedAsl => asl == 1 ? base : asl;
+  bool get corrected => base != (awlTo ?? statedAsl);
+
   HeirShare? of(Heir h) {
     for (final x in heirs) {
       if (x.heir == h) return x;

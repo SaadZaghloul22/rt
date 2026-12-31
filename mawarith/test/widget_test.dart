@@ -43,6 +43,7 @@ void main() {
     // Land: 160 m2 split as 1/8, 7/16 and 7/16.
     await tester.scrollUntilVisible(find.byKey(const Key('open-land')), 200,
         scrollable: find.descendant(of: find.byKey(const Key('result-list')), matching: find.byType(Scrollable)).first);
+    await tester.ensureVisible(find.byKey(const Key('open-land')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('open-land')));
     await tester.pumpAndSettle();

@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/date_symbol_data_local.dart';
 import 'package:mawarith/engine/frac.dart';
 import 'package:mawarith/engine/heirs.dart';
 import 'package:mawarith/engine/land.dart';
@@ -55,6 +56,13 @@ void main() {
     }
   });
 
+  test('without fixed shares the base is the number of heads', () {
+    final s = Solver.solve({Heir.son: 1, Heir.daughter: 1}, School.saudi);
+    expect((s.statedAsl, s.corrected), (3, false));
+    final f = Solver.solve({Heir.wife: 1, Heir.son: 2, Heir.daughter: 1, Heir.mother: 1}, School.saudi);
+    expect((f.statedAsl, f.corrected, f.base), (24, true, 120));
+  });
+
   test('the wording', () {
     expect(qiratText('ar', propertyQirats(Frac(7, 16))), '10 قيراط و12 سهم');
     expect(qiratText('ar', propertyQirats(Frac(1, 8))), '3 قيراط');
@@ -68,6 +76,8 @@ void main() {
   });
 
   test('the report becomes a PDF, on more pages when needed', () async {
+    await initializeDateFormatting('ar');
+    await initializeDateFormatting('en');
     await loadCairo();
     final small = Solver.solve({Heir.wife: 1, Heir.son: 1}, School.saudi);
     final a = reportOf('ar', small, const Estate(), reason: (h) => basisText('ar', h));

@@ -65,9 +65,9 @@ class ResultScreen extends StatelessWidget {
     final muted = Theme.of(context).colorScheme.onSurface.withValues(alpha: .62);
     final hasMoney = estate.net > 0;
 
-    var baseLine = context.t('base', {'asl': '${s.asl}'});
+    var baseLine = context.t('base', {'asl': '${s.statedAsl}'});
     if (s.awlTo != null) baseLine += ' ${context.t('awl_to', {'n': '${s.awlTo}'})}';
-    if (s.base != (s.awlTo ?? s.asl)) baseLine += ' · ${context.t('tashih', {'n': '${s.base}'})}';
+    if (s.corrected) baseLine += ' · ${context.t('tashih', {'n': '${s.base}'})}';
 
     return Scaffold(
       appBar: AppBar(
@@ -101,8 +101,11 @@ class ResultScreen extends StatelessWidget {
                 const SizedBox(height: 12),
                 ClipRRect(
                   borderRadius: BorderRadius.circular(8),
-                  child: SizedBox(
-                    height: 14,
+                  child: Container(
+                    height: 16,
+                    // The first colour is the card's own green, so the bar sits on a light frame.
+                    color: Colors.white.withValues(alpha: .75),
+                    padding: const EdgeInsets.all(1.5),
                     child: Row(children: [
                       for (final (i, h) in inherit.indexed)
                         Expanded(flex: (h.share.value * 1000).round().clamp(1, 1000), child: Container(color: _color(i))),
