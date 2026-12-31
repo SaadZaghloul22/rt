@@ -1,0 +1,5 @@
+00:00 +0: loading /home/runner/work/rt/rt/names/test_shots/shots_test.dart
+00:00 +0: screenshots
+LIVE AI ريتاج -> null | null | null | null
+LIVE AI Elyas -> إيليا | m | اسم أعجمي شائع، ويُقال إنه يعني "الهداية" أو "الذي هدى إلى الصواب" | An Arabicized foreign name often interpreted as meaning "guidance" or "one who is guided"
+00:06 +1: All tests passed!
