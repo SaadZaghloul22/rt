@@ -16,8 +16,8 @@ adb exec-out screencap -p > $S/contacts.png
 adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1; adb pull /sdcard/ui.xml $S/ui.xml > /dev/null 2>&1
 adb pull /sdcard/Android/data/$A/files/invoice.pdf $S/device_invoice.pdf; adb pull /sdcard/Android/data/$A/files/invoice.png $S/device_invoice.png
 # Accept the import, then look for the saved people.
-B=$(grep -oE 'text="(OK|Import|IMPORT|Save)"[^>]*bounds="\[[0-9]+,[0-9]+\]\[[0-9]+,[0-9]+\]"' $S/ui.xml | head -1 | grep -oE '\[[0-9]+,[0-9]+\]\[[0-9]+,[0-9]+\]' | tr '][,' '   ')
-if [ -n "$B" ]; then set -- $B; adb shell input tap $((($1+$3)/2)) $((($2+$4)/2)); sleep 8; adb exec-out screencap -p > $S/contacts2.png; fi
+B=$(grep -oE 'text="(OK|Import|IMPORT|Save|Device)"[^>]*bounds="\[[0-9]+,[0-9]+\]\[[0-9]+,[0-9]+\]"' $S/ui.xml | head -1 | grep -oE '\[[0-9]+,[0-9]+\]\[[0-9]+,[0-9]+\]' | tr '][,' '   ')
+if [ -n "$B" ]; then set -- $B; adb shell input tap $((($1+$3)/2)) $((($2+$4)/2)); sleep 12; adb exec-out screencap -p > $S/contacts2.png; fi
 adb shell content query --uri content://com.android.contacts/data/phones --projection display_name:data1 > $S/saved.txt 2>&1; cat $S/saved.txt
 {
 grep -q "CHECK pdf bytes=" $S/log.txt && echo "pdf=ok" || echo "pdf=fail"
