@@ -1,0 +1,1 @@
+{"part":0,"T":{"passages":10,"words":338,"t2:again":14,"t1:again":20,"t2:slip:made":17,"t2:slip:only-at-end":1,"t1:slip:made":17,"t1:slip:only-at-end":1,"t2:slip:told":14,"t2:slip:lost":2,"t1:slip:told":14,"t1:slip:lost":2},"Q":{"t2:slip:after":{"n":14,"mean":6.09,"half":5.69,"p90":9.17},"t1:slip:after":{"n":14,"mean":5.13,"half":5.01,"p90":7.12}}}
