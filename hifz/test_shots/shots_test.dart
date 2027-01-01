@@ -123,6 +123,7 @@ void main() {
       await shot(tester, '${p}6_review');
       await tester.tap(find.byIcon(Icons.edit_note_outlined));
       await shot(tester, '${p}7_slips');
+      app.delay = .6;
       nav.push(MaterialPageRoute<void>(builder: (_) => const SettingsScreen()));
       await settle(tester);
       await shot(tester, '${p}8_settings');

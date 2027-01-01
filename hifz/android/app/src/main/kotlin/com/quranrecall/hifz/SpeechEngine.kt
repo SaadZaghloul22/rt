@@ -23,6 +23,26 @@ class SpeechEngine(private val context: Context) {
     private val main = Handler(Looper.getMainLooper())
     private var session: OrtSession? = null
 
+    // Some phones are fastest with four threads, others with two (their other cores are slow ones).
+    // The first recitation tries one, the second the other, and then the faster one stays.
+    private val tried by lazy { context.getSharedPreferences("ear", Context.MODE_PRIVATE) }
+    private var threads = 0
+    private var spent = 0L
+    private var heard = 0f
+    private var runs = 0
+
+    private fun bestThreads(): Int {
+        val ways = listOf(Runtime.getRuntime().availableProcessors().coerceIn(2, 4), 2).distinct()
+        return ways.firstOrNull { !tried.contains("ms$it") } ?: ways.minBy { tried.getFloat("ms$it", 0f) }
+    }
+
+    private fun time(ms: Long, seconds: Float) {
+        if (seconds < 2) return
+        spent += ms
+        heard += seconds
+        if (++runs == 20) tried.edit().putFloat("ms$threads", spent / heard).apply()
+    }
+
     private fun run(result: MethodChannel.Result?, job: () -> Any?) {
         work.execute {
             try {
@@ -55,8 +75,14 @@ class SpeechEngine(private val context: Context) {
     }
 
     fun open(result: MethodChannel.Result) = run(result) {
-        if (session == null) {
-            val threads = (Runtime.getRuntime().availableProcessors() / 2).coerceIn(2, 4)
+        val want = bestThreads()
+        if (session == null || want != threads) {
+            session?.close()
+            session = null
+            threads = want
+            spent = 0
+            heard = 0f
+            runs = 0
             OrtSession.SessionOptions().use { o ->
                 o.setIntraOpNumThreads(threads)
                 o.setOptimizationLevel(OrtSession.SessionOptions.OptLevel.ALL_OPT)
@@ -65,7 +91,7 @@ class SpeechEngine(private val context: Context) {
                 session = if (model != null) env.createSession(model, o) else env.createSession(unpacked(), o)
             }
         }
-        null
+        threads
     }
 
     fun hear(pcm: FloatArray, result: MethodChannel.Result) = run(result) {
@@ -87,7 +113,9 @@ class SpeechEngine(private val context: Context) {
                         for (c in 1 until classes) if (row[c] > row[b]) b = c
                         b
                     }
-                    mapOf("ids" to best, "ms" to (SystemClock.elapsedRealtime() - began).toInt())
+                    val ms = SystemClock.elapsedRealtime() - began
+                    time(ms, pcm.size / 16000f)
+                    mapOf("ids" to best, "ms" to ms.toInt())
                 }
             }
         }

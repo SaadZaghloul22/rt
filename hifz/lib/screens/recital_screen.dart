@@ -162,18 +162,22 @@ class _RecitalScreenState extends State<RecitalScreen> with WidgetsBindingObserv
       return IconButton(key: Key(key), tooltip: context.t(key, {'s': app.suraName(to.s)}), icon: Icon(icon), onPressed: busy ? null : () => _move(to));
     }
 
-    return Row(children: [
+    return Container(
+      height: 48,
+      margin: const EdgeInsetsDirectional.only(start: 4, end: 12),
+      decoration: BoxDecoration(color: Theme.of(context).colorScheme.surface, borderRadius: BorderRadius.circular(24)),
+      child: Row(children: [
       arrow(-1, Icons.chevron_left_rounded, 'prev_sura'),
       Expanded(child: FittedBox(fit: BoxFit.scaleDown, child: Text(app.rangeText(text.range), key: const Key('passage-name')))),
       arrow(1, Icons.chevron_right_rounded, 'next_sura'),
-    ]);
+    ]));
   }
 
   Widget _listening(BuildContext context) {
     final t = Theme.of(context), on = r.phase == Phase.listening;
     final size = context.select<AppState, double>((a) => a.size);
     return Scaffold(
-      appBar: AppBar(titleSpacing: 0, title: _pager(), actions: const [SizedBox(width: 8)]),
+      appBar: AppBar(titleSpacing: 0, title: _pager()),
       body: SafeArea(
         child: Column(children: [
           Padding(
@@ -274,7 +278,7 @@ class _RecitalScreenState extends State<RecitalScreen> with WidgetsBindingObserv
         SliverPadding(
           key: _here,
           padding: EdgeInsets.fromLTRB(16, 8, 16, open && range.to < sura.count ? 0 : 32),
-          sliver: SliverToBoxAdapter(child: Measure(child: PassageView(text: text, marks: r.live, size: size, hidden: !open, helped: r.helped, keys: _keys))),
+          sliver: SliverToBoxAdapter(child: Measure(child: PassageView(text: text, marks: r.live, size: size, hidden: !open, pale: open, helped: r.helped, keys: _keys))),
         ),
         if (open && range.to < sura.count) rest(sura.count - range.to, (i) => range.to + 1 + i),
       ],

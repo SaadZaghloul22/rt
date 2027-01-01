@@ -9,11 +9,12 @@ String arabicDigits(int n) => '$n'.replaceAllMapped(RegExp(r'\d'), (m) => String
 
 /// The verses, word by word. Hidden words are bars of the word's own width until they are said.
 class PassageView extends StatelessWidget {
-  const PassageView({super.key, required this.text, required this.marks, required this.size, this.hidden = false, this.helped = const {}, this.keys, this.onTap});
+  const PassageView({super.key, required this.text, required this.marks, required this.size, this.hidden = false, this.pale = false, this.helped = const {}, this.keys, this.onTap});
   final RangeText text;
   final List<ValueListenable<Mark>> marks;
   final double size;
   final bool hidden;
+  final bool pale; // the verses are open: what he has not said yet is lighter, so he sees where he is
   final Set<int> helped;
   final List<GlobalKey>? keys;
   final void Function(int i)? onTap;
@@ -33,7 +34,7 @@ class PassageView extends StatelessWidget {
           text: s.word.shown,
           mark: m,
           hidden: hidden && m == Mark.none && !helped.contains(i),
-          style: style,
+          style: pale && m == Mark.none ? style.copyWith(color: soft) : style,
           onTap: onTap == null ? null : () => onTap!(i),
         ),
       ));
@@ -68,7 +69,7 @@ class RestVerse extends StatelessWidget {
         if (ayah == 1 && sura.basmala != null) Text(sura.basmala!, textDirection: TextDirection.rtl, textAlign: TextAlign.center, style: style),
         SizedBox(
           width: double.infinity,
-          child: Text('${[for (final w in sura.words(ayah)) w.shown].join(' ')} \u06DD${arabicDigits(ayah)}', textDirection: TextDirection.rtl, textAlign: TextAlign.start, style: style),
+          child: Text('${[for (final w in sura.words(ayah)) w.shown].join(' ')} \u06DD${arabicDigits(ayah)}', textDirection: TextDirection.rtl, textAlign: TextAlign.center, style: style),
         ),
       ]),
     );

@@ -81,7 +81,7 @@ Future<void> main() async {
       await Future<void>.delayed(const Duration(milliseconds: 50));
     }
     final s = r.judged!.state;
-    return 'right=${s.where((m) => m.good).length} missed=${[for (var i = 0; i < s.length; i++) if (s[i].off) '$i:${s[i].name}'].join(',')} live=$live wait=${c.elapsed.inMilliseconds}ms delay=${r.delay?.toStringAsFixed(2)} delays=${(r.delays..sort()).map((d) => d.toStringAsFixed(1)).join('/')} speed=${(ear.speed / 1000).toStringAsFixed(3)} heard=${r.heard.join(' ')}';
+    return 'right=${s.where((m) => m.good).length} missed=${[for (var i = 0; i < s.length; i++) if (s[i].off) '$i:${s[i].name}'].join(',')} live=$live wait=${c.elapsed.inMilliseconds}ms delay=${r.delay?.toStringAsFixed(2)} delays=${(r.delays..sort()).map((d) => d.toStringAsFixed(1)).join('/')} threads=${ear.threads} speed=${(ear.speed / 1000).toStringAsFixed(3)} heard=${r.heard.join(' ')}';
   }
 
   await step('right', () => recite(voice));

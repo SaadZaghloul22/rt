@@ -22,9 +22,10 @@ class PhoneEar implements Ear {
 
   /// Milliseconds of work per second of sound, for the tests' report.
   double speed = 0;
+  int threads = 0;
 
   @override
-  Future<void> open() => _ear.invokeMethod('open');
+  Future<void> open() async => threads = await _ear.invokeMethod<int>('open') ?? 0;
 
   @override
   Future<List<int>> hear(Float32List pcm) async {

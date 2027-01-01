@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Keep the memorization record; leave out the 84 MB listening file, which can be downloaded again. -->
+<!-- Keep the memorization record. -->
 <full-backup-content>
     <include domain="sharedpref" path="." />
+    <exclude domain="sharedpref" path="ear.xml" />
     <include domain="file" path="memory.json" />
 </full-backup-content>

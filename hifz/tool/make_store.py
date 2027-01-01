@@ -9,12 +9,13 @@ b64 = lambda p: base64.b64encode(open(p, 'rb').read()).decode()
 FONT = ''.join(f"@font-face{{font-family:Plex;font-weight:{w};src:url(data:font/ttf;base64,{b64(f'{ROOT}/assets/fonts/IBMPlexSansArabic-{n}.ttf')})}}" for n, w in (('SemiBold', 600), ('Bold', 700)))
 FONT += f"@font-face{{font-family:Q;src:url(data:font/ttf;base64,{b64(ROOT + '/assets/fonts/AmiriQuran-Regular.ttf')})}}"
 CAP = {
-    'ar': [('3_listening', 'سمّع من حفظك،<br>وكل كلمة تظهر وأنت تقولها', '#0F5C63'), ('4_result', 'اعرف ما نسيت<br>وما بدّلت', '#8E2B27'), ('6_review', 'راجع كل يوم<br>ما عليك فقط', '#1C5B45'),
-           ('7_slips', 'كلماتك الصعبة<br>في مكان واحد', '#7A4E00'), ('1_home', 'المصحف كاملًا:<br>سور وأجزاء', '#23486F'), ('dark_3_listening', 'صوتك لا يخرج<br>من هاتفك', '#101B1A')],
-    'en': [('3_listening', 'Recite from memory.<br>Words appear as you say them', '#0F5C63'), ('4_result', 'See what you missed<br>and what you changed', '#8E2B27'), ('6_review', 'Review only<br>what is due today', '#1C5B45'),
-           ('7_slips', 'Your hard words<br>in one place', '#7A4E00'), ('1_home', 'The whole Quran,<br>by surah or juz', '#23486F'), ('dark_3_listening', 'Your voice never<br>leaves your phone', '#101B1A')],
+    'ar': [('3_listening', 'سمّع من حفظك،<br>وكل كلمة تظهر وأنت تقولها', '#0F5C63'), ('4_result', 'اعرف ما نسيت<br>وما بدّلت', '#8E2B27'), ('3c_sura', 'أظهر السورة كاملة<br>أو أخفها بضغطة', '#1C5B45'),
+           ('dark_3_listening', 'بدون إنترنت:<br>صوتك لا يخرج من هاتفك', '#101B1A'), ('3e_moved', 'من سورة إلى سورة<br>بدون الرجوع للقائمة', '#23486F'), ('6_review', 'راجع كل يوم<br>ما عليك فقط', '#1C5B45'),
+           ('7_slips', 'كلماتك الصعبة<br>في مكان واحد', '#7A4E00'), ('1_home', 'المصحف كاملًا:<br>سور وأجزاء', '#23486F')],
+    'en': [('3_listening', 'Recite from memory.<br>Words appear as you say them', '#0F5C63'), ('4_result', 'See what you missed<br>and what you changed', '#8E2B27'), ('3c_sura', 'Show the whole surah<br>or hide it with a tap', '#1C5B45'),
+           ('dark_3_listening', 'Offline: your voice<br>never leaves your phone', '#101B1A'), ('3e_moved', 'From surah to surah<br>without the list', '#23486F'), ('6_review', 'Review only<br>what is due today', '#1C5B45'),
+           ('7_slips', 'Your hard words<br>in one place', '#7A4E00'), ('1_home', 'The whole Quran,<br>by surah or juz', '#23486F')],
 }
-
 
 def phone(lang, shot):
     p = f'{SRC}/{lang}_{shot}.png'
@@ -36,7 +37,7 @@ h1{{font-weight:700;font-size:{76 if lang == 'ar' else 66}px;line-height:1.35;he
             g.screenshot(path=f'{OUT}/{lang}_{i}.png')
     g.set_viewport_size({'width': 1024, 'height': 500})
     icon = b64(OUT + '/icon-512.png')
-    for lang, name, line in (('ar', 'راجع حفظك', 'سمّع القرآن بصوتك، واعرف ما نسيت'), ('en', 'Quran Recall', 'Recite from memory and see what you missed')):
+    for lang, name, line in (('ar', 'راجع حفظك', 'سمّع القرآن بدون إنترنت، واعرف ما نسيت'), ('en', 'Quran Recall', 'Recite offline and see what you missed')):
         words = 'ٱلْحَمْدُ لِلَّهِ رَبِّ ٱلْعَٰلَمِينَ'.split()
         spans = ''.join(f'<span>{w}</span>' for w in words) + ''.join(f'<i style="width:{w}px"></i>' for w in (150, 118, 96, 140, 104, 160, 84))
         g.set_content(f'''<style>{FONT}*{{margin:0;box-sizing:border-box}}body{{width:1024px;height:500px;background:linear-gradient(#15737B,#0A454B);font-family:Plex;color:#fff;overflow:hidden;padding:58px 64px;display:flex;flex-direction:column;justify-content:space-between}}

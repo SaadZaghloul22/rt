@@ -108,8 +108,8 @@ class Recital extends ChangeNotifier {
     unawaited(_pump());
   }
 
-  /// How much new sound the next listen waits for: as long as the last one took and half as long again, so the phone rests in between.
-  int get _wait => (rate * math.max(0.25, _cost * 1.5)).round();
+  /// How much new sound the next listen waits for: a little longer than the last one took, so the phone rests in between.
+  int get _wait => (rate * math.max(0.35, _cost * 1.15)).round();
 
   Future<void> _pump() async {
     if (_busy || _gone || phase != Phase.listening || _used - _at < _wait) return;
