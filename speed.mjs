@@ -6,7 +6,7 @@ import ort from 'onnxruntime-node';
 import { Listener } from './hear.mjs';
 import { spellings, judge, doubts, settle } from './match.mjs';
 const J = f => JSON.parse(readFileSync(f, 'utf8').replace(/^\uFEFF/, ''));
-const POL = { now: { chunk: .25, gap: () => 1.2 }, half: { chunk: .25, gap: () => .5 }, tenth: { chunk: .1, gap: c => Math.max(.3, c) }, free: { chunk: .1, gap: () => .1 }, q3: { chunk: .1, gap: c => Math.max(.25, c * 1.5), tail: 3 }, q4: { chunk: .1, gap: c => Math.max(.25, c * 1.5), tail: 4 }, q5: { chunk: .1, gap: c => Math.max(.25, c * 1.5), tail: 5 }, f4: { chunk: .1, gap: c => Math.max(.2, c * 1.15), tail: 4 }, calm: { chunk: .1, gap: c => Math.max(.4, 1.5 * c) } };
+const POL = { now: { chunk: .25, gap: () => 1.2 }, half: { chunk: .25, gap: () => .5 }, tenth: { chunk: .1, gap: c => Math.max(.3, c) }, free: { chunk: .1, gap: () => .1 }, q3: { chunk: .1, gap: c => Math.max(.25, c * 1.5), tail: 3 }, q4: { chunk: .1, gap: c => Math.max(.25, c * 1.5), tail: 4 }, q5: { chunk: .1, gap: c => Math.max(.25, c * 1.5), tail: 5 }, f4: { chunk: .1, gap: c => Math.max(.2, c * 1.15), tail: 4 }, app: { chunk: .1, gap: c => Math.max(.35, c * 1.15), tail: 4 }, calm: { chunk: .1, gap: c => Math.max(.4, 1.5 * c) } };
 const [, , name, ks, local] = process.argv, pol = POL[name], k = +ks;
 const vocab = J('vocab.json'), q = J('quran.json'), L = s => s.split(/\s+/).filter(w => /[\u0621-\u064a\u0671]/.test(w));
 const s = await ort.InferenceSession.create(process.env.MODEL || '/home/claude/tasmee/model/m.onnx');
