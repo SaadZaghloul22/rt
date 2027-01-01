@@ -53,7 +53,8 @@ class Recital extends ChangeNotifier {
   double? get delay => delays.length < 10 ? null : (delays.toList()..sort())[delays.length ~/ 2];
 
   late final Follower _follower = Follower(text.passage, given: given);
-  final _checked = <int>{}, _right = <int>{}; // words heard a second time while he recites, and those that were right after all
+  final _checked = <int>{}, _right = <int>{}; // words heard again while he recites, and those that were right after all
+  final _doubted = <int, int>{}; // words that failed one check, and how far he was then
   bool _gone = false;
 
   bool get _basmalaIsVerse => text.range.s == 1 && text.range.from == 1;
@@ -107,10 +108,9 @@ class Recital extends ChangeNotifier {
     if (endsItself && j.state.last.good && (j.words.last.best == 1 || j.words.last.tries.any((t) => t.h + skipped < sure))) finish();
   }
 
-  /// Before a word is called a slip, its place is heard a second time. True when it had to wait for that.
-  /// Measured on 60 recitations: without the second time one word in ten was blamed for nothing; with it, one in a thousand.
+  /// Before a word is called a slip, its place is heard again, twice. True when it had to wait for that.
   Future<bool> _check(Judged j, List<Heard> said, int skipped) async {
-    final fresh = [for (var i = 0; i < j.last - 2; i++) if (j.state[i].off && !_checked.contains(i)) i];
+    final fresh = [for (var i = 0; i < j.last - 2; i++) if (j.state[i].off && !_checked.contains(i) && j.last > (_doubted[i] ?? 0)) i];
     if (fresh.isEmpty) return false;
     final at = [for (final w in said.skip(skipped)) Span(w.from, w.to)];
     for (final d in doubts(j, at, _in.total)) {
@@ -120,7 +120,14 @@ class Recital extends ChangeNotifier {
         if (j.state[i].good) _right.add(i);
       }
     }
-    _checked.addAll(fresh);
+    for (final i in fresh) {
+      // one more word is said before the last check, so the place is heard with more after it
+      if (j.state[i].good || _doubted.containsKey(i)) {
+        _checked.add(i);
+      } else {
+        _doubted[i] = j.last;
+      }
+    }
     return true;
   }
 
