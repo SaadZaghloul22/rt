@@ -1,5 +1,5 @@
 name: tasmee speed
-on: { push: { branches: [tasmee-evalb] } }
+on: { push: { branches: [tasmee-evalc] } }
 permissions: { contents: write }
 jobs:
   alert:
@@ -17,8 +17,8 @@ jobs:
           for i in 0 1 2 3; do curl -sfL https://raw.githubusercontent.com/SaadZaghloul22/rt/d336fca2685e8fbf951910d09c1c3e6506e06caf/model.part0$i; done > m.onnx
           echo "4767182cd92975869f81a7e32700b14ca2b04e8dc97a15ff220a8697f4639488  m.onnx" | sha256sum -c
           npm init -y > /dev/null; npm i --silent onnxruntime-node@1.24.3
-          MODEL=m.onnx node alert2.mjs 0.1 ${{ matrix.part }} 6 2>/dev/null | tee r.txt
+          MODEL=m.onnx node alert3.mjs 0.1 ${{ matrix.part }} 6 2>/dev/null | tee r.txt
       - if: always()
         run: |
-          mkdir pub && cp r.txt pub/ && cd pub && git init -q -b "speed-alertb-${{ matrix.part }}" && git add -A && git -c user.name=ci -c user.email=ci@local commit -qm r
+          mkdir pub && cp r.txt pub/ && cd pub && git init -q -b "speed-alertc-${{ matrix.part }}" && git add -A && git -c user.name=ci -c user.email=ci@local commit -qm r
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}" HEAD
