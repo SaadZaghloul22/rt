@@ -24,6 +24,7 @@ grep -q "CHECK net none" $S/log.txt && ! grep -q "permission.INTERNET" $S/permis
 grep -q "CHECK open true" $S/log.txt && echo "open=ok" || { echo "open=fail"; ok=0; }
 grep -q "CHECK right right=29 missed= " $S/log.txt && echo "right=ok" || { echo "right=fail"; ok=0; }
 grep -qE "CHECK cut right=26 missed=10:miss,11:miss,12:miss " $S/log.txt && echo "cut=ok" || { echo "cut=fail"; ok=0; }
+grep -qE "CHECK again right=[1-9].* missed= " $S/log.txt && echo "again=ok" || { echo "again=fail"; ok=0; }
 grep -q "CHECK mic pieces=8" $S/log.txt && echo "mic=ok" || { echo "mic=fail"; ok=0; }
 grep -q "CHECK reminder set=true" $S/log.txt && [ -s $S/alarm.txt ] && echo "reminder=ok" || { echo "reminder=fail"; ok=0; }
 } | tee $S/status.txt

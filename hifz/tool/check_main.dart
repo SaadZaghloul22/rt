@@ -87,6 +87,7 @@ Future<void> main() async {
   await step('right', () => recite(voice));
   // without «مالك يوم الدين»
   await step('cut', () => recite(Float32List.fromList([...voice.sublist(0, (15.6 * 16000).round()), ...voice.sublist((20.2 * 16000).round())])));
+  await step('again', () => recite(Float32List.fromList(voice.sublist(0, 20 * 16000)))); // now with the faster of the two engine settings
   await step('mic', () async {
     final ear = PhoneEar(), n = await ear.sound().timeout(const Duration(seconds: 10)).take(8).length;
     return 'pieces=$n allowed=${await ear.allowed()}';
