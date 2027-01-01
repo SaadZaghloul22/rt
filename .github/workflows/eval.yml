@@ -1,0 +1,38 @@
+name: tasmee speed
+on: { push: { branches: [tasmee-eval] } }
+permissions: { contents: write }
+jobs:
+  speed:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        policy: [now, half, q3, q4, f4]
+        phone: [0.05, 0.1, 0.2]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: |
+          which ffmpeg > /dev/null || { sudo apt-get update -qq; sudo apt-get install -y -qq ffmpeg > /dev/null; }
+          for i in 0 1 2 3; do curl -sfL https://raw.githubusercontent.com/SaadZaghloul22/rt/d336fca2685e8fbf951910d09c1c3e6506e06caf/model.part0$i; done > m.onnx
+          echo "4767182cd92975869f81a7e32700b14ca2b04e8dc97a15ff220a8697f4639488  m.onnx" | sha256sum -c
+          npm init -y > /dev/null; npm i --silent onnxruntime-node@1.24.3
+          MODEL=m.onnx node speed.mjs ${{ matrix.policy }} ${{ matrix.phone }} 2>/dev/null | tee r.txt
+      - if: always()
+        run: |
+          mkdir pub && cp r.txt pub/ && cd pub && git init -q -b "speed-${{ matrix.policy }}-${{ matrix.phone }}" && git add -A && git -c user.name=ci -c user.email=ci@local commit -qm r
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}" HEAD
+  arm:
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: |
+          for i in 0 1 2 3; do curl -sfL https://raw.githubusercontent.com/SaadZaghloul22/rt/d336fca2685e8fbf951910d09c1c3e6506e06caf/model.part0$i; done > m.onnx
+          npm init -y > /dev/null; npm i --silent onnxruntime-node@1.24.3
+          MODEL=m.onnx node bench.mjs 2>/dev/null | tee r.txt
+          mkdir pub && cp r.txt pub/ && cd pub && git init -q -b speed-arm && git add -A && git -c user.name=ci -c user.email=ci@local commit -qm r
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}" HEAD
