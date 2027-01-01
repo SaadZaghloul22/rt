@@ -79,9 +79,11 @@ class _RecitalScreenState extends State<RecitalScreen> with WidgetsBindingObserv
       if (r.phase == Phase.done) {
         final m = r.judged!.state, g = m.where((x) => x.good).length, off = m.where((x) => x.off).length;
         final note = g + off == 0 ? null : tx(app.lang, off > 0 ? 'moved_off' : 'moved', {'r': app.rangeText(text.range), 'g': g, 'n': g + off});
-        _turn(to);
-        _note = note;
-        return;
+        return scheduleMicrotask(() { // not while the finished one is still telling its listeners
+          if (!mounted) return;
+          _turn(to);
+          _note = note;
+        });
       }
     }
     setState(() {});

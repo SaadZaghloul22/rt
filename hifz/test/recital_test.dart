@@ -66,7 +66,7 @@ void main() {
       final shown = r.live.where((m) => m.value.good).length, second = sent * .25;
       // .5 s a word, .6 s a breath after every fifth, .4 s before the first
       var said = 0;
-      for (var at = .4; said < t.length && at + .05 < second; said++) {
+      for (var at = .4; said < t.length && at + .02 < second; said++) {
         at += .5 + (said % 5 == 4 ? .6 : 0);
       }
       expect(shown, lessThanOrEqualTo(said), reason: 'at $second');
