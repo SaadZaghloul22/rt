@@ -23,15 +23,15 @@ List<Piece> pieces(RangeText t, {int least = 4, int most = 15}) {
   final out = <Piece>[];
   var from = 0;
   for (var i = 0; i < t.length; i++) {
-    final n = i + 1 - from, left = t.length - i - 1, ends = t.closes(i);
+    final n = i + 1 - from, ends = t.closes(i), left = t.sura.words(t.spots[i].ayah).length - 1 - t.spots[i].index; // words left of this verse
     final pause = t.spots[i].word.shown.split('').any(_pauses.contains);
-    if (i + 1 == t.length || (ends && n >= least) || (pause && n >= 8 && left >= 3) || n >= most + 7) {
+    if (i + 1 == t.length || (ends && n >= least) || (pause && n >= 8 && left >= 4) || (n >= most && left >= 4 && (left > most || n >= most + 7))) {
       out.add(Piece(from, i + 1));
       from = i + 1;
     }
   }
   // a last piece too short to stand alone belongs to the one before it
-  if (out.length > 1 && out.last.length < 4 && out[out.length - 2].length + out.last.length <= most + 7) {
+  if (out.length > 1 && out.last.length < 4 && out[out.length - 2].length + out.last.length <= most + 11) {
     final l = out.removeLast(), p = out.removeLast();
     out.add(Piece(p.from, l.to));
   }

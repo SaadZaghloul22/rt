@@ -49,7 +49,7 @@ void main() {
       expect(found.length, greaterThan(1), reason: t);
       expect(Finder.sure(found, 4), isFalse, reason: t);
     }
-    expect(f.find(const ['xyz', 'كلاممم']), isEmpty);
+    expect(f.find(const ['xyz', 'ظغطبق']), isEmpty);
   });
 
   test('every question can be only one place, and has something left to say', () {
@@ -80,7 +80,7 @@ void main() {
         for (var i = 1; i < p.length; i++) {
           expect(p[i].from, p[i - 1].to);
         }
-        expect(p.every((x) => x.length <= 22 && (x.length >= 3 || p.length == 1)), isTrue, reason: '${t.range.code} ${[for (final x in p) x.length]}');
+        expect(p.every((x) => x.length <= 26 && (x.length >= 4 || p.length == 1)), isTrue, reason: '${t.range.code} ${[for (final x in p) x.length]}');
       }
     }
     expect([for (final x in pieces(RangeText(q, const Range(112, 1, 4)))) (x.from, x.to)], [(0, 4), (4, 10), (10, 15)]);

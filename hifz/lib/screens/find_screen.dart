@@ -103,6 +103,8 @@ class _FindScreenState extends State<FindScreen> with WidgetsBindingObserver {
     Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => ReaderScreen(sura: app.quran.sura(p.s), ayah: p.ayah)));
   }
 
+  /// The verse from the words he said.
+  String _part(Place p) => '${p.index > 0 ? '… ' : ''}${[for (final w in app.quran.sura(p.s).words(p.ayah).skip(p.index)) w.shown].join(' ')}';
   String _verse(Place p) => [for (final w in app.quran.sura(p.s).words(p.ayah)) w.shown].join(' ');
 
   @override
@@ -157,7 +159,7 @@ class _FindScreenState extends State<FindScreen> with WidgetsBindingObserver {
                                 clipBehavior: Clip.antiAlias,
                                 child: ListTile(
                                   title: Text(app.rangeText(Range(p.s, p.ayah, p.ayah)), style: t.textTheme.titleMedium),
-                                  subtitle: Text(_verse(p), textDirection: TextDirection.rtl, maxLines: 1, overflow: TextOverflow.ellipsis, style: quran(.66, s.onSurfaceVariant)),
+                                  subtitle: Text(_part(p), textDirection: TextDirection.rtl, maxLines: 1, overflow: TextOverflow.ellipsis, style: quran(.66, s.onSurfaceVariant)),
                                   onTap: () => _show(p),
                                 ),
                               ),

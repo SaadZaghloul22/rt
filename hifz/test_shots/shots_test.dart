@@ -95,7 +95,9 @@ void main() {
       await shot(tester, '${p}3_listening');
       await tester.tap(find.byKey(const Key('hint')));
       await shot(tester, '${p}3b_hint');
-      await speak(tester, ear, _rest(t, 27, {36, 37}, {45}));
+      await speak(tester, ear, _rest(t, 27, {36, 37}, {}, 44));
+      await shot(tester, '${p}3f_slip');
+      await speak(tester, ear, _rest(t, 44, {}, {45}));
       await tester.tap(find.byKey(const Key('finish')));
       await shot(tester, '${p}4_result');
       await tester.ensureVisible(find.byKey(const ValueKey('w36')));
@@ -124,16 +126,16 @@ void main() {
 
       // learning new verses
       await warm(tester, app);
-      showRange(tester.element(find.byKey(const Key('lead'))), const Range(67, 21, 23), learn: true);
+      showRange(tester.element(find.byKey(const Key('lead'))), const Range(18, 10, 12), learn: true);
       await shot(tester, '${p}10_learn');
       await tester.tap(find.byKey(const Key('sheet-go')));
       await settle(tester);
-      final t3 = RangeText(quran, const Range(67, 21, 23)), end = pieces(t3).first.to;
+      final t3 = RangeText(quran, const Range(18, 10, 12)), end = pieces(t3).first.to;
       for (var i = 0; i < 4; i++) {
         await speak(tester, ear, [for (var k = 0; k < end; k++) t3.passage.forms[k].last, '|', '|']);
         await settle(tester, 600);
       }
-      await speak(tester, ear, [for (var k = 0; k < 2; k++) t3.passage.forms[k].last]);
+      await speak(tester, ear, [for (var k = 0; k < 7; k++) t3.passage.forms[k].last]);
       await shot(tester, '${p}11_drill');
       nav.pop();
       await settle(tester, 6000);
@@ -199,7 +201,7 @@ void main() {
   }, timeout: const Timeout(Duration(minutes: 12)));
 }
 
-List<String> _rest(RangeText t, int from, Set<int> skip, Set<int> change) => [
-      for (var i = from; i < t.length; i++)
+List<String> _rest(RangeText t, int from, Set<int> skip, Set<int> change, [int? to]) => [
+      for (var i = from; i < (to ?? t.length); i++)
         if (!skip.contains(i)) ...[change.contains(i) ? 'محمد' : t.passage.forms[i].last, if (i % 5 == 4) '|'],
     ];

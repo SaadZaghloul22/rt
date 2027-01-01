@@ -65,7 +65,7 @@ class Finder {
     final h = [for (final w in heard) heardKey(w)], n = h.length, votes = <int, double>{};
     for (final (i, k) in h.indexed) {
       final at = _where[k];
-      if (at == null) continue;
+      if (at == null || k.isEmpty) continue;
       final w = math.log(length / at.length);
       for (final p in at) {
         votes[p - i] = (votes[p - i] ?? 0) + w;

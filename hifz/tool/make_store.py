@@ -9,12 +9,12 @@ b64 = lambda p: base64.b64encode(open(p, 'rb').read()).decode()
 FONT = ''.join(f"@font-face{{font-family:Plex;font-weight:{w};src:url(data:font/ttf;base64,{b64(f'{ROOT}/assets/fonts/IBMPlexSansArabic-{n}.ttf')})}}" for n, w in (('SemiBold', 600), ('Bold', 700)))
 FONT += f"@font-face{{font-family:Q;src:url(data:font/ttf;base64,{b64(ROOT + '/assets/fonts/AmiriQuran-Regular.ttf')})}}"
 CAP = {
-    'ar': [('3_listening', 'سمّع من حفظك،<br>وكل كلمة تظهر وأنت تقولها', '#0F5C63'), ('4_result', 'اعرف ما نسيت<br>وما بدّلت', '#8E2B27'), ('3c_sura', 'أظهر السورة كاملة<br>أو أخفها بضغطة', '#1C5B45'),
-           ('dark_3_listening', 'بدون إنترنت:<br>صوتك لا يخرج من هاتفك', '#101B1A'), ('3e_moved', 'من سورة إلى سورة<br>بدون الرجوع للقائمة', '#23486F'), ('6_review', 'راجع كل يوم<br>ما عليك فقط', '#1C5B45'),
-           ('7_slips', 'كلماتك الصعبة<br>في مكان واحد', '#7A4E00'), ('1_home', 'المصحف كاملًا:<br>سور وأجزاء', '#23486F')],
-    'en': [('3_listening', 'Recite from memory.<br>Words appear as you say them', '#0F5C63'), ('4_result', 'See what you missed<br>and what you changed', '#8E2B27'), ('3c_sura', 'Show the whole surah<br>or hide it with a tap', '#1C5B45'),
-           ('dark_3_listening', 'Offline: your voice<br>never leaves your phone', '#101B1A'), ('3e_moved', 'From surah to surah<br>without the list', '#23486F'), ('6_review', 'Review only<br>what is due today', '#1C5B45'),
-           ('7_slips', 'Your hard words<br>in one place', '#7A4E00'), ('1_home', 'The whole Quran,<br>by surah or juz', '#23486F')],
+    'ar': [('3_listening', 'سمّع من حفظك،<br>وكل كلمة تظهر وأنت تقولها', '#0F5C63'), ('3f_slip', 'لو نسيت كلمة<br>ينبّهك هاتفك', '#8E2B27'), ('11_drill', 'احفظ بالتكرار،<br>والكلمات تختفي شيئًا فشيئًا', '#1C5B45'),
+           ('13b_ask', 'اختبر نفسك:<br>أكمل الآية من حفظك', '#23486F'), ('17_found', 'اقرأ أي آية<br>ويدلّك على سورتها', '#7A4E00'), ('dark_3_listening', 'بدون إنترنت:<br>صوتك لا يخرج من هاتفك', '#101B1A'),
+           ('4_result', 'اعرف ما نسيت<br>وما بدّلت', '#8E2B27'), ('6_review', 'راجع كل يوم<br>ما عليك فقط', '#1C5B45')],
+    'en': [('3_listening', 'Recite from memory.<br>Words appear as you say them', '#0F5C63'), ('3f_slip', 'Missed a word?<br>Your phone tells you', '#8E2B27'), ('11_drill', 'Memorize by repeating<br>while the words disappear', '#1C5B45'),
+           ('13b_ask', 'Test yourself:<br>go on from memory', '#23486F'), ('17_found', 'Recite any verse<br>and find its surah', '#7A4E00'), ('dark_3_listening', 'Offline: your voice<br>never leaves your phone', '#101B1A'),
+           ('4_result', 'See what you missed<br>and what you changed', '#8E2B27'), ('6_review', 'Review only<br>what is due today', '#1C5B45')],
 }
 
 def phone(lang, shot):
