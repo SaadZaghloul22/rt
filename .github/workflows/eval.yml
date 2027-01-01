@@ -1,5 +1,5 @@
 name: tasmee speed
-on: { push: { branches: [tasmee-eval] } }
+on: { push: { branches: [tasmee-evalb] } }
 permissions: { contents: write }
 jobs:
   alert:
