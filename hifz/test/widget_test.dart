@@ -47,6 +47,16 @@ Future<void> speak(WidgetTester tester, FakeEar ear, List<String> words) async {
   await tester.pump(const Duration(milliseconds: 600));
 }
 
+/// The index of the Quran, made in the test's own time.
+Future<void> warm(WidgetTester tester, AppState app) async {
+  var ready = false;
+  app.finder.then((_) => ready = true);
+  for (var i = 0; i < 300 && !ready; i++) {
+    await tester.pump(const Duration(milliseconds: 1));
+  }
+  expect(ready, isTrue);
+}
+
 void main() {
   setUpAll(loadFonts);
 
@@ -286,7 +296,7 @@ void main() {
 
     testWidgets('$lang: the test from the first screen to the result', (tester) async {
       final (app, ear) = await open(tester, lang, prefs: {'quiz_from': 67, 'quiz_to': 70});
-      await tester.runAsync(() => app.finder);
+      await warm(tester, app);
       await tester.tap(find.byKey(const Key('go_quiz')));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('quiz-go')));
@@ -370,7 +380,7 @@ void main() {
 
     testWidgets('$lang: which sura is this', (tester) async {
       final (app, ear) = await open(tester, lang);
-      await tester.runAsync(() => app.finder);
+      await warm(tester, app);
       await tester.tap(find.byKey(const Key('go_find')));
       await wait(tester);
       final t = RangeText(quran, const Range(18, 10, 10));
@@ -397,7 +407,7 @@ void main() {
       final (app, ear) = await open(tester, lang, size: const Size(880, 1760), memory: m, prefs: {'size': 40.0, 'last': '67:1:30'});
       tester.platformDispatcher.textScaleFactorTestValue = 1.3;
       addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
-      await tester.runAsync(() => app.finder);
+      await warm(tester, app);
       await tester.pumpAndSettle();
       for (final (key, go) in const [('go_learn', 'sheet-go'), ('go_quiz', 'quiz-go'), ('go_find', '')]) {
         await tester.ensureVisible(find.byKey(Key(key)));

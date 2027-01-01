@@ -2,7 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:math' as math;
 
-import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter_test/flutter_test.dart' hide Finder;
 import 'package:hifz/ear/finder.dart';
 import 'package:hifz/ear/match.dart';
 import 'package:hifz/quran/quran.dart';

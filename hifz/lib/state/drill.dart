@@ -5,7 +5,6 @@ import 'package:flutter/foundation.dart';
 
 import '../ear/ear.dart';
 import '../ear/hearing.dart';
-import '../ear/listener.dart';
 import '../ear/match.dart';
 import '../quran/quran.dart';
 import 'recital.dart' show Phase;

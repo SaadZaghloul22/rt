@@ -99,7 +99,7 @@ class Recital extends ChangeNotifier {
         final t = j.words[i].tries;
         if (m.good && t.isNotEmpty) delays.add(math.max(0, _in.total - said[t.first.h + skipped].to));
       }
-      if ((m == Mark.bad || m == Mark.miss) && told.add(i)) slipped = true;
+      if ((m == Mark.bad || m == Mark.miss) && told.add(i) && !told.contains(i - 1) && !told.contains(i + 1)) slipped = true; // a phrase left out is one slip
       live[i].value = m;
     }
     if (far > reached.value) reached.value = far;

@@ -118,7 +118,7 @@ class _DrillScreenState extends State<DrillScreen> with WidgetsBindingObserver {
                 Row(children: [
                   for (final (i, r) in d.rungs.indexed) ...[
                     if (i > 0) const SizedBox(width: 6),
-                    Expanded(flex: r.times, child: Fill(r.index < d.rung.index ? 1 : r == d.rung ? d.done / r.times : 0, height: 8)),
+                    Expanded(flex: r.times, child: Fill(r.index < d.rung.index ? 1 : r == d.rung ? d.done / r.times : 0, height: 8, strong: true)),
                   ],
                 ]),
                 const SizedBox(height: 12),

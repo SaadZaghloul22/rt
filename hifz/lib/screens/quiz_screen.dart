@@ -272,7 +272,7 @@ class _QuizScreenState extends State<QuizScreen> with WidgetsBindingObserver {
             child: Padding(
               padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Fill(_answers.length / widget.count, height: 8),
+                Fill(_answers.length / widget.count, height: 8, strong: true),
                 const SizedBox(height: 12),
                 if (done) ...[
                   Text(context.t(_gradeName(grade!)), key: const Key('grade'), style: t.textTheme.headlineSmall?.copyWith(color: _gradeColor(grade, tones))),

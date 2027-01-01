@@ -23,6 +23,7 @@ Future<void> _listen(BuildContext context, Widget Function() screen) async {
   } finally {
     _starting = false;
   }
+  messengerKey.currentState?.clearSnackBars(); // nothing may lie on the buttons
   await nav.push<void>(MaterialPageRoute(builder: (_) => screen()));
 }
 

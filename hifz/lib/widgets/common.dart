@@ -124,14 +124,15 @@ class AlertButton extends StatelessWidget {
 
 /// A thin line that fills from the start.
 class Fill extends StatelessWidget {
-  const Fill(this.part, {super.key, this.height = 6});
+  const Fill(this.part, {super.key, this.height = 6, this.strong = false});
   final double part, height;
+  final bool strong; // the empty part must be seen too
   @override
   Widget build(BuildContext context) {
     final s = Theme.of(context).colorScheme;
     return ClipRRect(
       borderRadius: BorderRadius.circular(height),
-      child: LinearProgressIndicator(value: part.clamp(0, 1), minHeight: height, backgroundColor: s.surfaceContainer, color: s.primary),
+      child: LinearProgressIndicator(value: part.clamp(0, 1), minHeight: height, backgroundColor: strong ? s.outlineVariant : s.surfaceContainer, color: s.primary),
     );
   }
 }

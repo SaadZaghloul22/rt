@@ -23,7 +23,7 @@ import 'package:hifz/widgets/passage_view.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../test/fake_ear.dart';
-import '../test/widget_test.dart' show loadFonts, quran, speak;
+import '../test/widget_test.dart' show loadFonts, quran, speak, warm;
 
 void main() {
   const size = Size(412, 892), ratio = 2.625;
@@ -123,7 +123,7 @@ void main() {
       await settle(tester);
 
       // learning new verses
-      await tester.runAsync(() => app.finder);
+      await warm(tester, app);
       showRange(tester.element(find.byKey(const Key('lead'))), const Range(67, 21, 23), learn: true);
       await shot(tester, '${p}10_learn');
       await tester.tap(find.byKey(const Key('sheet-go')));
