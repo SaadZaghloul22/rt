@@ -42,7 +42,7 @@ class _RecitalScreenState extends State<RecitalScreen> with WidgetsBindingObserv
     text = RangeText(app.quran, range);
     _keys = List.generate(text.length, (_) => GlobalKey());
     _was = null;
-    r = Recital(ear: app.ear, vocab: app.vocab, text: text, open: !app.hide)
+    r = Recital(ear: app.ear, vocab: app.vocab, text: text, open: !app.hide, onSlip: app.slipped)
       ..addListener(_changed)
       ..reached.addListener(_followReader);
     unawaited(r.start());
@@ -67,10 +67,10 @@ class _RecitalScreenState extends State<RecitalScreen> with WidgetsBindingObserv
   void _changed() {
     if (!mounted) return;
     if (r.phase == Phase.done && _was != Phase.done && r.judged!.state.any((m) => m != Mark.none)) {
-      app.record(text, r.judged!.state, r.helped, seen: r.seen);
+      app.record(text, r.judged!.state, {...r.helped, ...r.mended}, seen: r.seen);
       app.timed(r.delay);
       if (app.reminderOn) armReminder(app).catchError((_) {});
-      if (r.judged!.state.every((m) => m.good)) StorePrompts.success();
+      if (r.judged!.state.every((m) => m.good) && r.mended.isEmpty) StorePrompts.success();
     }
     _was = r.phase;
     final to = _next;
@@ -203,8 +203,8 @@ class _RecitalScreenState extends State<RecitalScreen> with WidgetsBindingObserv
                   ),
                 ),
               ),
-              const SizedBox(width: 12),
-              SizedBox(width: 64, child: ValueListenableBuilder(valueListenable: r.level, builder: (_, v, _) => Fill(v, height: 8))),
+              const AlertButton(),
+              SizedBox(width: 48, child: ValueListenableBuilder(valueListenable: r.level, builder: (_, v, _) => Fill(v, height: 8))),
               const SizedBox(width: 12),
               ValueListenableBuilder(
                 valueListenable: r.seconds,
@@ -222,11 +222,8 @@ class _RecitalScreenState extends State<RecitalScreen> with WidgetsBindingObserv
               child: ListenableBuilder(listenable: Listenable.merge([r.open, r.helpedCount]), builder: (_, _) => _verses(size)),
             ),
           ),
-          Container(
-            decoration: BoxDecoration(color: t.colorScheme.surface, border: Border(top: BorderSide(color: t.colorScheme.outlineVariant))),
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-            child: Measure(
-              child: ValueListenableBuilder(
+          Foot(
+            child: ValueListenableBuilder(
                 valueListenable: r.open,
                 builder: (context, open, _) => Column(mainAxisSize: MainAxisSize.min, children: [
                   Row(children: [
@@ -256,7 +253,6 @@ class _RecitalScreenState extends State<RecitalScreen> with WidgetsBindingObserv
                   ),
                 ]),
               ),
-            ),
           ),
         ]),
       ),
@@ -323,12 +319,13 @@ class _Result extends StatefulWidget {
 
 class _ResultState extends State<_Result> {
   late final List<ValueNotifier<Mark>> _marks = [for (final m in widget.recital.judged!.state) ValueNotifier(m)];
+  late final _mended = widget.recital.mended;
 
   int _count(bool Function(Mark) f) => _marks.where((m) => f(m.value)).length;
 
   Future<void> _open(int i) async {
     final m = _marks[i].value;
-    if (!m.off) return;
+    if (!m.off && !_mended.contains(i)) return;
     final app = context.read<AppState>(), t = Theme.of(context), word = widget.text.spots[i].word.plain;
     final tries = widget.recital.judged!.words[i].tries;
     final right = await showModalBottomSheet<bool>(
@@ -340,7 +337,7 @@ class _ResultState extends State<_Result> {
         padding: EdgeInsets.fromLTRB(20, 0, 20, 20 + MediaQuery.viewPaddingOf(c).bottom),
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Text(word, textDirection: TextDirection.rtl, textAlign: TextAlign.center, style: TextStyle(fontFamily: quranFont, fontSize: 36, height: 1.9, color: t.colorScheme.onSurface)),
-          Text(m == Mark.miss ? tx(app.lang, 'w_miss') : tx(app.lang, 'w_heard', {'w': tries.map((x) => x.txt).join('، ')}), textAlign: TextAlign.center, style: t.textTheme.bodyLarge),
+          Text(m.good ? tx(app.lang, 'w_mended') : m == Mark.miss ? tx(app.lang, 'w_miss') : tx(app.lang, 'w_heard', {'w': tries.map((x) => x.txt).join('، ')}), textAlign: TextAlign.center, style: t.textTheme.bodyLarge),
           if (m == Mark.near) Text(tx(app.lang, 'w_near'), textAlign: TextAlign.center, style: t.textTheme.bodySmall),
           const SizedBox(height: 16),
           FilledButton(key: const Key('word-right'), onPressed: () => Navigator.pop(c, true), child: Text(tx(app.lang, 'w_right'))),
@@ -350,8 +347,11 @@ class _ResultState extends State<_Result> {
       ),
     );
     if (right != true || !mounted) return;
-    setState(() => _marks[i].value = Mark.soft);
-    app.record(widget.text, [for (final x in _marks) x.value], widget.recital.helped, seen: widget.recital.seen, correction: true);
+    setState(() {
+      _mended.remove(i);
+      if (m.off) _marks[i].value = Mark.soft;
+    });
+    app.record(widget.text, [for (final x in _marks) x.value], {...widget.recital.helped, ..._mended}, seen: widget.recital.seen, correction: true);
   }
 
   @override
@@ -378,10 +378,10 @@ class _ResultState extends State<_Result> {
                 child: said == 0
                     ? EmptyNote(icon: Icons.hearing_disabled_rounded, title: context.t('r_none'), body: context.t('r_none_body'))
                     : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        Text(context.t(left == 0 && ok == said ? 'r_all' : 'r_some'), key: const Key('result-title'), style: t.textTheme.headlineSmall),
+                        Text(context.t(left == 0 && ok == said && _mended.isEmpty ? 'r_all' : 'r_some'), key: const Key('result-title'), style: t.textTheme.headlineSmall),
                         const SizedBox(height: 4),
                         Text(
-                          '${context.t('r_line', {'g': ok, 'n': said})}${left > 0 ? context.t('r_left', {'n': left}) : ''}${hints > 0 ? context.t('r_hints', {'n': hints}) : ''}.',
+                          '${context.t('r_line', {'g': ok, 'n': said})}${left > 0 ? context.t('r_left', {'n': left}) : ''}${hints > 0 ? context.t('r_hints', {'n': hints}) : ''}${_mended.isEmpty ? '' : context.t('r_mended', {'n': _mended.length})}.',
                           style: t.textTheme.bodyMedium?.copyWith(color: t.colorScheme.onSurfaceVariant),
                         ),
                         if (widget.recital.seen.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 8), child: Text(context.t('r_seen'), key: const Key('seen-note'), style: t.textTheme.bodySmall)),
@@ -397,18 +397,15 @@ class _ResultState extends State<_Result> {
                             ]),
                           ),
                         ),
-                        if (miss + bad + near > 0) Padding(padding: const EdgeInsets.only(top: 14), child: Text(context.t('r_tap'), style: t.textTheme.bodySmall)),
+                        if (miss + bad + near + _mended.length > 0) Padding(padding: const EdgeInsets.only(top: 14), child: Text(context.t('r_tap'), style: t.textTheme.bodySmall)),
                         const SizedBox(height: 10),
-                        Center(child: PassageView(text: widget.text, marks: _marks, size: app.size, hidden: left > 0 && app.hide, onTap: _open)),
+                        Center(child: PassageView(text: widget.text, marks: _marks, size: app.size, hidden: left > 0 && app.hide, mended: _mended, onTap: _open)),
                       ]),
               ),
             ]),
           ),
-          Container(
-            decoration: BoxDecoration(color: t.colorScheme.surface, border: Border(top: BorderSide(color: t.colorScheme.outlineVariant))),
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-            child: Measure(
-              child: Row(children: [
+          Foot(
+            child: Row(children: [
                 OutlinedButton(key: const Key('again'), onPressed: widget.onAgain, child: Text(context.t('again'))),
                 const SizedBox(width: 10),
                 Expanded(
@@ -419,7 +416,6 @@ class _ResultState extends State<_Result> {
                   ),
                 ),
               ]),
-            ),
           ),
         ]),
       ),

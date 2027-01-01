@@ -101,7 +101,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.drag(find.byType(ListView).last, const Offset(0, -2500));
       await tester.pumpAndSettle();
-      expect(find.text(tx(lang, 'version', {'v': '1.1.0'})), findsOneWidget);
+      expect(find.text(tx(lang, 'version', {'v': '1.2.0'})), findsOneWidget);
       expect(tester.takeException(), isNull);
       app.setLang(lang == 'ar' ? 'en' : 'ar');
       await tester.pumpAndSettle();
@@ -248,9 +248,188 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('sheet-next_sura')));
     await tester.pumpAndSettle();
-    expect(tester.widget<Text>(find.byKey(const Key('sheet-name'))).data, quran.sura(68).ar);
+    expect(tester.widget<DropdownButton<int>>(find.byKey(const Key('sheet-name'))).value, 68);
     expect(tester.takeException(), isNull);
   });
+
+  Future<void> wait(WidgetTester tester, [int tenths = 12]) async {
+    for (var i = 0; i < tenths; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+  }
+
+  for (final lang in appLangs) {
+    testWidgets('$lang: a slip shakes the phone, and a word said right after that stays in the slips', (tester) async {
+      final (app, ear) = await open(tester, lang, prefs: {'last': '67:1:5'});
+      startRecital(tester.element(find.byKey(const Key('lead'))), const Range(67, 1, 5));
+      await wait(tester);
+      final t = RangeText(quran, const Range(67, 1, 5));
+      await speak(tester, ear, sayings(t, until: 20, skip: {7}));
+      expect(ear.alerts, 1);
+      await speak(tester, ear, [for (var i = 5; i < 20; i++) t.passage.forms[i].last, '|']); // he goes back and says it
+      await speak(tester, ear, _from(t, 20));
+      expect(ear.alerts, 1);
+      await tester.tap(find.byKey(const Key('finish')));
+      await tester.pumpAndSettle();
+      expect(find.textContaining(tx(lang, 'r_mended', {'n': 1})), findsOneWidget);
+      expect(app.memory.slips.length, 1);
+      await tester.ensureVisible(find.byKey(const ValueKey('w7')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('w7')));
+      await tester.pumpAndSettle();
+      expect(find.text(tx(lang, 'w_mended')), findsOneWidget);
+      await tester.tap(find.byKey(const Key('word-right')));
+      await tester.pumpAndSettle();
+      expect(app.memory.slips, isEmpty);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('$lang: the test from the first screen to the result', (tester) async {
+      final (app, ear) = await open(tester, lang, prefs: {'quiz_from': 67, 'quiz_to': 70});
+      await tester.runAsync(() => app.finder);
+      await tester.tap(find.byKey(const Key('go_quiz')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('quiz-go')));
+      await wait(tester);
+      String word(String key) => tester.widget<Text>(find.byKey(Key(key))).data!;
+      for (var n = 1; n <= 5; n++) {
+        expect(word('q-of'), tx(lang, 'q_of', {'a': n, 'b': 5}));
+        final v = tester.widget<PassageView>(find.byType(PassageView)), t = v.text, given = [for (var i = 0; i < t.length; i++) if (!v.cover!(i)) i].length;
+        expect(given, inInclusiveRange(3, 8));
+        if (n == 1) await speak(tester, ear, _from(t, given)); // right, and it ends by itself
+        if (n == 2) await speak(tester, ear, _from(t, 0)); // says the question too
+        if (n == 3) {
+          await tester.tap(find.byKey(const Key('q-hint')));
+          await speak(tester, ear, _from(t, given));
+        }
+        if (n == 4) await speak(tester, ear, [for (var i = given; i < t.length; i++) if (i != t.length - 3) t.passage.forms[i].last, '|', '|']);
+        if (n == 5) await tester.tap(find.byKey(const Key('q-unknown')));
+        await wait(tester, 30);
+        expect(word('grade'), tx(lang, const ['q_right', 'q_right', 'q_hint', 'q_wrong', 'q_gave'][n - 1]), reason: 'question $n ${t.range.code}');
+        if (n == 5) expect(app.memory.dueCount(app.today + 1), greaterThan(0));
+        await tester.tap(find.byKey(const Key('q-next')));
+        await wait(tester);
+      }
+      expect(word('score'), tx(lang, 'q_score', {'a': 2, 'b': 5}));
+      await tester.tap(find.byKey(const Key('quiz-again')));
+      await wait(tester);
+      expect(word('q-of'), tx(lang, 'q_of', {'a': 1, 'b': 5}));
+      await tester.tap(find.byType(BackButton));
+      await wait(tester, 5);
+      await tester.tap(find.text(tx(lang, 'quit')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('lead')), findsOneWidget);
+      expect(ear.screenOn, isFalse);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('$lang: learning a short sura, leaving and going on', (tester) async {
+      final (app, ear) = await open(tester, lang, prefs: {'last': '112:1:4'});
+      await tester.tap(find.byKey(const Key('go_learn')));
+      await tester.pumpAndSettle();
+      expect(app.newRange, const Range(112, 1, 4));
+      await tester.tap(find.byKey(const Key('sheet-go')));
+      await wait(tester);
+      final t = RangeText(quran, const Range(112, 1, 4));
+      String rung() => tester.widget<Text>(find.byKey(const Key('rung'))).data!;
+      List<String> say(int from, int to) => [for (var i = from; i < to; i++) t.passage.forms[i].last, '|', '|'];
+      expect(rung(), tx(lang, 'do_read'));
+      for (final (name, times) in const [('do_read', 3), ('do_some', 2), ('do_more', 2), ('do_heart', 2)]) {
+        for (var i = 0; i < times; i++) {
+          expect(rung(), tx(lang, name));
+          await speak(tester, ear, say(0, 4));
+          await wait(tester, 6);
+        }
+      }
+      expect(tester.widget<Text>(find.byKey(const Key('piece'))).data, tx(lang, 'piece_of', {'a': 2, 'b': 3}));
+      await tester.tap(find.byType(BackButton));
+      await tester.pumpAndSettle();
+      expect(app.drillPiece, 1);
+      expect(find.text(tx(lang, 'd_kept')), findsOneWidget);
+      await tester.tap(find.byKey(const Key('go_learn')));
+      await tester.pumpAndSettle();
+      expect(find.text(tx(lang, 'learn_on')), findsOneWidget);
+      await tester.tap(find.byKey(const Key('sheet-go')));
+      await wait(tester);
+      expect(tester.widget<Text>(find.byKey(const Key('piece'))).data, tx(lang, 'piece_of', {'a': 2, 'b': 3}));
+      for (var i = 0; i < 9; i++) {
+        await tester.tap(find.byKey(const Key('drill-skip')));
+        await tester.pump();
+      }
+      expect(rung(), tx(lang, 'do_link'));
+      await speak(tester, ear, ['|', ...say(4, 15)]);
+      await wait(tester, 10);
+      expect(find.byKey(const Key('drill-recite')), findsOneWidget);
+      expect(app.drillRange, isNull);
+      await tester.tap(find.byKey(const Key('drill-recite')));
+      await wait(tester);
+      expect(find.byType(RecitalScreen), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    testWidgets('$lang: which sura is this', (tester) async {
+      final (app, ear) = await open(tester, lang);
+      await tester.runAsync(() => app.finder);
+      await tester.tap(find.byKey(const Key('go_find')));
+      await wait(tester);
+      final t = RangeText(quran, const Range(18, 10, 10));
+      await speak(tester, ear, ['أعوذ', 'بالله', 'من', 'الشيطان', 'الرجيم', '|', ...sayings(t)]);
+      await wait(tester);
+      expect(tester.widget<Text>(find.byKey(const Key('found-name'))).data, app.rangeText(const Range(18, 10, 10)));
+      expect(ear.screenOn, isFalse);
+      await tester.tap(find.byKey(const Key('find-open')));
+      await tester.pumpAndSettle();
+      expect(find.byWidgetPredicate((w) => w is RestVerse && w.ayah == 10 && w.strong), findsOneWidget);
+      await tester.tap(find.byType(BackButton));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('find-recite')));
+      await wait(tester);
+      expect(app.lastRange!.s, 18);
+      expect(app.lastRange!.from, 10);
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    testWidgets('$lang: the new screens fit a small phone with large text', (tester) async {
+      final m = Memory();
+      m.take(RangeText(quran, const Range(67, 1, 30)), List.filled(333, Mark.ok), today: 20000);
+      final (app, ear) = await open(tester, lang, size: const Size(880, 1760), memory: m, prefs: {'size': 40.0, 'last': '67:1:30'});
+      tester.platformDispatcher.textScaleFactorTestValue = 1.3;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await tester.runAsync(() => app.finder);
+      await tester.pumpAndSettle();
+      for (final (key, go) in const [('go_learn', 'sheet-go'), ('go_quiz', 'quiz-go'), ('go_find', '')]) {
+        await tester.ensureVisible(find.byKey(Key(key)));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(Key(key)));
+        await wait(tester);
+        expect(tester.takeException(), isNull, reason: key);
+        if (go.isNotEmpty) {
+          await tester.ensureVisible(find.byKey(Key(go)));
+          await tester.pumpAndSettle();
+          await tester.tap(find.byKey(Key(go)));
+          await wait(tester);
+        }
+        expect(tester.takeException(), isNull, reason: key);
+        if (key == 'go_quiz') {
+          await tester.tap(find.byKey(const Key('q-unknown')));
+          await wait(tester);
+          expect(find.byKey(const Key('grade')), findsOneWidget);
+          expect(tester.takeException(), isNull);
+        }
+        if (key == 'go_find') {
+          await speak(tester, ear, sayings(RangeText(quran, const Range(2, 255, 255)), until: 12));
+          expect(find.byKey(const Key('found')), findsOneWidget);
+          expect(tester.takeException(), isNull);
+        }
+        await tester.tap(find.byType(BackButton));
+        await wait(tester, 5);
+        if (key == 'go_quiz') await tester.tap(find.text(tx(lang, 'quit')));
+        await tester.pumpAndSettle();
+      }
+    });
+  }
 
   test('both languages have the same texts', () => expect(texts['ar']!.keys.toSet(), texts['en']!.keys.toSet()));
 

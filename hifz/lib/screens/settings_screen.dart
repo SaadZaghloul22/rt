@@ -54,6 +54,17 @@ class SettingsScreen extends StatelessWidget {
                 ]),
               ),
             ),
+            title('alert'),
+            SegmentedButton<int>(
+              key: const Key('alert-setting'),
+              showSelectedIcon: false,
+              segments: [for (final i in const [0, 1, 2]) ButtonSegment(value: i, label: Text(context.t('alert$i'), textAlign: TextAlign.center))],
+              selected: {app.alert},
+              onSelectionChanged: (v) {
+                app.setAlert(v.first);
+                app.slipped(); // so he knows what it is like
+              },
+            ),
             const SizedBox(height: 18),
             card([
               SwitchListTile(title: Text(context.t('hide'), style: t.textTheme.bodyLarge), value: app.hide, onChanged: app.setHide),

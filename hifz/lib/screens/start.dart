@@ -6,12 +6,15 @@ import '../l10n/strings.dart';
 import '../quran/quran.dart';
 import '../state/app_state.dart';
 import '../widgets/common.dart';
+import 'drill_screen.dart';
+import 'find_screen.dart';
+import 'quiz_screen.dart';
 import 'recital_screen.dart';
 
 bool _starting = false;
 
-/// Makes sure the microphone is allowed, then opens the recitation.
-Future<void> startRecital(BuildContext context, Range range) async {
+/// Makes sure the microphone is allowed, then opens the screen that listens.
+Future<void> _listen(BuildContext context, Widget Function() screen) async {
   if (_starting) return; // a second tap while the screen opens
   _starting = true;
   final app = context.read<AppState>(), nav = Navigator.of(context);
@@ -20,8 +23,13 @@ Future<void> startRecital(BuildContext context, Range range) async {
   } finally {
     _starting = false;
   }
-  await nav.push<void>(MaterialPageRoute(builder: (_) => RecitalScreen(range: range)));
+  await nav.push<void>(MaterialPageRoute(builder: (_) => screen()));
 }
+
+Future<void> startRecital(BuildContext context, Range range) => _listen(context, () => RecitalScreen(range: range));
+Future<void> startDrill(BuildContext context, Range range) => _listen(context, () => DrillScreen(range: range));
+Future<void> startQuiz(BuildContext context, List<Range> scope, int count) => _listen(context, () => QuizScreen(scope: scope, count: count));
+Future<void> startFind(BuildContext context) => _listen(context, () => const FindScreen());
 
 /// The one thing the app needs once: the microphone.
 class PrepareScreen extends StatefulWidget {

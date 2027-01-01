@@ -15,6 +15,7 @@ import io.flutter.plugin.common.MethodChannel
 class MainActivity : FlutterActivity() {
     private val engine by lazy { SpeechEngine(applicationContext) }
     private val mic = Mic()
+    private val alert by lazy { Alert(applicationContext) }
     private var asked: MethodChannel.Result? = null
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
@@ -28,6 +29,10 @@ class MainActivity : FlutterActivity() {
                 "close" -> engine.close(result)
                 "allowed" -> result.success(checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED)
                 "ask" -> ask(result)
+                "alert" -> {
+                    alert.play(call.arguments == true)
+                    result.success(null)
+                }
                 "awake" -> {
                     if (call.arguments == true) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
                     else window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)

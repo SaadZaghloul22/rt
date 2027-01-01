@@ -46,6 +46,41 @@ void main() {
     expect([for (var i = 0; i < s.length; i++) if (s[i].off) i], [10, 11, 20]);
   });
 
+  test('a slip is told once, a right recitation never', () async {
+    for (final (skip, change, want) in [(<int>{}, <int, String>{}, 0), ({10, 11}, <int, String>{}, 1), ({6}, {24: 'محمد'}, 2)]) {
+      final ear = FakeEar(), t = RangeText(q, const Range(67, 1, 5));
+      var n = 0;
+      final r = Recital(ear: ear, vocab: ear.vocab, text: t, onSlip: () => n++);
+      await r.start();
+      for (final p in ear.pieces(ear.voice(sayings(t, skip: skip, change: change)))) {
+        ear.send(p);
+        await Future<void>.delayed(Duration.zero);
+      }
+      expect(n, want);
+      expect(r.told, {...skip, ...change.keys});
+      r.finish();
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      expect(r.mended, isEmpty);
+    }
+  });
+
+  test('a question: the words shown are not judged, said or not', () async {
+    for (final from in const [0, 2, 4]) {
+      final ear = FakeEar(), t = RangeText(q, const Range(67, 6, 8), most: 24), r = Recital(ear: ear, vocab: ear.vocab, text: t, given: 4, endsItself: true);
+      await r.start();
+      for (final p in ear.pieces(ear.voice([for (var i = from; i < t.length; i++) t.passage.forms[i].last, '|', '|']))) {
+        ear.send(p);
+        await Future<void>.delayed(const Duration(milliseconds: 1));
+      }
+      for (var i = 0; i < 100 && r.phase != Phase.done; i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 5));
+      }
+      expect(r.phase, Phase.done, reason: 'it ends by itself');
+      expect(r.judged!.state.skip(4).every((m) => m.good), isTrue, reason: '$from ${r.judged!.state}');
+      expect(r.judged!.state.take(4).any((m) => m.off), isFalse);
+    }
+  });
+
   test('stopping early leaves the rest open; hints are remembered', () async {
     final r = await recite(const Range(78, 1, 20), (t) => sayings(t, until: 12), midway: (r) => r.hint());
     final s = r.judged!.state;

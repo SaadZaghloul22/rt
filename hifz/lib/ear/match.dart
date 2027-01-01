@@ -209,12 +209,14 @@ class _Ways {
 const _kExtra = 0, _kWord = 1, _kPair = 2, _kTwo = 3;
 
 /// Follows the reciter through the text. He may repeat a phrase, go back and correct himself, skip or add words.
-Judged judge(Passage p, List<String> heard) => Follower(p).judge(heard);
+/// [given]: this many words at the front were said for him, so he may begin after any of them.
+Judged judge(Passage p, List<String> heard, {int given = 0}) => Follower(p, given: given).judge(heard);
 
 /// Asked again and again while he recites, it works only on the words that are new since the last time.
 class Follower {
-  Follower(this.p);
+  Follower(this.p, {this.given = 0});
   final Passage p;
+  final int given;
   final _h = <String>[];
   final _s = <Float64List>[];
   final _kind = <Uint8List>[];
@@ -228,8 +230,7 @@ class Follower {
     final m = p.length;
     if (_s.isEmpty) {
       _s.add(Float64List(m + 1)
-        ..fillRange(1, m + 1, -1e9)
-        ..[0] = 0);
+        ..fillRange(given + 1, m + 1, -1e9));
       _kind.add(Uint8List(0));
       _came.add(Int32List(0));
       _ways.add(null);
@@ -314,7 +315,7 @@ Judged _read(Passage p, List<String> heard, List<String> h, List<Float64List> s,
     if (r > w.best) w.best = r;
   }
 
-  var extra = 0, reached = 0;
+  var extra = 0, reached = e; // not 0 only when the first words were given
   for (final (i, k, to) in path.reversed) {
     if (k == _kExtra) {
       extra++;

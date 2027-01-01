@@ -13,7 +13,7 @@ class FakeEar implements Ear {
   bool permission;
   MicAnswer answer;
   bool broken = false, screenOn = false;
-  int opened = 0;
+  int opened = 0, alerts = 0;
   final vocab = <String>[];
   StreamController<Float32List>? _mic;
 
@@ -75,6 +75,8 @@ class FakeEar implements Ear {
   Future<void> openSettings() async {}
   @override
   Future<void> awake(bool on) async => screenOn = on;
+  @override
+  Future<void> alert({required bool sound}) async => alerts++;
 }
 
 Quran readQuran() => Quran.parse(File('assets/data/quran.json').readAsStringSync());

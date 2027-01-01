@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../ear/ear.dart';
+import '../ear/finder.dart';
 import '../ear/match.dart';
 import '../l10n/strings.dart';
 import '../quran/quran.dart';
@@ -21,10 +22,16 @@ class AppState extends ChangeNotifier {
     remMinute = (prefs.getInt('rem_min') ?? 0).clamp(0, 59);
     lastRange = Range.read(prefs.getString('last'), quran);
     delay = prefs.getDouble('delay');
+    alert = (prefs.getInt('alert') ?? 2).clamp(0, 2);
+    drillRange = Range.read(prefs.getString('drill'), quran);
+    drillPiece = prefs.getInt('drill_piece') ?? 0;
   }
 
   /// The longest passage for one recitation, in words (about four pages).
   static const mostWords = 500;
+
+  /// The longest passage to learn in one sitting.
+  static const mostNew = 150;
 
   final SharedPreferences prefs;
   final Quran quran;
@@ -42,6 +49,18 @@ class AppState extends ChangeNotifier {
 
   /// Seconds from the end of a word to its appearing, measured on this phone in the last recitation.
   double? delay;
+
+  /// When he slips on a word: 0 nothing, 1 the phone shakes, 2 it shakes and gives a soft sound.
+  late int alert;
+
+  /// What he is learning, and how far he has come in it.
+  Range? drillRange;
+  late int drillPiece;
+
+  Future<Finder>? _finder;
+
+  /// The index of the whole Quran, made the first time it is needed.
+  Future<Finder> get finder => _finder ??= Finder.build(quran);
 
   int get today => dayOf(_now());
 
@@ -71,6 +90,53 @@ class AppState extends ChangeNotifier {
     hide = v;
     prefs.setBool('hide', v);
     notifyListeners();
+  }
+
+  void setAlert(int v) {
+    alert = v.clamp(0, 2);
+    prefs.setInt('alert', alert);
+    notifyListeners();
+  }
+
+  /// Called when he slips on a word.
+  void slipped() {
+    if (alert > 0) ear.alert(sound: alert == 2).catchError((_) {});
+  }
+
+  void drillAt(Range r, int piece) {
+    drillRange = r;
+    drillPiece = piece;
+    prefs.setString('drill', r.code);
+    prefs.setInt('drill_piece', piece);
+    notifyListeners();
+  }
+
+  /// The suras he was last tested on.
+  int? get quizFrom => prefs.getInt('quiz_from')?.clamp(1, 114);
+  int? get quizTo => prefs.getInt('quiz_to')?.clamp(quizFrom ?? 1, 114);
+  void quizOn(int from, int to) {
+    prefs.setInt('quiz_from', from);
+    prefs.setInt('quiz_to', to);
+  }
+
+  void drillDone() {
+    drillRange = null;
+    drillPiece = 0;
+    prefs.remove('drill');
+    prefs.remove('drill_piece');
+    notifyListeners();
+  }
+
+  /// What to learn now: what he has begun, else the first verses he does not hold yet after his last passage.
+  Range get newRange {
+    final d = drillRange;
+    if (d != null) return d;
+    final l = lastRange;
+    if (l == null) return stretch(114, 1, words: 40);
+    for (var a = l.from; a <= quran.sura(l.s).count; a++) {
+      if (!memory.held(l.s, a)) return stretch(l.s, a, words: 40);
+    }
+    return stretch(l.s % 114 + 1, 1, words: 40);
   }
 
   void setReminder({required bool on, int? hour, int? minute}) {
@@ -117,7 +183,7 @@ class AppState extends ChangeNotifier {
     while (to < n && RangeText.countWords(quran, Range(s, from, to + 1)) <= words) {
       to++;
     }
-    if (n - to <= 2 && RangeText.countWords(quran, Range(s, from, n)) <= words + 40) to = n; // do not leave a tail of a verse or two
+    if (n - to <= 2 && RangeText.countWords(quran, Range(s, from, n)) <= words * 1.45) to = n; // do not leave a tail of a verse or two
     return Range(s, from, to);
   }
 
@@ -125,6 +191,13 @@ class AppState extends ChangeNotifier {
     if (seconds == null) return;
     delay = seconds;
     prefs.setDouble('delay', seconds);
+  }
+
+  /// He could not go on from this verse.
+  void lapse(int s, int ayah) {
+    memory.lapse(s, ayah, today);
+    memory.save();
+    notifyListeners();
   }
 
   void Function()? _undo;

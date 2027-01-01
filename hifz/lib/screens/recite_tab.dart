@@ -6,6 +6,7 @@ import '../l10n/strings.dart';
 import '../quran/quran.dart';
 import '../state/app_state.dart';
 import '../widgets/common.dart';
+import 'quiz_screen.dart' show showQuiz;
 import 'range_sheet.dart';
 import 'start.dart';
 
@@ -47,7 +48,7 @@ class _ReciteTabState extends State<ReciteTab> {
           SliverPadding(
             padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
             sliver: SliverList.list(children: [
-              if (!searching) _Lead(range: next ?? app.stretch(1, 1), first: next == null),
+              if (!searching) ...[_Lead(range: next ?? app.stretch(1, 1), first: next == null), const SizedBox(height: 10), const _Ways()],
               const SizedBox(height: 16),
               TextField(
                 key: const Key('search'),
@@ -111,6 +112,43 @@ class _Lead extends StatelessWidget {
             onPressed: () => startRecital(context, range),
           ),
         ),
+      ]),
+    );
+  }
+}
+
+/// The other things he can do here.
+class _Ways extends StatelessWidget {
+  const _Ways();
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context), s = t.colorScheme;
+    Widget way(String key, IconData icon, VoidCallback go) => Expanded(
+          child: Material(
+            color: s.surface,
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18), side: BorderSide(color: s.outlineVariant)),
+            clipBehavior: Clip.antiAlias,
+            child: InkWell(
+              key: Key(key),
+              onTap: go,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 14),
+                child: Column(children: [
+                  Icon(icon, size: 26, color: s.primary),
+                  const SizedBox(height: 8),
+                  Text(context.t(key), textAlign: TextAlign.center, style: t.textTheme.bodySmall?.copyWith(color: s.onSurface, fontWeight: FontWeight.w600, height: 1.3)),
+                ]),
+              ),
+            ),
+          ),
+        );
+    return IntrinsicHeight(
+      child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        way('go_learn', Icons.repeat_rounded, () => showRange(context, context.read<AppState>().newRange, learn: true)),
+        const SizedBox(width: 10),
+        way('go_quiz', Icons.quiz_outlined, () => showQuiz(context)),
+        const SizedBox(width: 10),
+        way('go_find', Icons.graphic_eq_rounded, () => startFind(context)),
       ]),
     );
   }

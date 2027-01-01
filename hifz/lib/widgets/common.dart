@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../core/links.dart';
@@ -82,6 +83,41 @@ class EmptyNote extends StatelessWidget {
         Text(body, style: t.textTheme.bodyMedium?.copyWith(color: t.colorScheme.onSurfaceVariant)),
         if (below != null) ...[const SizedBox(height: 14), below!],
       ]),
+    );
+  }
+}
+
+/// The buttons at the foot of a screen.
+class Foot extends StatelessWidget {
+  const Foot({super.key, required this.child});
+  final Widget child;
+  @override
+  Widget build(BuildContext context) {
+    final s = Theme.of(context).colorScheme;
+    return Container(
+      decoration: BoxDecoration(color: s.surface, border: Border(top: BorderSide(color: s.outlineVariant))),
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+      child: Measure(child: child),
+    );
+  }
+}
+
+/// Should the phone tell him when he slips? One tap goes to the next of the three answers.
+class AlertButton extends StatelessWidget {
+  const AlertButton({super.key});
+  @override
+  Widget build(BuildContext context) {
+    final app = context.watch<AppState>();
+    final name = context.t('alert_is', {'v': tx(app.lang, 'alert${app.alert}')});
+    return IconButton(
+      key: const Key('alert'),
+      tooltip: name,
+      icon: Icon(const [Icons.notifications_off_outlined, Icons.vibration_rounded, Icons.notifications_active_outlined][app.alert]),
+      onPressed: () {
+        app.setAlert((app.alert + 2) % 3); // with sound, only a shake, nothing
+        app.slipped(); // so he knows what it is like
+        say(tx(app.lang, 'alert_is', {'v': tx(app.lang, 'alert${app.alert}')}));
+      },
     );
   }
 }

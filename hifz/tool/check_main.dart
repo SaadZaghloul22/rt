@@ -2,15 +2,19 @@
 // opens the speech engine from the app package with the phone in flight mode, hears a recorded Fatiha (right, then with a verse cut out),
 // times how soon the words appear,
 // opens the real microphone, and sets the reminder. Everything it finds is printed for tool/emulator_run.sh.
+import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:hifz/ear/ear.dart';
+import 'package:hifz/ear/finder.dart';
+import 'package:hifz/ear/hearing.dart';
 import 'package:hifz/ear/match.dart';
 import 'package:hifz/main.dart';
 import 'package:hifz/quran/quran.dart';
 import 'package:hifz/services/reminder.dart';
+import 'package:hifz/state/drill.dart';
 import 'package:hifz/state/recital.dart';
 import 'package:path_provider/path_provider.dart';
 
@@ -88,6 +92,35 @@ Future<void> main() async {
   // without «مالك يوم الدين»
   await step('cut', () => recite(Float32List.fromList([...voice.sublist(0, (15.6 * 16000).round()), ...voice.sublist((20.2 * 16000).round())])));
   await step('again', () => recite(Float32List.fromList(voice.sublist(0, 20 * 16000)))); // now with the faster of the two engine settings
+  await step('find', () async {
+    final c = Stopwatch()..start(), f = await Finder.build(quran), ready = c.elapsedMilliseconds, got = Completer<String>();
+    late final Hearing h;
+    h = Hearing(RecordedEar(voice), vocab, onFail: (w) => got.complete('failed $w'), onWords: (_) async {
+      final all = [for (final w in h.said) w.text];
+      if (all.length > h.kept.length) all.removeLast();
+      final words = all.sublist(openingLength(all, basmala: false)), found = f.find(words);
+      if (words.length >= 4 && Finder.sure(found, words.length) && !got.isCompleted) got.complete('at=${found.first.s}:${found.first.ayah} after=${h.total.toStringAsFixed(1)}s words=${words.length}');
+    });
+    await h.start();
+    final r = await got.future.timeout(const Duration(seconds: 60), onTimeout: () => 'nothing');
+    h.dispose();
+    return '$r index=${ready}ms';
+  });
+  await step('drill', () async {
+    final text = RangeText(quran, const Range(1, 1, 7)), ear = RecordedEar(Float32List.fromList([...voice, ...Float32List(16000 * 2)])), moves = <String>[];
+    final d = Drill(ear: ear, vocab: vocab, text: text);
+    d.addListener(() => moves.add('${d.piece}.${d.rung.name}.${d.done}:${d.went}'));
+    await d.start(); // the first piece is read once, then he goes on: it must count once
+    await Future<void>.delayed(const Duration(seconds: 14));
+    d.dispose();
+    return 'done=${d.done} went=${d.went} moves=${moves.join(',')}';
+  });
+  await step('alert', () async {
+    await PhoneEar().alert(sound: true);
+    await Future<void>.delayed(const Duration(seconds: 1));
+    await PhoneEar().alert(sound: false);
+    return 'given';
+  });
   await step('mic', () async {
     final ear = PhoneEar(), n = await ear.sound().timeout(const Duration(seconds: 10)).take(8).length;
     return 'pieces=$n allowed=${await ear.allowed()}';

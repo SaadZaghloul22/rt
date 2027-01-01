@@ -103,10 +103,11 @@ class Spot {
 }
 
 class RangeText {
-  RangeText(Quran q, this.range) : sura = q.sura(range.s) {
+  /// [most]: only the first so many words, for a verse too long to ask for at once.
+  RangeText(Quran q, this.range, {int? most}) : sura = q.sura(range.s) {
     for (var a = range.from; a <= range.to; a++) {
       for (final (i, w) in sura.words(a).indexed) {
-        spots.add(Spot(a, i, w));
+        if (most == null || spots.length < most) spots.add(Spot(a, i, w));
       }
     }
     passage = Passage([for (final s in spots) s.word.plain]);
@@ -116,6 +117,9 @@ class RangeText {
   final spots = <Spot>[];
   late final Passage passage;
   int get length => spots.length;
+
+  /// Is this the last word of its verse?
+  bool closes(int i) => spots[i].index == sura.words(spots[i].ayah).length - 1;
 
   static int countWords(Quran q, Range r) => [for (var a = r.from; a <= r.to; a++) q.sura(r.s).words(a).length].fold(0, (a, b) => a + b);
 }

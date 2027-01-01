@@ -14,6 +14,9 @@ abstract class Ear {
   Future<MicAnswer> ask();
   Future<void> openSettings();
   Future<void> awake(bool on);
+
+  /// A short shake of the phone, with a soft sound or without.
+  Future<void> alert({required bool sound});
 }
 
 class PhoneEar implements Ear {
@@ -55,4 +58,7 @@ class PhoneEar implements Ear {
 
   @override
   Future<void> awake(bool on) => _ear.invokeMethod('awake', on);
+
+  @override
+  Future<void> alert({required bool sound}) => _ear.invokeMethod('alert', sound);
 }

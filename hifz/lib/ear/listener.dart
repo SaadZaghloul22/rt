@@ -123,6 +123,16 @@ class Listener {
     return math.max(0.0012, (recent.isEmpty ? 0.0 : recent[(recent.length * 0.85).floor()]) * 0.1);
   }
 
+  /// How long the quiet at the end has lasted.
+  double silence() {
+    final limit = _limit();
+    var n = 0;
+    while (n < _loud.length && _loud[_loud.length - 1 - n] < limit) {
+      n++;
+    }
+    return n * _hop;
+  }
+
   /// Is a full listen worth it now? After a breath, or when much has been said without one. Between them [glance] is enough.
   bool due(Float32List all, int used) {
     final total = used / rate;

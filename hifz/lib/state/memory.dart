@@ -108,7 +108,7 @@ class Memory {
     }
     var said = 0, good = 0;
     byVerse.forEach((ayah, at) {
-      var clean = true, whole = true;
+      var clean = true, whole = at.length == t.sura.words(ayah).length;
       for (final i in at) {
         final m = state[i], k = '${t.range.s}:$ayah:${t.spots[i].index}';
         if (m == Mark.none) {
@@ -144,7 +144,25 @@ class Memory {
     return () => read(before);
   }
 
+  /// He could not say it at all: the verse comes back tomorrow.
+  void lapse(int s, int ayah, int today) => holds[key(s, ayah)] = Hold(0, today + gaps[0], today);
+
   bool held(int s, int a) => (holds[key(s, a)]?.step ?? 0) >= 1;
+  /// Everything he holds, as unbroken stretches.
+  List<Range> heldRanges(Quran q) {
+    final out = <Range>[];
+    for (final k in [for (final e in holds.entries) if (e.value.step >= 1) e.key]..sort()) {
+      final s = k ~/ 1000, a = k % 1000;
+      if (s < 1 || s > 114 || a < 1 || a > q.sura(s).count) continue;
+      if (out.isNotEmpty && out.last.s == s && out.last.to == a - 1) {
+        out.last = Range(s, out.last.from, a);
+      } else {
+        out.add(Range(s, a, a));
+      }
+    }
+    return out;
+  }
+
   int heldIn(Range r) => [for (var a = r.from; a <= r.to; a++) if (held(r.s, a)) a].length;
   int get heldCount => holds.values.where((h) => h.step >= 1).length;
   int dueCount(int day) => holds.values.where((h) => h.due <= day).length;

@@ -11,12 +11,15 @@ import 'package:hifz/ear/match.dart';
 import 'package:hifz/l10n/strings.dart';
 import 'package:hifz/main.dart';
 import 'package:hifz/quran/quran.dart';
+import 'package:hifz/screens/quiz_screen.dart';
 import 'package:hifz/screens/range_sheet.dart';
 import 'package:hifz/screens/recital_screen.dart';
 import 'package:hifz/screens/settings_screen.dart';
 import 'package:hifz/screens/start.dart';
 import 'package:hifz/state/app_state.dart';
+import 'package:hifz/state/drill.dart' show pieces;
 import 'package:hifz/state/memory.dart';
+import 'package:hifz/widgets/passage_view.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../test/fake_ear.dart';
@@ -119,6 +122,61 @@ void main() {
       nav.pop();
       await settle(tester);
 
+      // learning new verses
+      await tester.runAsync(() => app.finder);
+      showRange(tester.element(find.byKey(const Key('lead'))), const Range(67, 21, 23), learn: true);
+      await shot(tester, '${p}10_learn');
+      await tester.tap(find.byKey(const Key('sheet-go')));
+      await settle(tester);
+      final t3 = RangeText(quran, const Range(67, 21, 23)), end = pieces(t3).first.to;
+      for (var i = 0; i < 4; i++) {
+        await speak(tester, ear, [for (var k = 0; k < end; k++) t3.passage.forms[k].last, '|', '|']);
+        await settle(tester, 600);
+      }
+      await speak(tester, ear, [for (var k = 0; k < 2; k++) t3.passage.forms[k].last]);
+      await shot(tester, '${p}11_drill');
+      nav.pop();
+      await settle(tester, 6000);
+
+      // the test
+      showQuiz(tester.element(find.byKey(const Key('lead'))));
+      await shot(tester, '${p}12_quiz');
+      nav.pop();
+      await settle(tester);
+      startQuiz(tester.element(find.byKey(const Key('lead'))), const [Range(67, 2, 4), Range(67, 15, 17)], 2);
+      await settle(tester);
+      for (var i = 0; i < 2; i++) {
+        final v = tester.widget<PassageView>(find.byType(PassageView)), given = [for (var k = 0; k < v.text.length; k++) if (!v.cover!(k)) k].length, a = v.text;
+        await speak(tester, ear, [for (var k = given; k < given + 5; k++) a.passage.forms[k].last]);
+        await shot(tester, '$p${i == 0 ? '13_ask' : '13b_ask'}');
+        await speak(tester, ear, [for (var k = given + 5; k < a.length; k++) if (i == 0 || k != a.length - 4) a.passage.forms[k].last, '|', '|']);
+        await settle(tester, 1500);
+        await shot(tester, '$p${i == 0 ? '14_right' : '14b_slip'}');
+        await tester.tap(find.byKey(const Key('q-next')));
+        await settle(tester);
+      }
+      await shot(tester, '${p}15_score');
+      nav.pop();
+      await settle(tester);
+
+      // which sura
+      startFind(tester.element(find.byKey(const Key('lead'))));
+      await settle(tester);
+      await speak(tester, ear, ['ان', 'الله', 'علي', 'كل', 'شيء']);
+      await shot(tester, '${p}16_maybe');
+      nav.pop();
+      await settle(tester);
+      startFind(tester.element(find.byKey(const Key('lead'))));
+      await settle(tester);
+      await speak(tester, ear, sayings(RangeText(quran, const Range(18, 10, 10))));
+      await shot(tester, '${p}17_found');
+      await tester.tap(find.byKey(const Key('find-open')));
+      await shot(tester, '${p}18_reader');
+      nav.pop();
+      await settle(tester);
+      nav.pop();
+      await settle(tester);
+
       await tester.tap(find.byIcon(Icons.event_repeat_outlined));
       await shot(tester, '${p}6_review');
       await tester.tap(find.byIcon(Icons.edit_note_outlined));
@@ -138,7 +196,7 @@ void main() {
       await tester.pumpWidget(const SizedBox());
     }
     expect(appLangs.length, 2);
-  }, timeout: const Timeout(Duration(minutes: 8)));
+  }, timeout: const Timeout(Duration(minutes: 12)));
 }
 
 List<String> _rest(RangeText t, int from, Set<int> skip, Set<int> change) => [

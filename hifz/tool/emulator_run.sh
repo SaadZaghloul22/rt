@@ -17,6 +17,7 @@ D=/sdcard/Android/data/$A/files; adb shell mkdir -p $D; adb push fatiha.wav $D/f
 for i in $(seq 1 120); do sleep 5; adb logcat -d | grep -q "CHECK end" && break; done
 adb logcat -d | grep "CHECK " | sed 's/.*CHECK/CHECK/' | tee $S/log.txt
 adb logcat -d | grep -E "FATAL|AndroidRuntime|E flutter|onnx" | tail -40 > $S/errors.txt
+{ adb shell dumpsys vibrator_manager; adb shell dumpsys vibrator; } 2>/dev/null | grep "$A" | head -5 > $S/vibrator.txt
 adb shell dumpsys alarm | grep "$A" | head -5 > $S/alarm.txt
 ok=1
 {
@@ -25,6 +26,9 @@ grep -q "CHECK open true" $S/log.txt && echo "open=ok" || { echo "open=fail"; ok
 grep -q "CHECK right right=29 missed= " $S/log.txt && echo "right=ok" || { echo "right=fail"; ok=0; }
 grep -qE "CHECK cut right=26 missed=10:miss,11:miss,12:miss " $S/log.txt && echo "cut=ok" || { echo "cut=fail"; ok=0; }
 grep -qE "CHECK again right=[1-9].* missed= " $S/log.txt && echo "again=ok" || { echo "again=fail"; ok=0; }
+grep -q "CHECK find at=1:2 " $S/log.txt && echo "find=ok" || { echo "find=fail"; ok=0; }
+grep -q "CHECK drill done=1 went=true" $S/log.txt && echo "drill=ok" || { echo "drill=fail"; ok=0; }
+grep -q "CHECK alert given" $S/log.txt && grep -q "$A" $S/vibrator.txt && echo "alert=ok" || { echo "alert=fail"; ok=0; }
 grep -q "CHECK mic pieces=8" $S/log.txt && echo "mic=ok" || { echo "mic=fail"; ok=0; }
 grep -q "CHECK reminder set=true" $S/log.txt && [ -s $S/alarm.txt ] && echo "reminder=ok" || { echo "reminder=fail"; ok=0; }
 } | tee $S/status.txt
