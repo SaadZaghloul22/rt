@@ -1,0 +1,1 @@
+{"policy":"now","phone":0.05,"words":2829,"mean":1.09,"half":"1.03","p90":"2.18","p97":"2.78","worst":"9.48","shownOnlyAtEnd":11,"full":2966,"quick":0,"load":0.3,"passages":60,"green":54,"states":{"ok":92.85,"soft":6.87,"near":0.14,"bad":0.07,"miss":0.04,"none":0.04},"realSpeed":0.021}
