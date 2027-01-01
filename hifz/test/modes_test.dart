@@ -43,6 +43,14 @@ void main() {
     }
   });
 
+  test('a stray word in front does not move the place', () {
+    for (final w in ['قالوا', 'الحكيم', 'من', 'يعلمون']) {
+      final found = f.find(heardWords('$w انا ارسلنا نوحا الي قومه ان انذر'));
+      expect([found.first.s, found.first.ayah, found.first.index], [71, 1, 0], reason: w);
+      expect(Finder.sure(found, 8), isTrue);
+    }
+  });
+
   test('words that are in many places are not claimed', () {
     for (final t in ['فباي الاء ربكما تكذبان', 'ان الله علي كل شيء قدير', 'يا ايها الذين امنوا', 'ويل يومئذ للمكذبين']) {
       final found = f.find(heardWords(t));

@@ -84,12 +84,19 @@ class Finder {
       for (final (i, m) in j.state.indexed) {
         if (m.good) {
           good += m == Mark.ok ? 1 : .8;
-          if (first < 0) first = a + i;
+          if (first < 0) first = i;
         } else if (first >= 0 && m != Mark.none) {
           good -= .5;
         }
       }
-      if (first >= 0) found.add((good, first));
+      if (first < 0) continue;
+      // it begins where two words in a row fit: one word alone before that may be a chance
+      for (var i = first; i + 1 < j.state.length; i++) {
+        if (!j.state[i].good || !j.state[i + 1].good) continue;
+        first = i;
+        break;
+      }
+      found.add((good, a + first));
     }
     found.sort((x, y) => y.$1 != x.$1 ? y.$1.compareTo(x.$1) : x.$2 - y.$2);
     final keep = <(double, int)>[];
