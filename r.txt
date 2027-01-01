@@ -1,0 +1,1 @@
+{"part":4,"T":{"passages":10,"words":538,"find:asked":36,"find:right":36},"Q":{"find:seconds":{"n":36,"mean":9.51,"half":10.48,"p90":13.55},"find:words":{"n":36,"mean":6.83,"half":6,"p90":10}}}
