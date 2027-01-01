@@ -12,7 +12,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'core/theme.dart';
 import 'ear/ear.dart';
-import 'ear/model_store.dart';
 import 'l10n/strings.dart';
 import 'quran/quran.dart';
 import 'screens/recite_tab.dart';
@@ -35,19 +34,20 @@ Future<void> main() async {
   SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
   _licenses();
   final prefs = await SharedPreferences.getInstance(), dir = await getApplicationSupportDirectory();
-  final model = ModelStore(dir);
-  await model.look();
   await StorePrompts.init(prefs);
   final app = AppState(
     prefs: prefs,
     quran: await Quran.load(),
     memory: await Memory.open(File('${dir.path}/memory.json')),
     ear: PhoneEar(),
-    model: model,
     vocab: await loadVocab(),
     defaultLang: guessLang(),
   );
   runApp(RecallRoot(app: app));
+  // version 1.0 downloaded the listening file; now it is part of the app
+  for (final f in ['ear-1.onnx', 'ear-1.part']) {
+    File('${dir.path}/$f').delete().then((_) {}, onError: (_) {});
+  }
   if (app.reminderOn) armReminder(app).catchError((_) {}); // one-shot notifications: keep the next days armed
 }
 

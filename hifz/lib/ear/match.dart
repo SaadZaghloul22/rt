@@ -209,51 +209,92 @@ class _Ways {
 const _kExtra = 0, _kWord = 1, _kPair = 2, _kTwo = 3;
 
 /// Follows the reciter through the text. He may repeat a phrase, go back and correct himself, skip or add words.
-Judged judge(Passage p, List<String> heard) {
-  final h = [for (final w in heard) heardKey(w)], n = h.length, m = p.length;
-  final s = List.generate(n + 1, (_) => Float64List(m + 1)..fillRange(0, m + 1, -1e9));
-  final kind = List.generate(n + 1, (_) => Uint8List(m + 1)), came = List.generate(n + 1, (_) => Int32List(m + 1));
-  s[0][0] = 0;
-  final ways = List<_Ways?>.filled(n + 1, null);
-  _Ways way(int i) => ways[i] ??= _Ways(s[i], m);
-  final pairs = List<Float64List?>.filled(n + 1, null);
-  for (var i = 1; i <= n; i++) {
-    final w = h[i - 1], one = p.row(w), prev = s[i - 1], cur = s[i], a = way(i - 1);
-    final pair = i > 1 && (h[i - 2].length <= 3 || w.length <= 3) ? p.row(_join(h[i - 2], w)) : null; // يا + قوم
-    pairs[i] = pair;
-    final b = pair == null ? null : way(i - 2);
-    final two = w.length >= 5 ? p.glued(w) : null;
-    for (var e = 0; e <= m; e++) {
-      var best = prev[e] - _extra, k = _kExtra, f = e;
-      if (e > 0) {
-        final v = a.val[e] + _worth(one[e - 1]);
-        if (v > best) {
-          best = v;
-          k = _kWord;
-          f = a.from[e];
-        }
-        if (pair != null && pair[e - 1] >= 0.75) {
-          final v2 = b!.val[e] + _worth(pair[e - 1]) + 0.2;
-          if (v2 > best) {
-            best = v2;
-            k = _kPair;
-            f = b.from[e];
+Judged judge(Passage p, List<String> heard) => Follower(p).judge(heard);
+
+/// Asked again and again while he recites, it works only on the words that are new since the last time.
+class Follower {
+  Follower(this.p);
+  final Passage p;
+  final _h = <String>[];
+  final _s = <Float64List>[];
+  final _kind = <Uint8List>[];
+  final _came = <Int32List>[];
+  final _ways = <_Ways?>[];
+  final _pairs = <Float64List?>[];
+
+  _Ways _way(int i) => _ways[i] ??= _Ways(_s[i], p.length);
+
+  void _hear(List<String> h) {
+    final m = p.length;
+    if (_s.isEmpty) {
+      _s.add(Float64List(m + 1)
+        ..fillRange(1, m + 1, -1e9)
+        ..[0] = 0);
+      _kind.add(Uint8List(0));
+      _came.add(Int32List(0));
+      _ways.add(null);
+      _pairs.add(null);
+    }
+    var same = 0;
+    while (same < h.length && same < _h.length && h[same] == _h[same]) {
+      same++;
+    }
+    _h.length = same;
+    _s.length = _kind.length = _came.length = _ways.length = _pairs.length = same + 1;
+    for (var i = same + 1; i <= h.length; i++) {
+      final w = h[i - 1], one = p.row(w), prev = _s[i - 1], cur = Float64List(m + 1), a = _way(i - 1);
+      final kind = Uint8List(m + 1), came = Int32List(m + 1);
+      final pair = i > 1 && (h[i - 2].length <= 3 || w.length <= 3) ? p.row(_join(h[i - 2], w)) : null; // يا + قوم
+      final b = pair == null ? null : _way(i - 2);
+      final two = w.length >= 5 ? p.glued(w) : null;
+      for (var e = 0; e <= m; e++) {
+        var best = prev[e] - _extra, k = _kExtra, f = e;
+        if (e > 0) {
+          final v = a.val[e] + _worth(one[e - 1]);
+          if (v > best) {
+            best = v;
+            k = _kWord;
+            f = a.from[e];
+          }
+          if (pair != null && pair[e - 1] >= 0.75) {
+            final v2 = b!.val[e] + _worth(pair[e - 1]) + 0.2;
+            if (v2 > best) {
+              best = v2;
+              k = _kPair;
+              f = b.from[e];
+            }
+          }
+          if (e > 1 && two != null && two[e - 1] >= 0.8) {
+            final v3 = a.val[e - 1] + 2 * _worth(two[e - 1]);
+            if (v3 > best) {
+              best = v3;
+              k = _kTwo;
+              f = a.from[e - 1];
+            }
           }
         }
-        if (e > 1 && two != null && two[e - 1] >= 0.8) {
-          final v3 = a.val[e - 1] + 2 * _worth(two[e - 1]);
-          if (v3 > best) {
-            best = v3;
-            k = _kTwo;
-            f = a.from[e - 1];
-          }
-        }
+        cur[e] = best;
+        kind[e] = k;
+        came[e] = f;
       }
-      cur[e] = best;
-      kind[i][e] = k;
-      came[i][e] = f;
+      _h.add(w);
+      _s.add(cur);
+      _kind.add(kind);
+      _came.add(came);
+      _ways.add(null);
+      _pairs.add(pair);
     }
   }
+
+  Judged judge(List<String> heard) {
+    final h = [for (final w in heard) heardKey(w)];
+    _hear(h);
+    return _read(p, heard, h, _s, _kind, _came, _pairs);
+  }
+}
+
+Judged _read(Passage p, List<String> heard, List<String> h, List<Float64List> s, List<Uint8List> kind, List<Int32List> came, List<Float64List?> pairs) {
+  final n = h.length, m = p.length;
   var e = 0;
   for (var k = 0; k <= m; k++) {
     if (s[n][k] >= s[n][e]) e = k;

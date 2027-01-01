@@ -73,7 +73,7 @@ void main() {
     for (final (lang, theme) in [('ar', 1), ('en', 1), ('ar', 2), ('en', 2)]) {
       final p = '$lang${theme == 2 ? '_dark' : ''}_', ear = FakeEar();
       SharedPreferences.setMockInitialValues({'lang': lang, 'theme': theme, 'last': '67:13:20'});
-      final app = AppState(prefs: await SharedPreferences.getInstance(), quran: quran, memory: history(today), ear: ear, model: ReadyModel(), vocab: ear.vocab, now: () => now);
+      final app = AppState(prefs: await SharedPreferences.getInstance(), quran: quran, memory: history(today), ear: ear, vocab: ear.vocab, now: () => now);
       await tester.pumpWidget(RepaintBoundary(key: shotKey, child: RecallRoot(key: ValueKey(p), app: app, checkUpdates: false)));
       await shot(tester, '${p}1_home');
       final nav = tester.state<NavigatorState>(find.byType(Navigator).first), home = nav.context;
@@ -90,6 +90,8 @@ void main() {
       await speak(tester, ear, sayings(t, until: 27));
       ear.send(Float32List(4000)..fillRange(0, 4000, .07));
       await shot(tester, '${p}3_listening');
+      await tester.tap(find.byKey(const Key('hint')));
+      await shot(tester, '${p}3b_hint');
       await speak(tester, ear, _rest(t, 27, {36, 37}, {45}));
       await tester.tap(find.byKey(const Key('finish')));
       await shot(tester, '${p}4_result');
@@ -102,17 +104,32 @@ void main() {
       await settle(tester);
       expect(find.byType(RecitalScreen), findsNothing);
 
+      // the whole sura on the screen, in the middle of a passage
+      startRecital(tester.element(find.byKey(const Key('lead'))), const Range(67, 13, 18));
+      await settle(tester);
+      final t2 = RangeText(quran, const Range(67, 13, 18));
+      await speak(tester, ear, sayings(t2, until: 14));
+      await tester.tap(find.byKey(const Key('look')));
+      await shot(tester, '${p}3c_sura');
+      await tester.drag(find.byType(CustomScrollView).last, const Offset(0, 260));
+      await shot(tester, '${p}3d_before');
+      await speak(tester, ear, [for (var i = 14; i < t2.length; i++) ...[t2.passage.forms[i].last, if (i % 5 == 4) '|']]);
+      await tester.tap(find.byKey(const Key('next_sura')));
+      await shot(tester, '${p}3e_moved');
+      nav.pop();
+      await settle(tester);
+
       await tester.tap(find.byIcon(Icons.event_repeat_outlined));
       await shot(tester, '${p}6_review');
       await tester.tap(find.byIcon(Icons.edit_note_outlined));
       await shot(tester, '${p}7_slips');
       nav.push(MaterialPageRoute<void>(builder: (_) => const SettingsScreen()));
+      await settle(tester);
       await shot(tester, '${p}8_settings');
+      await tester.drag(find.byType(ListView).last, const Offset(0, -600));
+      await shot(tester, '${p}8b_settings');
       nav.pop();
       await settle(tester);
-      app.model
-        ..ready = false
-        ..progress = .42;
       nav.push(MaterialPageRoute<bool>(builder: (_) => const PrepareScreen()));
       await shot(tester, '${p}9_prepare');
       expect(home.mounted, isTrue);

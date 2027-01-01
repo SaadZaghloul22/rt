@@ -6,7 +6,7 @@ enum MicAnswer { yes, no, never }
 
 /// The phone's microphone and speech engine. Tests use their own.
 abstract class Ear {
-  Future<void> open(String path);
+  Future<void> open();
   Future<List<int>> hear(Float32List pcm);
   Future<void> close();
   Stream<Float32List> sound();
@@ -24,7 +24,7 @@ class PhoneEar implements Ear {
   double speed = 0;
 
   @override
-  Future<void> open(String path) => _ear.invokeMethod('open', {'path': path});
+  Future<void> open() => _ear.invokeMethod('open');
 
   @override
   Future<List<int>> hear(Float32List pcm) async {

@@ -45,6 +45,20 @@ void main() {
     expect(n.sessions.single.said, 5);
   });
 
+  test('what was read from the screen changes nothing, unless it was wrong', () {
+    final m = Memory();
+    m.take(ikhlas, marks({5: Mark.miss}), today: 10); // verse 2 is weak
+    m.take(ikhlas, marks(), seen: {5, 6, 10}, today: 11); // verses 2 and 4 were on the screen
+    expect(m.holds[112002]!.step, 0);
+    expect(m.slips.length, 1);
+    expect(m.holds[112004]!.day, 10);
+    expect(m.holds[112001]!.day, 11);
+    final n = Memory();
+    n.take(ikhlas, marks({0: Mark.bad}), seen: {for (var i = 0; i < ikhlas.length; i++) i}, today: 10);
+    expect(n.holds.keys, [112001]);
+    expect(n.held(112, 1), isFalse);
+  });
+
   test('undo, saving and a damaged file', () async {
     final dir = await Directory.systemTemp.createTemp('hifz'), f = File('${dir.path}/memory.json');
     final m = await Memory.open(f);

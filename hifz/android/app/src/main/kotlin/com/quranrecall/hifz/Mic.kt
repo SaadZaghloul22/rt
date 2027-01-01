@@ -8,7 +8,7 @@ import android.os.Handler
 import android.os.Looper
 import io.flutter.plugin.common.EventChannel
 
-/** The microphone: quarter seconds of sound, 16000 samples a second. Nothing is written anywhere. */
+/** The microphone: tenths of a second of sound, 16000 samples a second. Nothing is written anywhere. */
 class Mic : EventChannel.StreamHandler {
     private val main = Handler(Looper.getMainLooper())
 
@@ -23,7 +23,7 @@ class Mic : EventChannel.StreamHandler {
                 try {
                     rec = start(MediaRecorder.AudioSource.VOICE_RECOGNITION) ?: start(MediaRecorder.AudioSource.MIC)
                     if (rec == null) return fail(sink, "busy")
-                    val pcm = ShortArray(4000)
+                    val pcm = ShortArray(RATE / 10)
                     while (running === this) {
                         var n = 0
                         while (n < pcm.size && running === this) {

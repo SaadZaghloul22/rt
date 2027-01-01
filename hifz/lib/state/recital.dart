@@ -12,10 +12,9 @@ enum Phase { opening, listening, checking, done, failed }
 
 /// One recitation from "start" to the marks. Owns the microphone while it listens.
 class Recital extends ChangeNotifier {
-  Recital({required this.ear, required this.modelPath, required this.vocab, required this.text, this.longest = const Duration(minutes: 20)});
+  Recital({required this.ear, required this.vocab, required this.text, bool open = false, this.longest = const Duration(minutes: 20)}) : open = ValueNotifier(open);
 
   final Ear ear;
-  final String modelPath;
   final List<String> vocab;
   final RangeText text;
   final Duration longest;
@@ -26,6 +25,10 @@ class Recital extends ChangeNotifier {
   late final List<ValueNotifier<Mark>> live = List.generate(text.length, (_) => ValueNotifier(Mark.none));
   final helped = <int>{};
   final helpedCount = ValueNotifier(0);
+
+  /// The verses are on the screen. What is said meanwhile is in [seen]: it was read, so it does not count as known by heart.
+  final ValueNotifier<bool> open;
+  final seen = <int>{};
   final level = ValueNotifier(0.0);
   final seconds = ValueNotifier(0);
   final reached = ValueNotifier(-1); // the furthest word said
@@ -34,10 +37,15 @@ class Recital extends ChangeNotifier {
   List<String> heard = const [];
   int cleared = 0;
 
+  /// Seconds from the end of a word to its appearing on the screen, for every word shown while he recited.
+  final delays = <double>[];
+  double? get delay => delays.length < 10 ? null : (delays.toList()..sort())[delays.length ~/ 2];
+
+  late final Follower _follower = Follower(text.passage);
   late final Listener _listener = Listener(ear.hear, vocab);
   Float32List _sound = Float32List(rate * 60);
-  int _used = 0, _seen = 0, _skipped = 0;
-  double _peak = 0;
+  int _used = 0, _at = 0, _skipped = 0;
+  double _peak = 0, _cost = 0;
   bool _busy = false, _gone = false;
   StreamSubscription<Float32List>? _mic;
   Timer? _clock;
@@ -46,7 +54,7 @@ class Recital extends ChangeNotifier {
 
   Future<void> start() async {
     try {
-      await ear.open(modelPath);
+      await ear.open();
     } catch (e) {
       debugPrint('engine: $e');
       return _fail('engine');
@@ -100,15 +108,20 @@ class Recital extends ChangeNotifier {
     unawaited(_pump());
   }
 
+  /// How much new sound the next listen waits for: as long as the last one took and half as long again, so the phone rests in between.
+  int get _wait => (rate * math.max(0.25, _cost * 1.5)).round();
+
   Future<void> _pump() async {
-    if (_busy || _gone || phase != Phase.listening || _used - _seen < rate * 1.2) return;
+    if (_busy || _gone || phase != Phase.listening || _used - _at < _wait) return;
     _busy = true;
     try {
-      while (!_gone && phase == Phase.listening && _used - _seen >= rate * 1.2) {
-        _seen = _used;
-        await _listener.step(_sound, _used);
+      while (!_gone && phase == Phase.listening && _used - _at >= _wait) {
+        _at = _used;
+        final c = Stopwatch()..start(), whole = _listener.due(_sound, _used);
+        whole ? await _listener.step(_sound, _used) : await _listener.glance(_sound, _used);
+        _cost = c.elapsedMicroseconds / 1e6;
         if (_gone || phase != Phase.listening) break;
-        _follow([for (final w in _listener.kept) w.text, for (final w in _listener.pending) w.text]);
+        _follow(whole);
       }
     } catch (e) {
       debugPrint('listen: $e');
@@ -119,24 +132,44 @@ class Recital extends ChangeNotifier {
     if (phase == Phase.checking) unawaited(_close());
   }
 
-  void _follow(List<String> words) {
+  void _follow(bool whole) {
+    final said = [..._listener.kept, ..._listener.pending], words = [for (final w in said) w.text], sure = _listener.kept.length;
     _skipped = openingLength(words, basmala: _basmalaIsVerse);
     heard = words.sublist(_skipped);
-    final j = judge(text.passage, heard);
-    judged = j;
+    final j = judged = _follower.judge(heard);
     var far = -1;
     for (var i = 0; i < j.state.length; i++) {
-      final m = j.state[i];
+      var m = j.state[i];
+      // the newest word may be only half said: it is shown when it is complete, or when the next one begins
+      if (m.good && j.words[i].best < 1 && j.words[i].tries.every((t) => t.h + _skipped >= math.max(sure, said.length - 1))) m = Mark.none;
       if (m != Mark.none) far = i;
-      // a mistake is shown only once the reciter has moved on
-      live[i].value = m.good || (m.off && i < j.last - 3) ? m : Mark.none;
+      if (m.off && i >= j.last - 3) m = Mark.none; // a mistake is shown only once the reciter has moved on
+      final was = live[i].value;
+      if (!whole && was.good && !m.good) continue; // a quick listen only adds words, it takes none away
+      if (was == Mark.none && m != Mark.none) {
+        if (open.value) seen.add(i);
+        final t = j.words[i].tries;
+        if (m.good && t.isNotEmpty) delays.add(math.max(0, _used / rate - said[t.first.h + _skipped].to));
+      }
+      live[i].value = m;
     }
     if (far > reached.value) reached.value = far;
   }
 
+  /// Shows the verses, or hides them again.
+  void look() {
+    if (phase != Phase.listening && phase != Phase.opening) return;
+    open.value = !open.value;
+    if (!open.value || text.length == 0) return;
+    final ayah = text.spots[math.min(judged?.last ?? 0, text.length - 1)].ayah; // he has looked at the verse he is in
+    for (var i = 0; i < text.length; i++) {
+      if (text.spots[i].ayah == ayah && live[i].value == Mark.none) seen.add(i);
+    }
+  }
+
   /// Shows him the next hidden word.
   void hint() {
-    if (phase != Phase.listening) return;
+    if (phase != Phase.listening || open.value) return;
     final from = judged?.last ?? 0;
     for (var i = from; i < text.length; i++) {
       if (live[i].value == Mark.none && !helped.contains(i)) {
@@ -173,6 +206,9 @@ class Recital extends ChangeNotifier {
         cleared += settle(j, text.passage, d, await _listener.again(_sound, _used, d.from, d.to));
       }
       judged = j;
+      for (var i = 0; open.value && i < j.state.length; i++) {
+        if (live[i].value == Mark.none && j.state[i] != Mark.none) seen.add(i);
+      }
     } catch (e) {
       debugPrint('check: $e');
       return _fail('engine');

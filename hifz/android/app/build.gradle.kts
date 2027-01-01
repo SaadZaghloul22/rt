@@ -26,6 +26,10 @@ android {
         versionName = flutter.versionName
     }
 
+    androidResources {
+        noCompress += "onnx" // the speech engine reads it in place
+    }
+
     packaging {
         jniLibs {
             excludes += "lib/x86/**" // Flutter has no 32-bit x86 build

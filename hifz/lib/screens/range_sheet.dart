@@ -9,6 +9,7 @@ import 'start.dart';
 /// Choosing the verses of one sura, then starting.
 Future<void> showRange(BuildContext context, Range range, {Range? within}) async {
   final app = context.read<AppState>();
+  app.ear.open().catchError((_) {}); // ready by the time he presses start
   final picked = await showModalBottomSheet<Range>(
     context: context,
     isScrollControlled: true,
@@ -55,10 +56,22 @@ class _SheetState extends State<_Sheet> {
             ),
           ]),
         );
+    Widget turn(int by, IconData icon, String key) {
+      final to = app.hop(r, by);
+      return IconButton(key: Key('sheet-$key'), tooltip: context.t(key, {'s': app.suraName(to.s)}), icon: Icon(icon), onPressed: () => setState(() => r = to));
+    }
+
     return SingleChildScrollView(
       padding: EdgeInsets.fromLTRB(20, 0, 20, 20 + MediaQuery.viewPaddingOf(context).bottom),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-        Text(app.suraName(r.s), style: t.textTheme.headlineSmall),
+        if (widget.within == null)
+          Row(children: [
+            turn(-1, Icons.chevron_left_rounded, 'prev_sura'),
+            Expanded(child: FittedBox(fit: BoxFit.scaleDown, child: Text(app.suraName(r.s), key: const Key('sheet-name'), style: t.textTheme.headlineSmall))),
+            turn(1, Icons.chevron_right_rounded, 'next_sura'),
+          ])
+        else
+          Text(app.suraName(r.s), style: t.textTheme.headlineSmall),
         const SizedBox(height: 14),
         Row(children: [
           pick(context.t('from'), 'from', r.from, first, last, (v) => setState(() => r = Range(r.s, v, v > r.to ? app.stretch(r.s, v).to.clamp(v, last) : r.to))),

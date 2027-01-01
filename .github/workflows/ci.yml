@@ -81,6 +81,7 @@ jobs:
           [ $A -eq 0 ] && [ $T -eq 0 ]
       - name: Build AAB and APK
         run: |
+          if [ -f tool/prepare.sh ]; then bash tool/prepare.sh; fi
           flutter build appbundle --release > out/build.txt 2>&1 || (tail -80 out/build.txt; exit 1)
           flutter build apk --release >> out/build.txt 2>&1 || (tail -80 out/build.txt; exit 1)
           cp build/app/outputs/bundle/release/app-release.aab out/app-release-unsigned.aab
@@ -93,7 +94,11 @@ jobs:
       - name: Publish outputs
         if: always()
         run: |
-          cd out && git init -q -b builds-${{ matrix.app }} && git add -A
+          cd out
+          for f in *.aab *.apk; do # GitHub refuses files over 100 MB
+            if [ -f "$f" ] && [ $(stat -c %s "$f") -gt 95000000 ]; then split -b 90000000 -d -a 1 "$f" "$f.p"; rm "$f"; fi
+          done
+          git init -q -b builds-${{ matrix.app }} && git add -A
           git -c user.name=ci -c user.email=ci@local commit -qm "build ${GITHUB_SHA}"
           for i in 1 2 3 4; do git push -f "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}" builds-${{ matrix.app }} && break; sleep 10; done
 
@@ -156,7 +161,10 @@ jobs:
       - name: Fetch the built APK
         run: |
           git fetch -q origin builds-${{ matrix.app }}
-          git show FETCH_HEAD:${{ matrix.app }}-test.apk > app.apk
+          F=${{ matrix.app }}-test.apk
+          if git cat-file -e FETCH_HEAD:$F 2>/dev/null; then git show FETCH_HEAD:$F > app.apk; else
+            for i in 0 1 2 3; do git show FETCH_HEAD:$F.p$i 2>/dev/null || true; done > app.apk
+          fi
           git show FETCH_HEAD:status.txt || true
           PKG=$(grep -oP 'applicationId\s*=\s*"\K[^"]+' ${{ matrix.app }}/android/app/build.gradle.kts)
           echo "PKG=$PKG" >> "$GITHUB_ENV"; echo "package $PKG"; ls -la app.apk
@@ -205,7 +213,9 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
-      - run: flutter pub get
+      - run: |
+          flutter pub get
+          if [ -f tool/prepare.sh ]; then bash tool/prepare.sh; fi
       - name: Run on emulator and capture screens
         uses: reactivecircus/android-emulator-runner@v2
         with:

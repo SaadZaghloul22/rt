@@ -1,5 +1,6 @@
 // Not part of the app: a start file for the emulator test. It uses the app's own code in a release build:
-// downloads the listening file from the real address, hears a recorded Fatiha (right, then with a verse cut out),
+// opens the speech engine from the app package with the phone in flight mode, hears a recorded Fatiha (right, then with a verse cut out),
+// times how soon the words appear,
 // opens the real microphone, and sets the reminder. Everything it finds is printed for tool/emulator_run.sh.
 import 'dart:io';
 import 'dart:typed_data';
@@ -7,26 +8,27 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:hifz/ear/ear.dart';
 import 'package:hifz/ear/match.dart';
-import 'package:hifz/ear/model_store.dart';
 import 'package:hifz/main.dart';
 import 'package:hifz/quran/quran.dart';
 import 'package:hifz/services/reminder.dart';
 import 'package:hifz/state/recital.dart';
 import 'package:path_provider/path_provider.dart';
 
-const _wav = 'https://raw.githubusercontent.com/lonely-v3n1x/quran-asr/HEAD/tests/data/fatiha.wav';
 
 class RecordedEar extends PhoneEar {
   RecordedEar(this.voice);
   final Float32List voice;
   @override
-  Stream<Float32List> sound() => Stream.periodic(const Duration(milliseconds: 250), (i) => i).takeWhile((i) => (i + 1) * 4000 <= voice.length).map((i) => Float32List.fromList(voice.sublist(i * 4000, (i + 1) * 4000)));
+  Stream<Float32List> sound() => Stream.periodic(const Duration(milliseconds: 100), (i) => i).takeWhile((i) => (i + 1) * 1600 <= voice.length).map((i) => Float32List.fromList(voice.sublist(i * 1600, (i + 1) * 1600)));
 }
 
 Future<Float32List> _voice() async {
-  final r = await (await HttpClient().getUrl(Uri.parse(_wav))).close(), b = BytesBuilder();
-  await r.forEach(b.add);
-  final d = ByteData.sublistView(b.toBytes());
+  final f = File('${(await getExternalStorageDirectory())!.path}/fatiha.wav');
+  for (var i = 0; i < 60 && !await f.exists(); i++) {
+    await Future<void>.delayed(const Duration(seconds: 1)); // tool/emulator_run.sh puts it there
+  }
+  await Future<void>.delayed(const Duration(seconds: 2));
+  final d = ByteData.sublistView(await f.readAsBytes());
   var at = 12, format = 0;
   while (at + 8 <= d.lengthInBytes) {
     final id = String.fromCharCodes([for (var i = 0; i < 4; i++) d.getUint8(at + i)]), n = d.getUint32(at + 4, Endian.little);
@@ -51,18 +53,25 @@ Future<void> main() async {
     }
   }
 
-  final dir = await getApplicationSupportDirectory(), model = ModelStore(dir), quran = await Quran.load(), vocab = await loadVocab();
+  final quran = await Quran.load(), vocab = await loadVocab();
   late Float32List voice;
-  await step('file', () async {
+  await step('net', () async {
+    try {
+      await Socket.connect('1.1.1.1', 443, timeout: const Duration(seconds: 5));
+      return 'there';
+    } catch (e) {
+      return 'none';
+    }
+  });
+  await step('open', () async {
     final c = Stopwatch()..start();
-    await model.look();
-    final ok = await model.fetch();
-    return '$ok ${model.problem ?? ''} in ${c.elapsed.inSeconds}s size ${await model.file.length()}';
+    await PhoneEar().open();
+    return 'true in ${c.elapsedMilliseconds}ms';
   });
   await step('voice', () async => '${(voice = await _voice()).length ~/ 16000}s');
   Future<String> recite(Float32List v) async {
     final ear = RecordedEar(v), text = RangeText(quran, const Range(1, 1, 7));
-    final r = Recital(ear: ear, modelPath: model.file.path, vocab: vocab, text: text);
+    final r = Recital(ear: ear, vocab: vocab, text: text);
     await r.start();
     if (r.phase == Phase.failed) return 'failed ${r.error}';
     await Future<void>.delayed(Duration(seconds: v.length ~/ 16000 + 3));
@@ -72,7 +81,7 @@ Future<void> main() async {
       await Future<void>.delayed(const Duration(milliseconds: 50));
     }
     final s = r.judged!.state;
-    return 'right=${s.where((m) => m.good).length} missed=${[for (var i = 0; i < s.length; i++) if (s[i].off) '$i:${s[i].name}'].join(',')} live=$live wait=${c.elapsed.inMilliseconds}ms speed=${(ear.speed / 1000).toStringAsFixed(3)} heard=${r.heard.join(' ')}';
+    return 'right=${s.where((m) => m.good).length} missed=${[for (var i = 0; i < s.length; i++) if (s[i].off) '$i:${s[i].name}'].join(',')} live=$live wait=${c.elapsed.inMilliseconds}ms delay=${r.delay?.toStringAsFixed(2)} delays=${(r.delays..sort()).map((d) => d.toStringAsFixed(1)).join('/')} speed=${(ear.speed / 1000).toStringAsFixed(3)} heard=${r.heard.join(' ')}';
   }
 
   await step('right', () => recite(voice));

@@ -4,7 +4,6 @@ import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:hifz/ear/ear.dart';
-import 'package:hifz/ear/model_store.dart';
 import 'package:hifz/quran/quran.dart';
 
 /// A pretend phone: words are drawn into the sound as steps of loudness, and "heard" back from it,
@@ -49,7 +48,7 @@ class FakeEar implements Ear {
   void cut(Object error) => _mic?.addError(error);
 
   @override
-  Future<void> open(String path) async {
+  Future<void> open() async {
     if (broken) throw Exception('no engine');
     opened++;
   }
@@ -76,12 +75,6 @@ class FakeEar implements Ear {
   Future<void> openSettings() async {}
   @override
   Future<void> awake(bool on) async => screenOn = on;
-}
-
-class ReadyModel extends ModelStore {
-  ReadyModel({bool have = true}) : super(Directory.systemTemp) {
-    ready = have;
-  }
 }
 
 Quran readQuran() => Quran.parse(File('assets/data/quran.json').readAsStringSync());

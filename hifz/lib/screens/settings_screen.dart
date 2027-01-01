@@ -12,23 +12,6 @@ import '../widgets/common.dart';
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
 
-  Future<void> _deleteFile(BuildContext context, AppState app) async {
-    final yes = await showDialog<bool>(
-      context: context,
-      builder: (c) => AlertDialog(
-        title: Text(tx(app.lang, 'file_del_q')),
-        content: Text(tx(app.lang, 'file_del_b')),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(c, false), child: Text(tx(app.lang, 'cancel'))),
-          TextButton(onPressed: () => Navigator.pop(c, true), child: Text(tx(app.lang, 'file_del'))),
-        ],
-      ),
-    );
-    if (yes != true) return;
-    await app.ear.close();
-    await app.model.remove();
-  }
-
   @override
   Widget build(BuildContext context) {
     final app = context.watch<AppState>(), t = Theme.of(context);
@@ -98,13 +81,10 @@ class SettingsScreen extends StatelessWidget {
                     armReminder(app).catchError((_) {});
                   },
                 ),
-              ListenableBuilder(
-                listenable: app.model,
-                builder: (context, _) => ListTile(
-                  title: Text(context.t('file_row'), style: t.textTheme.bodyLarge),
-                  subtitle: Text(app.model.ready ? context.t('file_have', {'mb': (app.model.total / 1048576).round()}) : context.t('file_not')),
-                  trailing: app.model.ready ? TextButton(onPressed: () => _deleteFile(context, app), child: Text(context.t('file_del'))) : null,
-                ),
+              ListTile(
+                key: const Key('delay'),
+                title: Text(context.t('delay'), style: t.textTheme.bodyLarge),
+                subtitle: Text(app.delay == null ? context.t('delay_none') : context.t('delay_at', {'n': app.delay!.toStringAsFixed(1)})),
               ),
             ]),
             title('about'),

@@ -13,7 +13,7 @@ import io.flutter.plugin.common.MethodChannel
 
 /** Connects the screens (Dart) to the microphone and to the speech engine. */
 class MainActivity : FlutterActivity() {
-    private val engine = SpeechEngine()
+    private val engine by lazy { SpeechEngine(applicationContext) }
     private val mic = Mic()
     private var asked: MethodChannel.Result? = null
 
@@ -23,7 +23,7 @@ class MainActivity : FlutterActivity() {
         EventChannel(messenger, "hifz/mic").setStreamHandler(mic)
         MethodChannel(messenger, "hifz/ear").setMethodCallHandler { call, result ->
             when (call.method) {
-                "open" -> engine.open(call.argument<String>("path")!!, result)
+                "open" -> engine.open(result)
                 "hear" -> engine.hear(call.arguments as FloatArray, result)
                 "close" -> engine.close(result)
                 "allowed" -> result.success(checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED)

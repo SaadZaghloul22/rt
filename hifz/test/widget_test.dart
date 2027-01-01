@@ -10,6 +10,7 @@ import 'package:hifz/screens/recital_screen.dart';
 import 'package:hifz/screens/start.dart';
 import 'package:hifz/state/app_state.dart';
 import 'package:hifz/state/memory.dart';
+import 'package:hifz/widgets/passage_view.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'fake_ear.dart';
@@ -25,13 +26,13 @@ Future<void> loadFonts() async {
 
 final quran = readQuran();
 
-Future<(AppState, FakeEar)> open(WidgetTester tester, String lang, {FakeEar? ear, bool model = true, Size size = const Size(1080, 2340), Memory? memory, Map<String, Object> prefs = const {}}) async {
+Future<(AppState, FakeEar)> open(WidgetTester tester, String lang, {FakeEar? ear, Size size = const Size(1080, 2340), Memory? memory, Map<String, Object> prefs = const {}}) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 2.75;
   addTearDown(tester.view.reset);
   SharedPreferences.setMockInitialValues({'lang': lang, 'theme': 1, ...prefs});
   final e = ear ?? FakeEar();
-  final app = AppState(prefs: await SharedPreferences.getInstance(), quran: quran, memory: memory ?? Memory(), ear: e, model: ReadyModel(have: model), vocab: e.vocab, now: () => DateTime(2026, 12, 30, 9));
+  final app = AppState(prefs: await SharedPreferences.getInstance(), quran: quran, memory: memory ?? Memory(), ear: e, vocab: e.vocab, now: () => DateTime(2026, 12, 30, 9));
   await tester.pumpWidget(RecallRoot(app: app, checkUpdates: false));
   await tester.pump();
   return (app, e);
@@ -100,7 +101,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.drag(find.byType(ListView).last, const Offset(0, -2500));
       await tester.pumpAndSettle();
-      expect(find.text(tx(lang, 'version', {'v': '1.0.0'})), findsOneWidget);
+      expect(find.text(tx(lang, 'version', {'v': '1.1.0'})), findsOneWidget);
       expect(tester.takeException(), isNull);
       app.setLang(lang == 'ar' ? 'en' : 'ar');
       await tester.pumpAndSettle();
@@ -131,19 +132,12 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
-  testWidgets('without the file and the microphone the app asks for them first', (tester) async {
+  testWidgets('without the microphone the app asks for it first', (tester) async {
     final ear = FakeEar(permission: false, answer: MicAnswer.never);
-    final (app, _) = await open(tester, 'ar', ear: ear, model: false);
+    await open(tester, 'ar', ear: ear);
     await tester.tap(find.byKey(const Key('lead-go')));
     await tester.pumpAndSettle();
     expect(find.byType(PrepareScreen), findsOneWidget);
-    expect(find.byKey(const Key('file-get')), findsOneWidget);
-    app.model
-      ..ready = true
-      ..cancel();
-    // ignore: invalid_use_of_protected_member, invalid_use_of_visible_for_testing_member
-    app.model.notifyListeners();
-    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('mic-ask')));
     await tester.pumpAndSettle();
     expect(find.text(tx('ar', 'mic_never')), findsOneWidget);
@@ -173,11 +167,108 @@ void main() {
     expect(ear.screenOn, isFalse);
   });
 
+  testWidgets('show surah: the whole sura stands there, and what is read does not count as memorized', (tester) async {
+    final (app, ear) = await open(tester, 'ar', prefs: {'last': '67:13:18'});
+    startRecital(tester.element(find.byKey(const Key('lead'))), const Range(67, 13, 18));
+    await tester.pump(const Duration(milliseconds: 600));
+    await tester.pump(const Duration(milliseconds: 600));
+    final t = RangeText(quran, const Range(67, 13, 18));
+    await speak(tester, ear, sayings(t, until: 9));
+    expect(find.byType(RestVerse), findsNothing);
+    final y = tester.getTopLeft(find.byKey(const ValueKey('w0'))).dy;
+    await tester.tap(find.byKey(const Key('look')));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(tester.getTopLeft(find.byKey(const ValueKey('w0'))).dy, y, reason: 'the passage does not jump');
+    expect(find.byKey(const Key('hint')), findsNothing);
+    final list = find.byType(CustomScrollView).last;
+    await tester.fling(list, const Offset(0, 4000), 6000);
+    await tester.pump(const Duration(seconds: 2));
+    await tester.pump(const Duration(seconds: 2));
+    expect(find.byWidgetPredicate((w) => w is RestVerse && w.ayah == 1), findsOneWidget);
+    await tester.fling(list, const Offset(0, -9000), 9000);
+    await tester.pump(const Duration(seconds: 2));
+    await tester.pump(const Duration(seconds: 2));
+    expect(find.byWidgetPredicate((w) => w is RestVerse && w.ayah == 30), findsOneWidget);
+    await speak(tester, ear, _from(t, 9));
+    await tester.tap(find.byKey(const Key('look')));
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.byType(RestVerse), findsNothing);
+    await tester.tap(find.byKey(const Key('finish')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('seen-note')), findsOneWidget);
+    expect(app.memory.held(67, 13), isTrue, reason: 'recited before he looked');
+    expect([for (var a = 15; a <= 18; a++) app.memory.held(67, a)], everyElement(isFalse));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('from sura to sura without the list', (tester) async {
+    final (app, ear) = await open(tester, 'ar', prefs: {'last': '112:1:4'});
+    startRecital(tester.element(find.byKey(const Key('lead'))), const Range(112, 1, 4));
+    Future<void> wait() async {
+      for (var i = 0; i < 12; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+    }
+
+    String name() => tester.widget<Text>(find.byKey(const Key('passage-name'))).data!;
+    await wait();
+    expect(name(), app.rangeText(const Range(112, 1, 4)));
+    await tester.tap(find.byKey(const Key('prev_sura'))); // nothing said yet: it just turns
+    await wait();
+    expect(name(), app.rangeText(const Range(111, 1, 5)));
+    await tester.fling(find.byType(CustomScrollView).last, const Offset(300, 0), 1500); // a swipe does the same
+    await wait();
+    expect(name(), app.rangeText(const Range(112, 1, 4)));
+    expect(app.memory.sessions, isEmpty);
+
+    await speak(tester, ear, sayings(RangeText(quran, const Range(112, 1, 4))));
+    await tester.tap(find.byKey(const Key('next_sura')));
+    await wait();
+    expect(name(), app.rangeText(const Range(113, 1, 5)));
+    expect(app.memory.heldIn(const Range(112, 1, 4)), 4, reason: 'saved on the way');
+    expect(find.textContaining(tx('ar', 'moved', {'r': app.rangeText(const Range(112, 1, 4)), 'g': 15, 'n': 15})), findsOneWidget);
+    expect(ear.screenOn, isTrue);
+
+    await speak(tester, ear, sayings(RangeText(quran, const Range(113, 1, 5)), skip: {4}));
+    await tester.tap(find.byKey(const Key('finish')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('next')));
+    await wait();
+    expect(name(), app.rangeText(const Range(114, 1, 6)));
+    expect(app.memory.sessions.length, 2);
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('the sheet turns to the next sura too', (tester) async {
+    await open(tester, 'ar');
+    await tester.enterText(find.byKey(const Key('search')), 'mulk');
+    await tester.pump();
+    await tester.tap(find.byKey(const Key('sura-67')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('sheet-next_sura')));
+    await tester.pumpAndSettle();
+    expect(tester.widget<Text>(find.byKey(const Key('sheet-name'))).data, quran.sura(68).ar);
+    expect(tester.takeException(), isNull);
+  });
+
   test('both languages have the same texts', () => expect(texts['ar']!.keys.toSet(), texts['en']!.keys.toSet()));
+
+  test('hopping goes round the whole Quran both ways', () async {
+    SharedPreferences.setMockInitialValues({});
+    final app = AppState(prefs: await SharedPreferences.getInstance(), quran: quran, memory: Memory(), ear: FakeEar(), vocab: const []);
+    expect(app.hop(const Range(1, 1, 7), -1), const Range(114, 1, 6));
+    expect(app.hop(const Range(114, 1, 6), 1), const Range(1, 1, 7));
+    expect(app.hop(const Range(67, 1, 30), 1), const Range(68, 1, 52), reason: 'whole sura to whole sura');
+    expect(app.hop(const Range(1, 1, 7), 1).from, 1);
+    expect(RangeText.countWords(quran, app.hop(const Range(1, 1, 7), 1)), lessThanOrEqualTo(AppState.mostWords));
+    expect(app.following(const Range(67, 1, 12)).from, 13);
+    expect(app.following(const Range(67, 13, 30)).s, 68);
+  });
 
   test('the next stretch is always a real range', () async {
     SharedPreferences.setMockInitialValues({});
-    final app = AppState(prefs: await SharedPreferences.getInstance(), quran: quran, memory: Memory(), ear: FakeEar(), model: ReadyModel(), vocab: const []);
+    final app = AppState(prefs: await SharedPreferences.getInstance(), quran: quran, memory: Memory(), ear: FakeEar(), vocab: const []);
     var r = const Range(1, 1, 7), n = 0, verses = 7;
     do {
       r = app.after(r);
@@ -188,3 +279,6 @@ void main() {
     expect(verses, 6236);
   });
 }
+
+/// The words of a passage from one of them to the end, as a reciter says them.
+List<String> _from(RangeText t, int at) => [for (var i = at; i < t.length; i++) ...[t.passage.forms[i].last, if (i % 5 == 4) '|']];

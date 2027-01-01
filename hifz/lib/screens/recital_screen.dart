@@ -23,35 +23,67 @@ class RecitalScreen extends StatefulWidget {
 
 class _RecitalScreenState extends State<RecitalScreen> with WidgetsBindingObserver {
   late final AppState app = context.read<AppState>();
-  late final RangeText text = RangeText(app.quran, widget.range);
-  late final List<GlobalKey> _keys = List.generate(text.length, (_) => GlobalKey());
+  late RangeText text;
+  late List<GlobalKey> _keys;
   final _scroll = ScrollController();
   late Recital r;
+  String? _note; // how the sura before this one went
+  Range? _next; // he asked for another sura while reciting: it opens when this one is marked
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    app.remember(widget.range);
-    _begin();
+    _begin(widget.range);
   }
 
-  void _begin() {
-    r = Recital(ear: app.ear, modelPath: app.model.file.path, vocab: app.vocab, text: text)
+  void _begin(Range range) {
+    app.remember(range);
+    text = RangeText(app.quran, range);
+    _keys = List.generate(text.length, (_) => GlobalKey());
+    _was = null;
+    r = Recital(ear: app.ear, vocab: app.vocab, text: text, open: !app.hide)
       ..addListener(_changed)
       ..reached.addListener(_followReader);
     unawaited(r.start());
+  }
+
+  void _turn(Range to) {
+    _drop();
+    _note = null;
+    if (_scroll.hasClients) _scroll.jumpTo(0);
+    setState(() => _begin(to));
+  }
+
+  /// To another sura without going back to the list. What he has recited is marked and saved first.
+  void _move(Range to) {
+    if (r.phase == Phase.checking) return;
+    if (r.phase != Phase.listening || r.reached.value < 0) return _turn(to);
+    _next = to;
+    r.finish();
   }
 
   Phase? _was;
   void _changed() {
     if (!mounted) return;
     if (r.phase == Phase.done && _was != Phase.done && r.judged!.state.any((m) => m != Mark.none)) {
-      app.record(text, r.judged!.state, r.helped);
+      app.record(text, r.judged!.state, r.helped, seen: r.seen);
+      app.timed(r.delay);
       if (app.reminderOn) armReminder(app).catchError((_) {});
       if (r.judged!.state.every((m) => m.good)) StorePrompts.success();
     }
     _was = r.phase;
+    final to = _next;
+    if (to != null && (r.phase == Phase.done || r.phase == Phase.failed)) {
+      _next = null;
+      if (r.phase == Phase.done) {
+        final m = r.judged!.state, g = m.where((x) => x.good).length, off = m.where((x) => x.off).length;
+        final note = g + off == 0 ? null : tx(app.lang, off > 0 ? 'moved_off' : 'moved', {'r': app.rangeText(text.range), 'g': g, 'n': g + off});
+        _turn(to);
+        _note = note;
+        return;
+      }
+    }
     setState(() {});
   }
 
@@ -78,11 +110,7 @@ class _RecitalScreenState extends State<RecitalScreen> with WidgetsBindingObserv
     r.dispose();
   }
 
-  void _again() {
-    _drop();
-    _was = null;
-    setState(_begin);
-  }
+  void _again() => _turn(text.range);
 
   @override
   void dispose() {
@@ -117,27 +145,33 @@ class _RecitalScreenState extends State<RecitalScreen> with WidgetsBindingObserv
         if (!did) _leave();
       },
       child: switch (r.phase) {
-        Phase.done => _Result(recital: r, text: text, onAgain: _again),
+        Phase.done when _next == null => _Result(recital: r, text: text, onAgain: _again, next: app.following(text.range), onNext: _turn),
         Phase.failed => _Failed(why: r.error!, onAgain: _again),
         _ => _listening(context),
       },
     );
   }
 
+  /// The name of the sura between two arrows that lead to its neighbours.
+  Widget _pager() {
+    final busy = r.phase == Phase.checking;
+    Widget arrow(int by, IconData icon, String key) {
+      final to = app.hop(text.range, by);
+      return IconButton(key: Key(key), tooltip: context.t(key, {'s': app.suraName(to.s)}), icon: Icon(icon), onPressed: busy ? null : () => _move(to));
+    }
+
+    return Row(children: [
+      arrow(-1, Icons.chevron_left_rounded, 'prev_sura'),
+      Expanded(child: FittedBox(fit: BoxFit.scaleDown, child: Text(app.rangeText(text.range), key: const Key('passage-name')))),
+      arrow(1, Icons.chevron_right_rounded, 'next_sura'),
+    ]);
+  }
+
   Widget _listening(BuildContext context) {
     final t = Theme.of(context), on = r.phase == Phase.listening;
     final size = context.select<AppState, double>((a) => a.size);
     return Scaffold(
-      appBar: AppBar(
-        title: Text(app.rangeText(widget.range)),
-        actions: [
-          ValueListenableBuilder(
-            valueListenable: r.seconds,
-            builder: (_, s, _) => Text('${s ~/ 60}:${'${s % 60}'.padLeft(2, '0')}', style: t.textTheme.titleMedium?.copyWith(fontFeatures: const [FontFeature.tabularFigures()])),
-          ),
-          const SizedBox(width: 20),
-        ],
-      ),
+      appBar: AppBar(titleSpacing: 0, title: _pager(), actions: const [SizedBox(width: 8)]),
       body: SafeArea(
         child: Column(children: [
           Padding(
@@ -147,6 +181,7 @@ class _RecitalScreenState extends State<RecitalScreen> with WidgetsBindingObserv
                 child: ValueListenableBuilder(
                   valueListenable: r.reached,
                   builder: (context, at, _) => Text(
+                    (_note != null && at < 0 ? '$_note\n' : '') +
                     context.t(r.phase == Phase.opening
                         ? 'opening'
                         : !on
@@ -163,46 +198,88 @@ class _RecitalScreenState extends State<RecitalScreen> with WidgetsBindingObserv
                 ),
               ),
               const SizedBox(width: 12),
-              SizedBox(width: 84, child: ValueListenableBuilder(valueListenable: r.level, builder: (_, v, _) => Fill(v, height: 8))),
+              SizedBox(width: 64, child: ValueListenableBuilder(valueListenable: r.level, builder: (_, v, _) => Fill(v, height: 8))),
+              const SizedBox(width: 12),
+              ValueListenableBuilder(
+                valueListenable: r.seconds,
+                builder: (_, s, _) => Text('${s ~/ 60}:${'${s % 60}'.padLeft(2, '0')}', style: t.textTheme.titleMedium?.copyWith(fontFeatures: const [FontFeature.tabularFigures()])),
+              ),
             ]),
           ),
           Expanded(
-            child: SingleChildScrollView(
-              controller: _scroll,
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
-              child: Measure(
-                child: ValueListenableBuilder(
-                  valueListenable: r.helpedCount,
-                  builder: (_, _, _) => PassageView(text: text, marks: r.live, size: size, hidden: app.hide, helped: r.helped, keys: _keys),
-                ),
-              ),
+            child: GestureDetector(
+              // turning the page with a swipe, only before he has begun
+              onHorizontalDragEnd: (d) {
+                final v = (d.primaryVelocity ?? 0) * (Directionality.of(context) == TextDirection.rtl ? 1 : -1);
+                if (v.abs() > 500 && r.reached.value < 0) _move(app.hop(text.range, v > 0 ? 1 : -1));
+              },
+              child: ListenableBuilder(listenable: Listenable.merge([r.open, r.helpedCount]), builder: (_, _) => _verses(size)),
             ),
           ),
           Container(
             decoration: BoxDecoration(color: t.colorScheme.surface, border: Border(top: BorderSide(color: t.colorScheme.outlineVariant))),
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
             child: Measure(
-              child: Row(children: [
-                if (app.hide) ...[
-                  OutlinedButton(key: const Key('hint'), onPressed: on ? r.hint : null, child: Text(context.t('hint'))),
-                  const SizedBox(width: 10),
-                ],
-                Expanded(
-                  child: FilledButton(
-                    key: const Key('finish'),
-                    onPressed: on ? r.finish : null,
-                    child: r.phase == Phase.checking
-                        ? SizedBox.square(dimension: 22, child: CircularProgressIndicator(strokeWidth: 2.6, color: t.colorScheme.primary))
-                        : Text(context.t('finish')),
+              child: ValueListenableBuilder(
+                valueListenable: r.open,
+                builder: (context, open, _) => Column(mainAxisSize: MainAxisSize.min, children: [
+                  Row(children: [
+                    if (!open) ...[
+                      Expanded(child: OutlinedButton(key: const Key('hint'), onPressed: on ? r.hint : null, child: Text(context.t('hint')))),
+                      const SizedBox(width: 10),
+                    ],
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        key: const Key('look'),
+                        onPressed: on || r.phase == Phase.opening ? r.look : null,
+                        icon: Icon(open ? Icons.visibility_off_outlined : Icons.visibility_outlined, size: 20),
+                        label: FittedBox(fit: BoxFit.scaleDown, child: Text(context.t(open ? 'hide_all' : 'show_all'))),
+                      ),
+                    ),
+                  ]),
+                  const SizedBox(height: 10),
+                  SizedBox(
+                    width: double.infinity,
+                    child: FilledButton(
+                      key: const Key('finish'),
+                      onPressed: on ? r.finish : null,
+                      child: r.phase == Phase.checking
+                          ? SizedBox.square(dimension: 22, child: CircularProgressIndicator(strokeWidth: 2.6, color: t.colorScheme.primary))
+                          : Text(context.t('finish')),
+                    ),
                   ),
-                ),
-              ]),
+                ]),
+              ),
             ),
           ),
         ]),
       ),
     );
   }
+
+  /// The passage he recites. When he asks to see the sura, the rest of it stands before and after, and the passage stays where it was.
+  Widget _verses(double size) {
+    final open = r.open.value, range = text.range, sura = text.sura;
+    Widget rest(int count, int Function(int i) ayah) => SliverPadding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          sliver: SliverList.builder(itemCount: count, itemBuilder: (_, i) => Measure(child: RestVerse(sura: sura, ayah: ayah(i), size: size))),
+        );
+    return CustomScrollView(
+      controller: _scroll,
+      center: _here,
+      slivers: [
+        if (open && range.from > 1) rest(range.from - 1, (i) => range.from - 1 - i),
+        SliverPadding(
+          key: _here,
+          padding: EdgeInsets.fromLTRB(16, 8, 16, open && range.to < sura.count ? 0 : 32),
+          sliver: SliverToBoxAdapter(child: Measure(child: PassageView(text: text, marks: r.live, size: size, hidden: !open, helped: r.helped, keys: _keys))),
+        ),
+        if (open && range.to < sura.count) rest(sura.count - range.to, (i) => range.to + 1 + i),
+      ],
+    );
+  }
+
+  static const _here = ValueKey('here');
 }
 
 class _Failed extends StatelessWidget {
@@ -228,10 +305,12 @@ class _Failed extends StatelessWidget {
 }
 
 class _Result extends StatefulWidget {
-  const _Result({required this.recital, required this.text, required this.onAgain});
+  const _Result({required this.recital, required this.text, required this.onAgain, required this.next, required this.onNext});
   final Recital recital;
   final RangeText text;
   final VoidCallback onAgain;
+  final Range next;
+  final ValueChanged<Range> onNext;
   @override
   State<_Result> createState() => _ResultState();
 }
@@ -266,7 +345,7 @@ class _ResultState extends State<_Result> {
     );
     if (right != true || !mounted) return;
     setState(() => _marks[i].value = Mark.soft);
-    app.record(widget.text, [for (final x in _marks) x.value], widget.recital.helped, correction: true);
+    app.record(widget.text, [for (final x in _marks) x.value], widget.recital.helped, seen: widget.recital.seen, correction: true);
   }
 
   @override
@@ -281,7 +360,10 @@ class _ResultState extends State<_Result> {
           ]),
         );
     return Scaffold(
-      appBar: AppBar(title: Text(app.rangeText(widget.text.range))),
+      appBar: AppBar(
+        title: Text(app.rangeText(widget.text.range)),
+        actions: [TextButton(key: const Key('done'), onPressed: () => Navigator.of(context).pop(), child: Text(context.t('done'))), const SizedBox(width: 8)],
+      ),
       body: SafeArea(
         child: Column(children: [
           Expanded(
@@ -296,6 +378,7 @@ class _ResultState extends State<_Result> {
                           '${context.t('r_line', {'g': ok, 'n': said})}${left > 0 ? context.t('r_left', {'n': left}) : ''}${hints > 0 ? context.t('r_hints', {'n': hints}) : ''}.',
                           style: t.textTheme.bodyMedium?.copyWith(color: t.colorScheme.onSurfaceVariant),
                         ),
+                        if (widget.recital.seen.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 8), child: Text(context.t('r_seen'), key: const Key('seen-note'), style: t.textTheme.bodySmall)),
                         const SizedBox(height: 16),
                         Card(
                           child: Padding(
@@ -322,7 +405,13 @@ class _ResultState extends State<_Result> {
               child: Row(children: [
                 OutlinedButton(key: const Key('again'), onPressed: widget.onAgain, child: Text(context.t('again'))),
                 const SizedBox(width: 10),
-                Expanded(child: FilledButton(key: const Key('done'), onPressed: () => Navigator.of(context).pop(), child: Text(context.t('done')))),
+                Expanded(
+                  child: FilledButton(
+                    key: const Key('next'),
+                    onPressed: () => widget.onNext(widget.next),
+                    child: FittedBox(fit: BoxFit.scaleDown, child: Text(context.t('next_go', {'r': app.rangeText(widget.next)}))),
+                  ),
+                ),
               ]),
             ),
           ),

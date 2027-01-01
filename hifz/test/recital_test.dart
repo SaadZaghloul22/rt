@@ -10,7 +10,7 @@ void main() {
   final q = readQuran();
 
   Future<Recital> recite(Range range, List<String> Function(RangeText t) words, {void Function(Recital r)? midway}) async {
-    final ear = FakeEar(), t = RangeText(q, range), r = Recital(ear: ear, modelPath: 'x', vocab: ear.vocab, text: t);
+    final ear = FakeEar(), t = RangeText(q, range), r = Recital(ear: ear, vocab: ear.vocab, text: t);
     await r.start();
     expect(ear.screenOn, isTrue);
     final all = ear.pieces(ear.voice(words(t))).toList();
@@ -54,16 +54,48 @@ void main() {
     expect(r.helped.length, 1);
   });
 
+  test('words appear soon after they are said, and never before', () async {
+    final ear = FakeEar(), t = RangeText(q, const Range(67, 1, 5)), r = Recital(ear: ear, vocab: ear.vocab, text: t);
+    await r.start();
+    final pieces = ear.pieces(ear.voice(sayings(t))).toList();
+    var sent = 0;
+    for (final p in pieces) {
+      ear.send(p);
+      sent++;
+      await Future<void>.delayed(Duration.zero);
+      final shown = r.live.where((m) => m.value.good).length, second = sent * .25;
+      // .5 s a word, .6 s a breath after every fifth, .4 s before the first
+      var said = 0;
+      for (var at = .4; said < t.length && at + .05 < second; said++) {
+        at += .5 + (said % 5 == 4 ? .6 : 0);
+      }
+      expect(shown, lessThanOrEqualTo(said), reason: 'at $second');
+    }
+    expect(r.live.where((m) => m.value.good).length, greaterThan(t.length - 3));
+    expect(r.delay, lessThan(.7));
+    r.finish();
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+    expect(r.judged!.state.every((m) => m.good), isTrue);
+  });
+
+  test('a silence in the middle does not stop it', () async {
+    final r = await recite(const Range(67, 1, 5), (t) {
+      final w = sayings(t);
+      return [...w.take(20), for (var i = 0; i < 20; i++) '|', ...w.skip(20)];
+    });
+    expect(r.judged!.state.every((m) => m.good), isTrue);
+  });
+
   test('silence, a lost microphone and a phone that cannot run the file', () async {
     final quiet = await recite(const Range(112, 1, 4), (t) => ['|', '|', '|', '|']);
     expect(quiet.judged!.state.every((m) => m == Mark.none), isTrue);
 
     final ear = FakeEar()..broken = true, t = RangeText(q, const Range(112, 1, 4));
-    final bad = Recital(ear: ear, modelPath: 'x', vocab: ear.vocab, text: t);
+    final bad = Recital(ear: ear, vocab: ear.vocab, text: t);
     await bad.start();
     expect(bad.error, 'engine');
 
-    final e2 = FakeEar(), lost = Recital(ear: e2, modelPath: 'x', vocab: e2.vocab, text: t);
+    final e2 = FakeEar(), lost = Recital(ear: e2, vocab: e2.vocab, text: t);
     await lost.start();
     e2.cut('busy');
     await Future<void>.delayed(const Duration(milliseconds: 5));

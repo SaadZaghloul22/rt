@@ -99,8 +99,8 @@ class Memory {
     }).catchError((_) {});
   }
 
-  /// Takes in one recitation. [helped]: words that were shown to him as a hint. Returns an undo.
-  void Function() take(RangeText t, List<Mark> state, {Set<int> helped = const {}, required int today}) {
+  /// Takes in one recitation. [helped]: words that were shown to him as a hint. [seen]: words he read from the screen. Returns an undo.
+  void Function() take(RangeText t, List<Mark> state, {Set<int> helped = const {}, Set<int> seen = const {}, required int today}) {
     final before = write();
     final byVerse = <int, List<int>>{};
     for (var i = 0; i < t.length; i++) {
@@ -121,7 +121,7 @@ class Memory {
         if (m.off || helped.contains(i)) {
           clean = false;
           slips[k] = Slip((old?.times ?? 0) + 1, today, 0);
-        } else if (old != null && old.day != today) {
+        } else if (old != null && old.day != today && !seen.contains(i)) {
           if (old.clean >= 1) {
             slips.remove(k); // right on two different days: no longer a weak word
           } else {
@@ -129,7 +129,7 @@ class Memory {
           }
         }
       }
-      if (!whole && clean) return; // stopped in the middle of the verse: nothing to learn from it
+      if (clean && (!whole || at.any(seen.contains))) return; // stopped in the middle of the verse, or read it: nothing to learn from it
       final k = key(t.range.s, ayah), h = holds[k];
       if (!clean) {
         holds[k] = Hold(0, today + gaps[0], today);

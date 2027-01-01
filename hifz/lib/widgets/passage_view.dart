@@ -52,6 +52,29 @@ class PassageView extends StatelessWidget {
   }
 }
 
+/// A verse of the sura outside the passage he recites: only to read.
+class RestVerse extends StatelessWidget {
+  const RestVerse({super.key, required this.sura, required this.ayah, required this.size});
+  final Sura sura;
+  final int ayah;
+  final double size;
+  @override
+  Widget build(BuildContext context) {
+    final soft = Theme.of(context).colorScheme.onSurfaceVariant;
+    final style = TextStyle(fontFamily: quranFont, fontSize: size * .9, height: 2.05, color: soft);
+    return SizedBox(
+      width: double.infinity,
+      child: Column(children: [
+        if (ayah == 1 && sura.basmala != null) Text(sura.basmala!, textDirection: TextDirection.rtl, textAlign: TextAlign.center, style: style),
+        SizedBox(
+          width: double.infinity,
+          child: Text('${[for (final w in sura.words(ayah)) w.shown].join(' ')} \u06DD${arabicDigits(ayah)}', textDirection: TextDirection.rtl, textAlign: TextAlign.start, style: style),
+        ),
+      ]),
+    );
+  }
+}
+
 class _Word extends StatelessWidget {
   const _Word({super.key, required this.text, required this.mark, required this.hidden, required this.style, this.onTap});
   final String text;

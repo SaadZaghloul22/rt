@@ -37,6 +37,19 @@ void main() {
     }
   });
 
+  test('following word by word gives the same answer as judging the whole', () {
+    final all = jsonDecode(File('test/fixtures.json').readAsStringSync()) as List;
+    for (final f in all.take(20)) {
+      final t = RangeText(q, Range(f['s'] as int, f['from'] as int, f['to'] as int)), h = heardWords(f['heard'] as String), live = Follower(t.passage);
+      for (var n = 1; n <= h.length; n += 2) {
+        final now = [...h.take(n), if (n % 3 == 0) 'كلام', if (n % 4 == 0) h[n - 1]]; // the last words keep changing
+        final a = live.judge(now), b = judge(t.passage, now);
+        expect(a.state, b.state, reason: '${t.range.code} $n');
+        expect([a.last, a.extra], [b.last, b.extra]);
+      }
+    }
+  });
+
   test('the opening is not part of the verses', () {
     expect(openingLength(heardWords('أعوذ بالله من الشيطان الرجيم بسم الله الرحمن الرحيم قل هو الله احد'), basmala: false), 9);
     expect(openingLength(heardWords('بسم الله الرحمن الرحيم قل هو'), basmala: false), 4);
