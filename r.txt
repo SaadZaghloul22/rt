@@ -1,0 +1,3 @@
+arm64 unknown threads 1 {"2s":200,"4s":367,"8s":688,"16s":1376}
+arm64 unknown threads 2 {"2s":112,"4s":199,"8s":382,"16s":756}
+arm64 unknown threads 4 {"2s":68,"4s":117,"8s":221,"16s":441}
