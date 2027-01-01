@@ -23,9 +23,9 @@ ok=1
 {
 grep -q "CHECK net none" $S/log.txt && ! grep -q "permission.INTERNET" $S/permissions.txt && echo "offline=ok" || { echo "offline=fail"; ok=0; }
 grep -q "CHECK open true" $S/log.txt && echo "open=ok" || { echo "open=fail"; ok=0; }
-grep -q "CHECK right right=29 missed= " $S/log.txt && echo "right=ok" || { echo "right=fail"; ok=0; }
-grep -qE "CHECK cut right=26 missed=10:miss,11:miss,12:miss " $S/log.txt && echo "cut=ok" || { echo "cut=fail"; ok=0; }
-grep -qE "CHECK again right=[1-9].* missed= " $S/log.txt && echo "again=ok" || { echo "again=fail"; ok=0; }
+grep -q "CHECK right alerts=0 at= right=29 missed= " $S/log.txt && echo "right=ok" || { echo "right=fail"; ok=0; }
+grep -qE "CHECK cut alerts=1 at=[0-9]+ right=26 missed=10:miss,11:miss,12:miss " $S/log.txt && echo "cut=ok" || { echo "cut=fail"; ok=0; }
+grep -qE "CHECK again alerts=0 at= right=[1-9].* missed= " $S/log.txt && echo "again=ok" || { echo "again=fail"; ok=0; }
 grep -q "CHECK find at=1:2 " $S/log.txt && echo "find=ok" || { echo "find=fail"; ok=0; }
 grep -qE "CHECK drill .*0\.read\.1:true" $S/log.txt && echo "drill=ok" || { echo "drill=fail"; ok=0; }
 grep -q "CHECK alert given" $S/log.txt && grep -q "$A" $S/vibrator.txt && echo "alert=ok" || { echo "alert=fail"; ok=0; }

@@ -75,7 +75,9 @@ Future<void> main() async {
   await step('voice', () async => '${(voice = await _voice()).length ~/ 16000}s');
   Future<String> recite(Float32List v) async {
     final ear = RecordedEar(v), text = RangeText(quran, const Range(1, 1, 7));
-    final r = Recital(ear: ear, vocab: vocab, text: text);
+    final told = <int>[];
+    late final Recital r;
+    r = Recital(ear: ear, vocab: vocab, text: text, onSlip: () => told.add(r.seconds.value));
     await r.start();
     if (r.phase == Phase.failed) return 'failed ${r.error}';
     await Future<void>.delayed(Duration(seconds: v.length ~/ 16000 + 3));
@@ -85,7 +87,7 @@ Future<void> main() async {
       await Future<void>.delayed(const Duration(milliseconds: 50));
     }
     final s = r.judged!.state;
-    return 'right=${s.where((m) => m.good).length} missed=${[for (var i = 0; i < s.length; i++) if (s[i].off) '$i:${s[i].name}'].join(',')} live=$live wait=${c.elapsed.inMilliseconds}ms delay=${r.delay?.toStringAsFixed(2)} delays=${(r.delays..sort()).map((d) => d.toStringAsFixed(1)).join('/')} threads=${ear.threads} speed=${(ear.speed / 1000).toStringAsFixed(3)} heard=${r.heard.join(' ')}';
+    return 'alerts=${told.length} at=${told.join('/')} right=${s.where((m) => m.good).length} missed=${[for (var i = 0; i < s.length; i++) if (s[i].off) '$i:${s[i].name}'].join(',')} live=$live wait=${c.elapsed.inMilliseconds}ms delay=${r.delay?.toStringAsFixed(2)} delays=${(r.delays..sort()).map((d) => d.toStringAsFixed(1)).join('/')} threads=${ear.threads} speed=${(ear.speed / 1000).toStringAsFixed(3)} heard=${r.heard.join(' ')}';
   }
 
   await step('right', () => recite(voice));
