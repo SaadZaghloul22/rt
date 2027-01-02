@@ -14,7 +14,7 @@ adb shell monkey -p $A -c android.intent.category.LAUNCHER 1 > /dev/null 2>&1
 sleep 6
 adb root > /dev/null; sleep 4; adb wait-for-device
 D=/sdcard/Android/data/$A/files; adb shell mkdir -p $D; adb push fatiha.wav $D/fatiha.wav; adb shell chmod -R 777 $D
-for i in $(seq 1 120); do sleep 5; adb logcat -d | grep -q "CHECK end" && break; done
+for i in $(seq 1 220); do sleep 5; adb logcat -d | grep -q "CHECK end" && break; done
 adb logcat -d | grep "CHECK " | sed 's/.*CHECK/CHECK/' | tee $S/log.txt
 adb logcat -d | grep -E "FATAL|AndroidRuntime|E flutter|onnx" | tail -40 > $S/errors.txt
 { adb shell dumpsys vibrator_manager; adb shell dumpsys vibrator; } 2>/dev/null | grep "$A" | head -5 > $S/vibrator.txt

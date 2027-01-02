@@ -18,6 +18,8 @@ import 'package:hifz/state/drill.dart';
 import 'package:hifz/state/recital.dart';
 import 'package:path_provider/path_provider.dart';
 
+import 'turns.dart';
+
 
 class RecordedEar extends PhoneEar {
   RecordedEar(this.voice);
@@ -73,6 +75,10 @@ Future<void> main() async {
     return 'true in ${c.elapsedMilliseconds}ms';
   });
   await step('voice', () async => '${(voice = await _voice()).length ~/ 16000}s');
+  await step('turns', () async {
+    await turns(quran, vocab, voice, (l) => debugPrint('CHECK $l'));
+    return 'end';
+  });
   Future<String> recite(Float32List v) async {
     final ear = RecordedEar(v), text = RangeText(quran, const Range(1, 1, 7));
     final told = <int>[];
