@@ -1,0 +1,60 @@
+00:00 +0: loading /home/runner/work/rt/rt/daftar/test/strings_test.dart
+00:00 +0: /home/runner/work/rt/rt/daftar/test/strings_test.dart: every language has the same keys and placeholders
+00:00 +1: /home/runner/work/rt/rt/daftar/test/strings_test.dart: every text key used in the code exists
+00:00 +2: /home/runner/work/rt/rt/daftar/test/ledger_test.dart: balances follow credits and payments
+00:00 +3: /home/runner/work/rt/rt/daftar/test/ledger_test.dart: a zero amount is refused
+00:00 +4: /home/runner/work/rt/rt/daftar/test/ledger_test.dart: editing, deleting and restoring an entry keep the balance right
+00:00 +5: /home/runner/work/rt/rt/daftar/test/ledger_test.dart: statement lines carry the running balance across pages
+00:00 +6: /home/runner/work/rt/rt/daftar/test/ledger_test.dart: due date is kept while owing and cleared when settled
+00:00 +7: /home/runner/work/rt/rt/daftar/test/ledger_test.dart: filters, sorting, search and paging
+00:00 +8: /home/runner/work/rt/rt/daftar/test/format_test.dart: (setUpAll)
+00:00 +9: /home/runner/work/rt/rt/daftar/test/format_test.dart: (setUpAll)
+00:00 +9: /home/runner/work/rt/rt/daftar/test/ledger_test.dart: backup round trip restores everything and rejects junk
+00:00 +10: /home/runner/work/rt/rt/daftar/test/ledger_test.dart: backup round trip restores everything and rejects junk
+00:00 +11: /home/runner/work/rt/rt/daftar/test/format_test.dart: amount text and edit values
+00:00 +12: /home/runner/work/rt/rt/daftar/test/ledger_test.dart: deleting a customer removes their entries
+00:00 +13: /home/runner/work/rt/rt/daftar/test/format_test.dart: WhatsApp numbers from local and international forms
+00:00 +14: /home/runner/work/rt/rt/daftar/test/ledger_test.dart: other currencies each currency keeps its own balance and they are never added
+00:00 +15: /home/runner/work/rt/rt/daftar/test/ledger_test.dart: other currencies each currency keeps its own balance and they are never added
+00:00 +16: /home/runner/work/rt/rt/daftar/test/format_test.dart: reminder, receipt and statement texts
+00:00 +17: /home/runner/work/rt/rt/daftar/test/ledger_test.dart: other currencies running balances follow the currency of each line, across pages
+00:00 +18: /home/runner/work/rt/rt/daftar/test/ledger_test.dart: other currencies running balances follow the currency of each line, across pages
+00:00 +19: /home/runner/work/rt/rt/daftar/test/ledger_test.dart: other currencies running balances follow the currency of each line, across pages
+00:01 +20: /home/runner/work/rt/rt/daftar/test/ledger_test.dart: other currencies owing only in another currency still counts as owing, with its due date
+00:01 +21: /home/runner/work/rt/rt/daftar/test/ledger_test.dart: other currencies changing the currency of an entry moves it between balances; deleting clears it
+00:01 +22: /home/runner/work/rt/rt/daftar/test/ledger_test.dart: other currencies backups carry currencies and settings
+00:01 +23: /home/runner/work/rt/rt/daftar/test/ledger_test.dart: books made by version 1.1 a backup without currencies restores into the shop currency
+00:01 +24: /home/runner/work/rt/rt/daftar/test/ledger_test.dart: books made by version 1.1 the database file upgrades in place and keeps every record
+00:07 +25: /home/runner/work/rt/rt/daftar/test/widget_test.dart: (setUpAll)
+00:07 +25: /home/runner/work/rt/rt/daftar/test/widget_test.dart: add a customer, a credit and a payment
+00:07 +26: /home/runner/work/rt/rt/daftar/test/widget_test.dart: add a customer, a credit and a payment
+00:07 +27: /home/runner/work/rt/rt/daftar/test/widget_test.dart: add a customer, a credit and a payment
+00:08 +28: /home/runner/work/rt/rt/daftar/test/widget_test.dart: add a customer, a credit and a payment
+00:08 +29: /home/runner/work/rt/rt/daftar/test/widget_test.dart: add a customer, a credit and a payment
+00:08 +30: /home/runner/work/rt/rt/daftar/test/widget_test.dart: add a customer, a credit and a payment
+00:08 +31: /home/runner/work/rt/rt/daftar/test/widget_test.dart: add a customer, a credit and a payment
+00:10 +32: /home/runner/work/rt/rt/daftar/test/suppliers_test.dart: ar: add a supplier, buy on credit with a payment day, and pay
+00:11 +33: /home/runner/work/rt/rt/daftar/test/suppliers_test.dart: ar: add a supplier, buy on credit with a payment day, and pay
+00:11 +34: /home/runner/work/rt/rt/daftar/test/suppliers_test.dart: ar: add a supplier, buy on credit with a payment day, and pay
+00:12 +35: /home/runner/work/rt/rt/daftar/test/suppliers_test.dart: ar: add a supplier, buy on credit with a payment day, and pay
+00:12 +36: /home/runner/work/rt/rt/daftar/test/widget_test.dart: record a credit in dollars next to riyals
+00:13 +37: /home/runner/work/rt/rt/daftar/test/suppliers_test.dart: en: add a supplier, buy on credit with a payment day, and pay
+00:13 +38: /home/runner/work/rt/rt/daftar/test/widget_test.dart: a unit named by the owner, and the list in settings
+00:14 +39: /home/runner/work/rt/rt/daftar/test/suppliers_test.dart: ur: add a supplier, buy on credit with a payment day, and pay
+00:14 +40: /home/runner/work/rt/rt/daftar/test/suppliers_test.dart: ur: add a supplier, buy on credit with a payment day, and pay
+00:15 +41: /home/runner/work/rt/rt/daftar/test/widget_test.dart: the question card opens a ready message and closes for good
+00:15 +42: /home/runner/work/rt/rt/daftar/test/suppliers_test.dart: alerts in the settings: refused, then allowed
+00:15 +43: /home/runner/work/rt/rt/daftar/test/widget_test.dart: an invoice with items sets the amount and shows as paper
+00:16 +44: /home/runner/work/rt/rt/daftar/test/documents_test.dart: (setUpAll)
+00:16 +44: /home/runner/work/rt/rt/daftar/test/widget_test.dart: messages to all: who is picked and who is not
+00:16 +45: /home/runner/work/rt/rt/daftar/test/widget_test.dart: messages to all: who is picked and who is not
+00:16 +46: /home/runner/work/rt/rt/daftar/test/widget_test.dart: messages to all: who is picked and who is not
+00:16 +47: /home/runner/work/rt/rt/daftar/test/widget_test.dart: messages to all: who is picked and who is not
+00:16 +48: /home/runner/work/rt/rt/daftar/test/widget_test.dart: messages to all: who is picked and who is not
+00:16 +49: /home/runner/work/rt/rt/daftar/test/widget_test.dart: messages to all: who is picked and who is not
+00:16 +50: /home/runner/work/rt/rt/daftar/test/widget_test.dart: messages to all: who is picked and who is not
+00:17 +51: /home/runner/work/rt/rt/daftar/test/documents_test.dart: a long statement fills several pages and becomes a readable PDF
+00:17 +52: /home/runner/work/rt/rt/daftar/test/documents_test.dart: a long statement fills several pages and becomes a readable PDF
+00:17 +53: /home/runner/work/rt/rt/daftar/test/documents_test.dart: a long statement fills several pages and becomes a readable PDF
+00:17 +54: /home/runner/work/rt/rt/daftar/test/documents_test.dart: (tearDownAll)
+00:17 +54: All tests passed!
