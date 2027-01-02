@@ -30,6 +30,8 @@ grep -qE "CHECK find at=1:[12] " $S/log.txt && echo "find=ok" || { echo "find=fa
 grep -qE "CHECK drill .*0\.read\.1:true" $S/log.txt && echo "drill=ok" || { echo "drill=fail"; ok=0; }
 grep -q "CHECK alert given" $S/log.txt && grep -q "$A" $S/vibrator.txt && echo "alert=ok" || { echo "alert=fail"; ok=0; }
 grep -q "CHECK mic pieces=8" $S/log.txt && echo "mic=ok" || { echo "mic=fail"; ok=0; }
+[ "$(grep -cE "CHECK turn (said12s|said|slipped).1 shown=[0-9]{1,3} " $S/log.txt)" = 3 ] && [ "$(grep -cE "CHECK turn (said12s|said|slipped) saved=1" $S/log.txt)" = 3 ] && echo "turn=ok" || { echo "turn=fail"; ok=0; }
+grep -q "CHECK pause right" $S/log.txt && echo "pause=ok" || { echo "pause=fail"; ok=0; }
 grep -q "CHECK reminder set=true" $S/log.txt && [ -s $S/alarm.txt ] && echo "reminder=ok" || { echo "reminder=fail"; ok=0; }
 } | tee $S/status.txt
 ! grep -q fail $S/status.txt

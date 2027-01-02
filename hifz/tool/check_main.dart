@@ -134,6 +134,26 @@ Future<void> main() async {
     final ear = PhoneEar(), n = await ear.sound().timeout(const Duration(seconds: 10)).take(8).length;
     return 'pieces=$n allowed=${await ear.allowed()}';
   });
+  await step('pause', () async {
+    final h = Hearing(PhoneEar(), vocab, onWords: (_) async {}, onFail: (w) => debugPrint('CHECK pause failed $w'));
+    Future<double> after(int ms) async {
+      await Future<void>.delayed(Duration(milliseconds: ms));
+      return h.total;
+    }
+
+    unawaited(h.start());
+    final a = await after(3000);
+    h.pause();
+    final b = await after(2500);
+    h.resume();
+    final c = await after(3000);
+    h.pause();
+    h.resume(); // at once: the phone must give the microphone back in time
+    final d = await after(3000);
+    h.dispose();
+    final ok = a > 1.5 && b - a < 1.6 && c - b > 1.5 && d - c > 2.5;
+    return '${ok ? 'right' : 'wrong'} ${[a, b, c, d].map((x) => x.toStringAsFixed(1)).join(' ')}';
+  });
   await step('reminder', () async => 'set=${await Reminder.enable(9, 0, (_) => (title: 'check', body: 'check'), 'check')}');
   debugPrint('CHECK end');
 }

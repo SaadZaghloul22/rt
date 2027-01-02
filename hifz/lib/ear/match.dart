@@ -167,6 +167,35 @@ class Passage {
         for (var e = 1; e < forms.length; e++) _bothOf(forms[e - 1], forms[e], h),
       ]);
 
+  /// The passage [by] words further on, with [more] at its end. What was compared already with the heard words [h] is taken over,
+  /// and the rest is done in small steps, so the screen never stands still.
+  Future<Passage> on(int by, List<String> more, List<String> h) async {
+    final p = Passage.of([...forms.sublist(by), for (final t in more) spellings(t)]), known = length - by, c = Stopwatch()..start();
+    Future<void> breathe() async {
+      if (c.elapsedMilliseconds < 5) return;
+      await Future<void>.delayed(Duration.zero);
+      c.reset();
+    }
+
+    Future<void> one(String w) async {
+      if (p._seen.containsKey(w)) return;
+      final old = _seen[w];
+      p._seen[w] = Float64List.fromList([for (var e = 0; e < p.length; e++) old != null && e < known ? old[e + by] : alike(p.forms[e], w)]);
+      await breathe();
+    }
+
+    for (var i = 0; i < h.length; i++) {
+      final w = h[i];
+      await one(w);
+      if (i > 0 && (h[i - 1].length <= 3 || w.length <= 3)) await one(_join(h[i - 1], w));
+      if (w.length < 5 || p._both.containsKey(w)) continue;
+      final old = _both[w];
+      p._both[w] = Float64List.fromList([0, for (var e = 1; e < p.length; e++) old != null && e < known ? old[e + by] : _bothOf(p.forms[e - 1], p.forms[e], w)]);
+      await breathe();
+    }
+    return p;
+  }
+
   static double _bothOf(List<String> a, List<String> b, String h) {
     var best = 0.0;
     for (final x in a) {

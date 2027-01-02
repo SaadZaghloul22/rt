@@ -117,10 +117,13 @@ class RangeText {
       }
     }
   }
+  /// The words [from]..[to] alone, for a passage too long to compare as a whole.
+  List<String> plain(int from, int to) => [for (final s in spots.getRange(from, to)) s.word.plain];
+
   final Range range;
   final Sura sura;
   final spots = <Spot>[];
-  late final Passage passage = Passage([for (final s in spots) s.word.plain]); // made when it is first listened for, not when the page turns
+  late final Passage passage = Passage(plain(0, length)); // made when it is first listened for, not when the page turns
   int get length => spots.length;
 
   /// Is this the last word of its verse?

@@ -25,6 +25,8 @@ class _RecitalScreenState extends State<RecitalScreen> with WidgetsBindingObserv
   late final AppState app = context.read<AppState>();
   late RangeText text;
   late List<GlobalKey> _keys;
+  late List<(int, int)> _parts;
+  int _first = 0; // the part that stands at the top of the list; those before it lie above
   final _scroll = ScrollController();
   late Recital r;
   String? _note; // how the sura before this one went
@@ -42,6 +44,8 @@ class _RecitalScreenState extends State<RecitalScreen> with WidgetsBindingObserv
     app.remember(range);
     text = RangeText(app.quran, range);
     _keys = List.generate(text.length, (_) => GlobalKey());
+    _parts = partsOf(text);
+    _first = 0;
     _was = null;
     r = Recital(ear: app.ear, vocab: app.vocab, text: text, open: !app.hide, onSlip: app.slipped)
       ..addListener(_changed)
@@ -102,6 +106,12 @@ class _RecitalScreenState extends State<RecitalScreen> with WidgetsBindingObserv
     return true;
   }
 
+  /// Saves what is known so far, in case he does not come back. The marks at the end take its place.
+  void _keep() {
+    final now = [for (final m in r.live) m.value];
+    if (now.any((m) => m != Mark.none)) app.record(text, now, {...r.helped, ...r.told}, seen: {...r.seen});
+  }
+
   Phase? _was;
   void _changed() {
     if (!mounted) return;
@@ -114,6 +124,13 @@ class _RecitalScreenState extends State<RecitalScreen> with WidgetsBindingObserv
   void _followReader() {
     final i = r.reached.value;
     if (i < 0 || !mounted) return;
+    if (_keys[i].currentContext == null) {
+      final part = _parts.indexWhere((p) => i < p.$2);
+      if (part < 0 || !_scroll.hasClients) return;
+      _scroll.jumpTo(0); // he has looked far away in the sura: back to where he recites
+      if (part != _first) setState(() => _first = part);
+      return;
+    }
     final box = _keys[i].currentContext?.findRenderObject();
     if (box is! RenderBox || !box.hasSize) return;
     final y = box.localToGlobal(Offset.zero).dy, h = MediaQuery.sizeOf(context).height;
@@ -124,7 +141,9 @@ class _RecitalScreenState extends State<RecitalScreen> with WidgetsBindingObserv
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.paused && r.phase == Phase.listening && r.seconds.value > 2) r.finish(); // Android silences the microphone in the background
+    if (state != AppLifecycleState.paused || r.phase != Phase.listening) return;
+    r.pause(); // Android silences the microphone in the background
+    _keep();
   }
 
   void _unhear() {
@@ -161,7 +180,9 @@ class _RecitalScreenState extends State<RecitalScreen> with WidgetsBindingObserv
         ],
       ),
     );
-    if (go == true && mounted) nav.pop();
+    if (go != true || !mounted) return;
+    app.forget(text);
+    nav.pop();
   }
 
   @override
@@ -173,7 +194,7 @@ class _RecitalScreenState extends State<RecitalScreen> with WidgetsBindingObserv
         if (!did) _leave();
       },
       child: switch (r.phase) {
-        Phase.done => _Result(recital: r, text: text, onAgain: _again, next: app.following(text.range), onNext: _turn),
+        Phase.done => _Result(recital: r, text: text, onAgain: _again, next: app.onward(text, r.judged!.state), onNext: _turn),
         Phase.failed => _Failed(why: r.error!, onAgain: _again),
         _ => _listening(context),
       },
@@ -204,38 +225,58 @@ class _RecitalScreenState extends State<RecitalScreen> with WidgetsBindingObserv
       body: SafeArea(
         child: Column(children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
-            child: Row(children: [
-              Expanded(
-                child: ValueListenableBuilder(
-                  valueListenable: r.reached,
-                  builder: (context, at, _) => Text(
-                    _note != null && _fresh && at >= 0
-                        ? _note! // he has begun already
-                        : (_note != null && at < 0 ? '$_note\n' : '') +
-                    context.t(r.phase == Phase.opening
-                        ? 'opening'
-                        : !on
-                            ? 'checking'
-                            : r.tooQuiet
-                                ? 'quiet'
-                                : at >= text.length - 1
-                                    ? 'at_end'
-                                    : at < 0
-                                        ? 'go_on'
-                                        : 'hearing'),
-                    style: t.textTheme.bodyMedium?.copyWith(color: t.colorScheme.onSurfaceVariant),
-                  ),
+            padding: const EdgeInsetsDirectional.only(start: 8, end: 20),
+            child: ValueListenableBuilder(
+              valueListenable: r.open,
+              builder: (context, open, _) => Row(children: [
+                IconButton(
+                  key: const Key('look'),
+                  tooltip: context.t(open ? 'hide_all' : 'show_all'),
+                  isSelected: open,
+                  icon: const Icon(Icons.visibility_outlined),
+                  selectedIcon: const Icon(Icons.visibility_off_outlined),
+                  onPressed: on || r.phase == Phase.opening ? r.look : null,
+                ),
+                IconButton(key: const Key('hint'), tooltip: context.t('hint'), icon: const Icon(Icons.lightbulb_outline_rounded), onPressed: on && !open ? r.hint : null),
+                const AlertButton(),
+                const Spacer(),
+                SizedBox(width: 40, child: ValueListenableBuilder(valueListenable: r.level, builder: (_, v, _) => Fill(v, height: 8))),
+                const SizedBox(width: 12),
+                ValueListenableBuilder(
+                  valueListenable: r.seconds,
+                  builder: (_, s, _) => Text('${s ~/ 60}:${'${s % 60}'.padLeft(2, '0')}', style: t.textTheme.titleMedium?.copyWith(fontFeatures: const [FontFeature.tabularFigures()])),
+                ),
+              ]),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 2, 20, 8),
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: ValueListenableBuilder(
+                valueListenable: r.reached,
+                builder: (context, at, _) => Text(
+                  _note != null && _fresh && at >= 0
+                      ? _note! // he has begun already
+                      : (_note != null && at < 0 ? '$_note\n' : '') +
+                          context.t(r.phase == Phase.opening
+                              ? 'opening'
+                              : !on
+                                  ? 'checking'
+                                  : r.resting
+                                      ? 'paused'
+                                      : r.tooQuiet
+                                          ? 'quiet'
+                                          : at >= text.length - 1
+                                              ? 'at_end'
+                                              : at < 0
+                                                  ? 'go_on'
+                                                  : 'hearing'),
+                  key: const Key('line'),
+                  style: t.textTheme.bodyMedium?.copyWith(color: t.colorScheme.onSurfaceVariant),
                 ),
               ),
-              const AlertButton(),
-              SizedBox(width: 48, child: ValueListenableBuilder(valueListenable: r.level, builder: (_, v, _) => Fill(v, height: 8))),
-              const SizedBox(width: 12),
-              ValueListenableBuilder(
-                valueListenable: r.seconds,
-                builder: (_, s, _) => Text('${s ~/ 60}:${'${s % 60}'.padLeft(2, '0')}', style: t.textTheme.titleMedium?.copyWith(fontFeatures: const [FontFeature.tabularFigures()])),
-              ),
-            ]),
+            ),
           ),
           Expanded(
             child: GestureDetector(
@@ -248,41 +289,31 @@ class _RecitalScreenState extends State<RecitalScreen> with WidgetsBindingObserv
             ),
           ),
           Foot(
-            child: ValueListenableBuilder(
-                valueListenable: r.open,
-                builder: (context, open, _) => Column(mainAxisSize: MainAxisSize.min, children: [
-                  Row(children: [
-                    if (!open) ...[
-                      Expanded(child: OutlinedButton(key: const Key('hint'), onPressed: on ? r.hint : null, child: Text(context.t('hint')))),
-                      const SizedBox(width: 10),
-                    ],
-                    Expanded(
-                      child: OutlinedButton.icon(
-                        key: const Key('look'),
-                        onPressed: on || r.phase == Phase.opening ? r.look : null,
-                        icon: Icon(open ? Icons.visibility_off_outlined : Icons.visibility_outlined, size: 20),
-                        label: FittedBox(fit: BoxFit.scaleDown, child: Text(context.t(open ? 'hide_all' : 'show_all'))),
-                      ),
-                    ),
-                  ]),
-                  const SizedBox(height: 10),
-                  SizedBox(
-                    width: double.infinity,
-                    child: FilledButton(
-                      key: const Key('finish'),
-                      onPressed: on ? r.finish : null,
-                      child: r.phase == Phase.checking
-                          ? SizedBox.square(dimension: 22, child: CircularProgressIndicator(strokeWidth: 2.6, color: t.colorScheme.primary))
-                          : Text(context.t('finish')),
-                    ),
-                  ),
-                ]),
+            child: Row(children: [
+              // while it rests, going on is the thing to do
+              Expanded(
+                child: r.resting && on
+                    ? FilledButton.icon(key: const Key('resume'), icon: const Icon(Icons.mic_none_rounded, size: 20), label: _fitted('resume'), onPressed: r.resume)
+                    : OutlinedButton.icon(key: const Key('pause'), icon: const Icon(Icons.pause_rounded, size: 20), label: _fitted('pause'), onPressed: on ? r.pause : null),
               ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: r.resting && on
+                    ? OutlinedButton(key: const Key('finish'), onPressed: r.finish, child: _fitted('finish'))
+                    : FilledButton(
+                        key: const Key('finish'),
+                        onPressed: on ? r.finish : null,
+                        child: r.phase == Phase.checking ? SizedBox.square(dimension: 22, child: CircularProgressIndicator(strokeWidth: 2.6, color: t.colorScheme.primary)) : _fitted('finish'),
+                      ),
+              ),
+            ]),
           ),
         ]),
       ),
     );
   }
+
+  Widget _fitted(String key) => FittedBox(fit: BoxFit.scaleDown, child: Text(context.t(key)));
 
   /// The passage he recites. When he asks to see the sura, the rest of it stands before and after, and the passage stays where it was.
   Widget _verses(double size) {
@@ -291,15 +322,21 @@ class _RecitalScreenState extends State<RecitalScreen> with WidgetsBindingObserv
           padding: const EdgeInsets.symmetric(horizontal: 16),
           sliver: SliverList.builder(itemCount: count, itemBuilder: (_, i) => Measure(child: RestVerse(sura: sura, ayah: ayah(i), size: size))),
         );
+    Widget part(int i) {
+      final (from, to) = _parts[i];
+      return Measure(child: PassageView(key: ValueKey(from), text: text, marks: r.live, size: size, hidden: !open, pale: open, helped: r.helped, keys: _keys, from: from, to: to));
+    }
+
     return CustomScrollView(
       controller: _scroll,
       center: _here,
       slivers: [
         if (open && range.from > 1) rest(range.from - 1, (i) => range.from - 1 - i),
+        if (_first > 0) SliverPadding(padding: const EdgeInsets.symmetric(horizontal: 16), sliver: SliverList.builder(itemCount: _first, itemBuilder: (_, i) => part(_first - 1 - i))),
         SliverPadding(
           key: _here,
           padding: EdgeInsets.fromLTRB(16, 8, 16, open && range.to < sura.count ? 0 : 32),
-          sliver: SliverToBoxAdapter(child: Measure(child: PassageView(text: text, marks: r.live, size: size, hidden: !open, pale: open, helped: r.helped, keys: _keys))),
+          sliver: SliverList.builder(itemCount: _parts.length - _first, itemBuilder: (_, i) => part(_first + i)),
         ),
         if (open && range.to < sura.count) rest(sura.count - range.to, (i) => range.to + 1 + i),
       ],
@@ -345,6 +382,7 @@ class _Result extends StatefulWidget {
 class _ResultState extends State<_Result> {
   late final List<ValueNotifier<Mark>> _marks = [for (final m in widget.recital.judged!.state) ValueNotifier(m)];
   late final _mended = widget.recital.mended;
+  late final _parts = partsOf(widget.text);
 
   int _count(bool Function(Mark) f) => _marks.where((m) => f(m.value)).length;
 
@@ -376,7 +414,7 @@ class _ResultState extends State<_Result> {
       _mended.remove(i);
       if (m.off) _marks[i].value = Mark.soft;
     });
-    app.record(widget.text, [for (final x in _marks) x.value], {...widget.recital.helped, ..._mended}, seen: widget.recital.seen, correction: true);
+    app.record(widget.text, [for (final x in _marks) x.value], {...widget.recital.helped, ..._mended}, seen: widget.recital.seen);
   }
 
   @override
@@ -398,8 +436,12 @@ class _ResultState extends State<_Result> {
       body: SafeArea(
         child: Column(children: [
           Expanded(
-            child: ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 24), children: [
-              Measure(
+            child: ListView.builder(padding: const EdgeInsets.fromLTRB(16, 4, 16, 24), itemCount: said == 0 ? 1 : 1 + _parts.length, itemBuilder: (context, n) {
+              if (n > 0) {
+                final (from, to) = _parts[n - 1];
+                return Measure(child: PassageView(key: ValueKey(from), text: widget.text, marks: _marks, size: app.size, hidden: left > 0 && app.hide, mended: _mended, onTap: _open, from: from, to: to));
+              }
+              return Measure(
                 child: said == 0
                     ? EmptyNote(icon: Icons.hearing_disabled_rounded, title: context.t('r_none'), body: context.t('r_none_body'))
                     : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -424,10 +466,9 @@ class _ResultState extends State<_Result> {
                         ),
                         if (miss + bad + near + _mended.length > 0) Padding(padding: const EdgeInsets.only(top: 14), child: Text(context.t('r_tap'), style: t.textTheme.bodySmall)),
                         const SizedBox(height: 10),
-                        Center(child: PassageView(text: widget.text, marks: _marks, size: app.size, hidden: left > 0 && app.hide, mended: _mended, onTap: _open)),
                       ]),
-              ),
-            ]),
+              );
+            }),
           ),
           Foot(
             child: Row(children: [

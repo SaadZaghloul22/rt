@@ -9,8 +9,8 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   final q = readQuran();
 
-  Future<Recital> recite(Range range, List<String> Function(RangeText t) words, {void Function(Recital r)? midway}) async {
-    final ear = FakeEar(), t = RangeText(q, range), r = Recital(ear: ear, vocab: ear.vocab, text: t);
+  Future<Recital> recite(Range range, List<String> Function(RangeText t) words, {void Function(Recital r)? midway, void Function()? onSlip}) async {
+    final ear = FakeEar(), t = RangeText(q, range), r = Recital(ear: ear, vocab: ear.vocab, text: t, onSlip: onSlip);
     await r.start();
     expect(ear.screenOn, isTrue);
     final all = ear.pieces(ear.voice(words(t))).toList();
@@ -119,6 +119,77 @@ void main() {
       return [...w.take(20), for (var i = 0; i < 20; i++) '|', ...w.skip(20)];
     });
     expect(r.judged!.state.every((m) => m.good), isTrue);
+  });
+
+  test('a whole long sura is followed to the end, with the same marks as a short one', () async {
+    // more than twice the window, and more sound than the phone keeps
+    const range = Range(2, 1, 82);
+    final skip = {40, 333, 334, 335, 700, 1100}, change = {150: 'محمد', 520: 'محمد', 901: 'محمد'};
+    var n = 0;
+    late RangeText t;
+    final r = await recite(range, (x) {
+      t = x;
+      final w = <String>[];
+      for (var i = 0; i < x.length - 40; i++) {
+        if (!skip.contains(i)) w.add(change[i] ?? x.passage.forms[i].last);
+        if (i % 5 == 4) w.add('|');
+        if (i == 640) w.addAll([for (var k = 600; k <= 640; k++) x.passage.forms[k].last, '|']); // goes back two verses
+      }
+      return w;
+    }, onSlip: () => n++);
+    expect(t.length, greaterThan(1100));
+    final s = r.judged!.state;
+    expect(s.length, t.length);
+    expect({for (var i = 0; i < s.length; i++) if (s[i].off) i}, {...skip, ...change.keys});
+    expect([for (var i = 0; i < t.length - 40; i++) if (s[i] == Mark.none) i], isEmpty);
+    expect(s.skip(t.length - 40).every((m) => m == Mark.none), isTrue);
+    expect(r.reached.value, t.length - 41);
+    expect(n, 7, reason: 'each slip is told once');
+  }, timeout: const Timeout(Duration(minutes: 4)));
+
+  test('after a pause he goes on from where he stopped, or a little before', () async {
+    for (final back in const [0, 6]) {
+      final ear = FakeEar(), t = RangeText(q, const Range(67, 1, 8)), r = Recital(ear: ear, vocab: ear.vocab, text: t);
+      Future<void> say(List<String> words) async {
+        for (final p in ear.pieces(ear.voice(words))) {
+          ear.send(p);
+          await Future<void>.delayed(Duration.zero);
+        }
+      }
+
+      await r.start();
+      await say(sayings(t, until: 30));
+      r.pause();
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      expect(r.resting, isTrue);
+      expect(ear.screenOn, isFalse);
+      expect([for (var i = 0; i < 30; i++) r.live[i].value.good], everyElement(isTrue), reason: 'all he said is there at once');
+      await say(['محمد', 'محمد', 'محمد']); // the microphone is closed
+      r.resume();
+      expect(ear.screenOn, isTrue);
+      await say([for (var i = 30 - back; i < t.length; i++) ...[t.passage.forms[i].last, if (i % 5 == 4) '|']]);
+      r.finish();
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+      expect(r.judged!.state.every((m) => m.good), isTrue, reason: '$back ${r.judged!.state}');
+      expect(r.judged!.extra, 0);
+      expect(r.told, isEmpty);
+    }
+  });
+
+  test('when the microphone is taken away in the middle it waits for him', () async {
+    final ear = FakeEar(), t = RangeText(q, const Range(67, 1, 5)), r = Recital(ear: ear, vocab: ear.vocab, text: t);
+    await r.start();
+    for (final p in ear.pieces(ear.voice(sayings(t, until: 15)))) {
+      ear.send(p);
+      await Future<void>.delayed(Duration.zero);
+    }
+    ear.cut('lost');
+    await Future<void>.delayed(const Duration(milliseconds: 5));
+    expect(r.phase, Phase.listening);
+    expect(r.resting, isTrue);
+    r.finish(); // he may also leave it at that
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+    expect(r.judged!.state.where((m) => m.good).length, 15);
   });
 
   test('silence, a lost microphone and a phone that cannot run the file', () async {

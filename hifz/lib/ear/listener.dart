@@ -77,14 +77,15 @@ class Listener {
 
   final kept = <Heard>[];
   List<Heard> pending = [];
+  int gone = 0; // samples at the front that were let go: times still count from the start
   double _cut = 0;
   double _full = 0, _past = 0; // when the last full listen was, and the last breath it followed
   final _loud = <double>[];
 
   void _measure(Float32List all, int used) {
     const n = 800; // _hop * rate
-    while ((_loud.length + 1) * n <= used) {
-      final a = _loud.length * n;
+    while ((_loud.length + 1) * n <= gone + used) {
+      final a = _loud.length * n - gone;
       _loud.add(loudness(all, a, a + n));
     }
   }
@@ -112,7 +113,9 @@ class Listener {
   }
 
   Float32List _part(Float32List all, int used, double from, double to) =>
-      Float32List.fromList(Float32List.sublistView(all, math.min(used, (from * rate).floor()), math.min(used, (to * rate).floor())));
+      Float32List.fromList(Float32List.sublistView(all, ((from * rate).floor() - gone).clamp(0, used), ((to * rate).floor() - gone).clamp(0, used)));
+
+  double _total(int used) => (gone + used) / rate;
 
   Future<List<Heard>> _hear(Float32List pcm, double start) async =>
       [for (final w in decodeWords(await run(pcm), vocab, pcm.length / rate)) w.later(start)];
@@ -135,7 +138,7 @@ class Listener {
 
   /// Is a full listen worth it now? After a breath, or when much has been said without one. Between them [glance] is enough.
   bool due(Float32List all, int used) {
-    final total = used / rate;
+    final total = _total(used);
     _measure(all, used);
     if (total - _full < 0.3) return false;
     if (total - _cut >= enough) return total - _full >= 1.2;
@@ -159,7 +162,7 @@ class Listener {
 
   /// Between two full listens: hears only the last few seconds, so the newest words are shown early. What is [kept] does not change.
   Future<void> glance(Float32List all, int used, {double tail = 4}) async {
-    final total = used / rate;
+    final total = _total(used);
     _measure(all, used);
     final limit = _limit();
     var i = (_cut / _hop).floor();
@@ -178,7 +181,8 @@ class Listener {
 
   /// Hears one stretch again, from a quiet place to a quiet place.
   Future<List<String>> again(Float32List all, int used, double from, double to) async {
-    final total = used / rate;
+    final total = _total(used);
+    if (from < gone / rate) return const []; // that sound is no longer there
     final a = from <= 0 ? 0.0 : _quiet(math.max(0, from - 1.2), from, 0).at, b = to >= total ? total : _quiet(to, math.min(total, to + 1.2), 0).at;
     final pcm = _part(all, used, a, b);
     if (pcm.length < rate * 0.4) return const [];
@@ -187,7 +191,7 @@ class Listener {
 
   /// [all] holds every sample since the start, the first [used] of them filled. [last]: the reciter has stopped.
   Future<void> step(Float32List all, int used, {bool last = false}) async {
-    final total = used / rate;
+    final total = _total(used);
     _measure(all, used);
     _full = total;
     for (;;) {

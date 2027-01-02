@@ -9,6 +9,19 @@ import '../quran/quran.dart';
 
 String arabicDigits(int n) => '$n'.replaceAllMapped(RegExp(r'\d'), (m) => String.fromCharCode(0x0660 + int.parse(m[0]!)));
 
+/// The parts a passage is drawn in, (from, to) in words. A long one is cut at ends of verses, so only the parts near the screen are made.
+List<(int, int)> partsOf(RangeText t) {
+  if (t.length <= 500) return [(0, t.length)];
+  final out = <(int, int)>[];
+  var a = 0;
+  for (var i = 0; i < t.length; i++) {
+    if (i + 1 - a < 70 && i + 1 < t.length || !t.closes(i)) continue;
+    out.add((a, i + 1));
+    a = i + 1;
+  }
+  return out;
+}
+
 /// The verses, word by word. Hidden words are bars of the word's own width until they are said.
 /// A long passage has hundreds of words: what the screen holds is there at once, the rest follows a few words at a time.
 class PassageView extends StatefulWidget {

@@ -29,8 +29,8 @@ class AppState extends ChangeNotifier {
     drillPiece = prefs.getInt('drill_piece') ?? 0;
   }
 
-  /// The longest passage for one recitation, in words (about four pages).
-  static const mostWords = 500;
+  /// A passage of more words (about four pages) is long: after one sura the next one is offered in parts.
+  static const manyWords = 500;
 
   /// The longest passage to learn in one sitting.
   static const mostNew = 150;
@@ -160,21 +160,37 @@ class AppState extends ChangeNotifier {
   Range? get nextRange {
     final r = lastRange;
     if (r == null) return null;
-    if (hide && memory.heldIn(r) < r.count) return r;
-    return following(r);
+    if (!hide || memory.heldIn(r) == r.count) return following(r);
+    if (RangeText.fits(quran, r, manyWords)) return r;
+    for (var a = r.from; a <= r.to; a++) {
+      if (!memory.held(r.s, a)) return Range(r.s, a, r.to); // a long one goes on from where he stopped
+    }
+    return r;
   }
 
   /// The number of the sura [by] steps away.
   static int step(int s, int by) => (s - 1 + by) % 114 + 1;
 
-  /// The sura [by] steps away: whole when this passage is a whole sura and that one is not too long, else its first verses.
+  /// The sura [by] steps away: whole when this passage is a whole sura, else its first verses.
   Range hop(Range r, int by) {
     final s = step(r.s, by), whole = Range(s, 1, quran.sura(s).count), all = r.from == 1 && r.to == quran.sura(r.s).count;
-    return all && RangeText.fits(quran, whole, mostWords) ? whole : stretch(s, 1);
+    return all ? whole : stretch(s, 1);
   }
 
   /// What comes after this passage: the rest of its sura, then the next sura.
-  Range following(Range r) => r.to < quran.sura(r.s).count ? after(r) : hop(r, 1);
+  Range following(Range r) {
+    if (r.to < quran.sura(r.s).count) return after(r);
+    final next = hop(r, 1);
+    return RangeText.fits(quran, next, manyWords) ? next : stretch(next.s, 1);
+  }
+
+  /// What to offer after a recitation: the rest of the passage when he stopped on the way, else what comes after it.
+  Range onward(RangeText t, List<Mark> marks) {
+    final last = marks.lastIndexWhere((m) => m != Mark.none);
+    if (last < 0) return t.range;
+    final from = t.spots[last].ayah + (t.closes(last) ? 1 : 0);
+    return from > t.range.to ? following(t.range) : Range(t.range.s, from, t.range.to);
+  }
 
   Range after(Range r) {
     final s = r.to < quran.sura(r.s).count ? r.s : r.s % 114 + 1, from = s == r.s ? r.to + 1 : 1;
@@ -208,15 +224,22 @@ class AppState extends ChangeNotifier {
   /// The last recitations, each with the way back to before it.
   final _taken = <(_Recited, void Function())>[];
 
-  /// Records a recitation; calling it again with corrected marks replaces its record, also when another sura was recorded since.
-  void record(RangeText t, List<Mark> marks, Set<int> helped, {Set<int> seen = const {}, bool correction = false}) {
-    final at = correction ? _taken.indexWhere((x) => identical(x.$1.text, t)) : -1;
+  /// Records a recitation. Called again for the same one (more was said, or marks were corrected) it replaces its record,
+  /// also when another sura was recorded since.
+  void record(RangeText t, List<Mark> marks, Set<int> helped, {Set<int> seen = const {}}) => _retake(t, (text: t, marks: marks, helped: helped, seen: seen));
+
+  /// As if it had not been recited.
+  void forget(RangeText t) => _retake(t, null);
+
+  void _retake(RangeText t, _Recited? now) {
+    final at = _taken.indexWhere((x) => identical(x.$1.text, t));
+    if (at < 0 && now == null) return;
     final again = at < 0 ? const <_Recited>[] : [for (final x in _taken.skip(at + 1)) x.$1];
     if (at >= 0) {
       _taken[at].$2();
       _taken.removeRange(at, _taken.length);
     }
-    for (final x in [(text: t, marks: marks, helped: helped, seen: seen), ...again]) {
+    for (final x in [?now, ...again]) {
       _taken.add((x, memory.take(x.text, x.marks, helped: x.helped, seen: x.seen, today: today)));
     }
     if (_taken.length > 8) _taken.removeAt(0);

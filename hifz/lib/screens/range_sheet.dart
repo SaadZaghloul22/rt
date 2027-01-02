@@ -17,13 +17,11 @@ Future<void> showRange(BuildContext context, Range range, {Range? within, bool l
     showDragHandle: true,
     useSafeArea: true,
     backgroundColor: Theme.of(context).colorScheme.surface,
-    builder: (_) => ChangeNotifierProvider.value(value: app, child: _Sheet(range: _fit(app, range), within: within, learn: learn)),
+    builder: (_) => ChangeNotifierProvider.value(value: app, child: _Sheet(range: range, within: within, learn: learn)),
   );
   if (picked == null || !context.mounted) return;
   await (picked.$2 ? startDrill(context, picked.$1) : startRecital(context, picked.$1));
 }
-
-Range _fit(AppState app, Range r) => RangeText.fits(app.quran, r, AppState.mostWords) ? r : app.stretch(r.s, r.from);
 
 class _Sheet extends StatefulWidget {
   const _Sheet({required this.range, this.within, this.learn = false});
@@ -38,18 +36,16 @@ class _SheetState extends State<_Sheet> {
   late Range r = widget.range;
   late bool learn = widget.learn;
 
-  int get _most => learn ? AppState.mostNew : AppState.mostWords;
-
   void _learn(AppState app) => setState(() {
         learn = true;
-        if (!RangeText.fits(app.quran, r, _most)) r = app.stretch(r.s, r.from, words: 40);
+        if (!RangeText.fits(app.quran, r, AppState.mostNew)) r = app.stretch(r.s, r.from, words: 40);
       });
 
   @override
   Widget build(BuildContext context) {
     final app = context.watch<AppState>(), t = Theme.of(context);
     final first = widget.within?.from ?? 1, last = widget.within?.to ?? app.quran.sura(r.s).count;
-    final words = RangeText.countWords(app.quran, r), long = words > _most;
+    final words = RangeText.countWords(app.quran, r), long = learn && words > AppState.mostNew;
     final whole = Range(r.s, first, last), after = r.to < last ? app.stretch(r.s, r.to + 1, words: learn ? 40 : 90) : null;
     final next = after == null || after.to <= last ? after : Range(after.s, after.from, last);
     Widget pick(String label, String key, int value, int from, int to, ValueChanged<int> set) => Expanded(
@@ -102,14 +98,14 @@ class _SheetState extends State<_Sheet> {
         ]),
         const SizedBox(height: 10),
         Wrap(spacing: 8, runSpacing: 8, children: [
-          if (r != whole && RangeText.fits(app.quran, whole, _most))
+          if (r != whole && (!learn || RangeText.fits(app.quran, whole, AppState.mostNew)))
             ActionChip(label: Text(widget.within == null ? context.t('whole') : app.rangeText(whole)), onPressed: () => setState(() => r = whole)),
           if (next != null) ActionChip(label: Text('${context.t('next_part')} (${next.from}–${next.to})'), onPressed: () => setState(() => r = next)),
         ]),
         const SizedBox(height: 10),
         Text(
           long
-              ? context.t(learn ? 'too_long_new' : 'too_long', {'n': _most})
+              ? context.t('too_long_new', {'n': AppState.mostNew})
               : learn
                   ? context.t('learn_how')
                   : context.t('words', {'n': words, 'm': (words / 55).ceil()}),

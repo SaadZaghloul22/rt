@@ -288,8 +288,8 @@ void main() {
 
     String name() => tester.widget<Text>(find.byKey(const Key('passage-name'))).data!;
     await wait();
-    await speak(tester, ear, sayings(RangeText(quran, const Range(112, 1, 4))));
-    final slow = ear.busy = Completer<void>();
+    await speak(tester, ear, sayings(RangeText(quran, const Range(112, 1, 4)), skip: {5}));
+    final slow = ear.busy = Completer<void>(); // the place of the slip is heard once more before the marks
     await tester.tap(find.byKey(const Key('next_sura')));
     await tester.pump();
     expect(name(), app.rangeText(const Range(113, 1, 5)), reason: 'in the very next frame');
@@ -308,7 +308,7 @@ void main() {
     ear.busy = null;
     slow.complete();
     await wait();
-    expect(app.memory.heldIn(const Range(112, 1, 4)), 4, reason: 'saved although he has left');
+    expect(app.memory.heldIn(const Range(112, 1, 4)), 3, reason: 'saved although he has left');
     expect(app.memory.sessions.length, 1);
     expect(ear.screenOn, isFalse);
     expect(tester.takeException(), isNull);
@@ -360,6 +360,106 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
+  Future<void> tenths(WidgetTester tester, [int n = 12]) async {
+    for (var i = 0; i < n; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+  }
+
+  for (final lang in appLangs) {
+    testWidgets('$lang: pause and go on, also by himself when the app goes to the background', (tester) async {
+      final (app, ear) = await open(tester, lang, prefs: {'last': '67:1:5'});
+      startRecital(tester.element(find.byKey(const Key('lead'))), const Range(67, 1, 5));
+      await tenths(tester);
+      String line() => tester.widget<Text>(find.byKey(const Key('line'))).data!;
+      final t = RangeText(quran, const Range(67, 1, 5));
+      await speak(tester, ear, sayings(t, until: 12));
+      await tester.tap(find.byKey(const Key('pause')));
+      await tenths(tester, 3);
+      expect(line(), tx(lang, 'paused'));
+      expect(ear.screenOn, isFalse, reason: 'the microphone is closed and the phone may sleep');
+      for (var i = 0; i < 12; i++) {
+        expect(tester.widget<PassageView>(find.byType(PassageView)).marks[i].value.good, isTrue, reason: 'word $i was said before the pause');
+      }
+      expect(app.memory.sessions, isEmpty);
+      await tester.tap(find.byKey(const Key('resume')));
+      await tenths(tester, 3);
+      expect(ear.screenOn, isTrue);
+      await speak(tester, ear, _from(t, 12).take(12).toList());
+
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+      expect(app.memory.sessions.length, 1, reason: 'kept in case he does not come back');
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tenths(tester, 3);
+      expect(line(), tx(lang, 'paused'));
+      await tester.tap(find.byKey(const Key('resume')));
+      await tenths(tester, 3);
+      await speak(tester, ear, _from(t, 22));
+      await tester.tap(find.byKey(const Key('finish')));
+      await tester.pumpAndSettle();
+      expect(find.text(tx(lang, 'r_all')), findsOneWidget);
+      expect(app.memory.sessions.single.good, t.length);
+      expect(app.memory.heldIn(const Range(67, 1, 5)), 5);
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  testWidgets('leaving after a pause in the background keeps nothing', (tester) async {
+    final (app, ear) = await open(tester, 'en', prefs: {'last': '112:1:4'});
+    startRecital(tester.element(find.byKey(const Key('lead'))), const Range(112, 1, 4));
+    await tenths(tester);
+    await speak(tester, ear, sayings(RangeText(quran, const Range(112, 1, 4)), until: 9));
+    for (final s in const [AppLifecycleState.inactive, AppLifecycleState.hidden, AppLifecycleState.paused, AppLifecycleState.hidden, AppLifecycleState.inactive, AppLifecycleState.resumed]) {
+      tester.binding.handleAppLifecycleStateChanged(s);
+    }
+    await tenths(tester, 3);
+    expect(app.memory.sessions.length, 1);
+    await tester.tap(find.byType(BackButton));
+    await tenths(tester, 4);
+    await tester.tap(find.text(tx('en', 'leave')));
+    await tester.pumpAndSettle();
+    expect(app.memory.sessions, isEmpty);
+    expect(find.byType(RecitalScreen), findsNothing);
+  });
+
+  testWidgets('the longest sura: chosen whole, only what is near the screen is made, and looking far away is no harm', (tester) async {
+    final (app, ear) = await open(tester, 'ar');
+    await tester.enterText(find.byKey(const Key('search')), 'baqara');
+    await tester.pump();
+    await tester.tap(find.byKey(const Key('sura-2')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('السورة كاملة'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('sheet-go')));
+    await tenths(tester);
+    final t = RangeText(quran, const Range(2, 1, 286));
+    int words() => find.byWidgetPredicate((w) => w.key is ValueKey<String> && RegExp(r'^w\d+$').hasMatch((w.key! as ValueKey<String>).value), skipOffstage: false).evaluate().length;
+    expect(words(), inInclusiveRange(60, 600));
+    await speak(tester, ear, sayings(t, until: 30));
+    await tester.tap(find.byKey(const Key('look')));
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.fling(find.byType(CustomScrollView).last, const Offset(0, -9000), 30000);
+    await tenths(tester, 30);
+    expect(find.byKey(const ValueKey('w5')), findsNothing, reason: 'far away');
+    await speak(tester, ear, [for (var i = 30; i < 60; i++) ...[t.passage.forms[i].last, if (i % 5 == 4) '|']]);
+    await tenths(tester);
+    expect(find.byKey(const ValueKey('w55')).hitTestable(), findsOneWidget, reason: 'back where he recites');
+    await tester.tap(find.byKey(const Key('finish')));
+    await tester.pumpAndSettle();
+    expect(app.memory.sessions.single.said, 60);
+    expect(find.textContaining(tx('ar', 'r_left', {'n': t.length - 60}), findRichText: true), findsOneWidget);
+    await tester.fling(find.byType(ListView).last, const Offset(0, -3000), 9000);
+    await tester.pumpAndSettle();
+    expect(words(), lessThan(700));
+    expect(app.nextRange!.to, 286);
+    expect(app.nextRange!.from, greaterThan(5), reason: 'goes on from where he stopped');
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('a correction reaches the right recitation when another was saved after it', (tester) async {
     final (app, _) = await open(tester, 'ar');
     final a = RangeText(quran, const Range(112, 1, 4)), b = RangeText(quran, const Range(113, 1, 5));
@@ -367,13 +467,15 @@ void main() {
     app.record(a, marks(a, 3), {});
     app.record(b, marks(b, 2), {});
     expect(app.memory.slips.length, 2);
-    app.record(a, marks(a, null), {}, correction: true);
+    app.record(a, marks(a, null), {});
     expect(app.memory.slips.keys.single, startsWith('113:'));
     expect(app.memory.sessions.length, 2);
     expect(app.memory.heldIn(const Range(112, 1, 4)), 4);
-    app.record(b, marks(b, null), {}, correction: true);
+    app.record(b, marks(b, null), {});
     expect(app.memory.slips, isEmpty);
     expect(app.memory.sessions.length, 2);
+    app.forget(a);
+    expect(app.memory.sessions.single.range, const Range(113, 1, 5));
   });
 
   Future<void> wait(WidgetTester tester, [int tenths = 12]) async {
@@ -564,7 +666,9 @@ void main() {
     expect(app.hop(const Range(114, 1, 6), 1), const Range(1, 1, 7));
     expect(app.hop(const Range(67, 1, 30), 1), const Range(68, 1, 52), reason: 'whole sura to whole sura');
     expect(app.hop(const Range(1, 1, 7), 1).from, 1);
-    expect(RangeText.countWords(quran, app.hop(const Range(1, 1, 7), 1)), lessThanOrEqualTo(AppState.mostWords));
+    expect(app.hop(const Range(1, 1, 7), 1), const Range(2, 1, 286), reason: 'a whole sura leads to a whole sura, however long');
+    expect(app.following(const Range(1, 1, 7)).to, lessThan(20), reason: 'but after a recitation a long sura is offered in parts');
+    expect(app.onward(RangeText(quran, const Range(67, 1, 30)), [for (var i = 0; i < 333; i++) i < 40 ? Mark.ok : Mark.none]).from, 4);
     expect(app.following(const Range(67, 1, 12)).from, 13);
     expect(app.following(const Range(67, 13, 30)).s, 68);
   });

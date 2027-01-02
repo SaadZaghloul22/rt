@@ -101,7 +101,7 @@ Future<void> turns(Quran quran, List<String> vocab, Float32List voice, void Func
     await rest(1200);
   }
   // nothing said yet
-  for (final (title, r) in [('long', Range(67, 1, quran.sura(67).count)), ('short', Range(105, 1, quran.sura(105).count)), ('part', app.stretch(2, 1))]) {
+  for (final (title, r) in [('long', Range(67, 1, quran.sura(67).count)), ('short', Range(105, 1, quran.sura(105).count)), ('huge', const Range(1, 1, 7)), ('part', app.stretch(2, 1))]) {
     unawaited(startRecital(at(), r));
     await rest(2500);
     await group(title, 'next_sura', 3);
