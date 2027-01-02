@@ -6,6 +6,7 @@ import '../core/format.dart';
 import '../core/links.dart';
 import '../data/countries.dart';
 import '../l10n/strings.dart';
+import '../services/alerts.dart';
 import '../services/backup.dart';
 import '../services/store_prompts.dart';
 import '../state/app_state.dart';
@@ -198,6 +199,28 @@ class SettingsScreen extends StatelessWidget {
               if (v != null) await app.setTemplate(v.trim() == def ? '' : v);
             },
           ),
+          SwitchListTile(
+            key: const Key('alerts'),
+            secondary: const Icon(Icons.notifications_active_outlined),
+            title: Text(context.t('al')),
+            subtitle: Text(context.t('al_help')),
+            value: app.alerts ?? false,
+            onChanged: (v) async {
+              if (!v) return app.setAlerts(false);
+              if (!await allowAlerts(app)) toast(tx(app.lang, 'al_off'), duration: const Duration(seconds: 6));
+            },
+          ),
+          if (app.alerts ?? false)
+            ListTile(
+              key: const Key('alert-time'),
+              leading: const Icon(Icons.schedule_rounded),
+              title: Text(context.t('al_time')),
+              trailing: Text(TimeOfDay(hour: app.alertAt ~/ 60, minute: app.alertAt % 60).format(context), style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
+              onTap: () async {
+                final t = await showTimePicker(context: context, initialTime: TimeOfDay(hour: app.alertAt ~/ 60, minute: app.alertAt % 60));
+                if (t != null) await app.setAlertAt(t.hour * 60 + t.minute);
+              },
+            ),
           SwitchListTile(
             key: const Key('pin'),
             secondary: const Icon(Icons.lock_outline_rounded),

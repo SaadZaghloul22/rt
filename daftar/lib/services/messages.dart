@@ -28,8 +28,10 @@ class Messages {
     return owed.isEmpty ? m(0) : owed.join(tx(lang, 'and_join'));
   }
 
-  String _balanceLine(int v, String currency) =>
-      v >= 0 ? tx(lang, 'receipt_balance', {'v': m(v, currency)}) : tx(lang, 'st_advance', {'v': m(v, currency)});
+  /// The wording for this account: suppliers read the same lines the other way round.
+  String _t(Customer c, String key, [Map<String, Object?> args = const {}]) => tx(lang, sided(key, c.side.isSupplier), args);
+
+  String _balanceLine(Customer c, int v, String currency) => _t(c, v >= 0 ? 'receipt_balance' : 'st_advance', {'v': m(v, currency)});
 
   String get shopName => shop.trim().isEmpty ? tx(lang, 'msg_shop_fallback') : shop.trim();
 
@@ -57,12 +59,12 @@ class Messages {
     final balance = c.balanceIn(e.currency);
     final lines = <String>[
       tx(lang, 'receipt_hello', {'name': c.name}),
-      tx(lang, e.kind == EntryKind.credit ? 'receipt_credit' : 'receipt_payment', {'amount': m(e.amount, e.currency), 'd': dateText(e.date, lang)}),
+      _t(c, e.kind == EntryKind.credit ? 'receipt_credit' : 'receipt_payment', {'amount': m(e.amount, e.currency), 'd': dateText(e.date, lang)}),
       for (final i in e.items) itemLine(i, e.currency),
       if (e.note.trim().isNotEmpty) '(${e.note.trim()})',
-      if (c.settled) tx(lang, 'receipt_clear') else _balanceLine(balance, e.currency),
+      if (c.settled) _t(c, 'receipt_clear') else _balanceLine(c, balance, e.currency),
       for (final (currency, v) in c.open)
-        if (currency != e.currency) _balanceLine(v, currency),
+        if (currency != e.currency) _balanceLine(c, v, currency),
       '— $shopName',
     ];
     return lines.join('\n');
@@ -80,7 +82,7 @@ class Messages {
     b.writeln('━━━━━━━━━━');
     for (final e in shown) {
       final sign = e.kind == EntryKind.credit ? '+' : '−';
-      final kind = tx(lang, e.kind == EntryKind.credit ? 'credit_word' : 'payment_word');
+      final kind = _t(c, e.kind == EntryKind.credit ? 'credit_word' : 'payment_word');
       final note = e.note.trim().isEmpty ? '' : ' — ${e.note.trim()}';
       b.writeln('${shortDate(e.date, lang)} • $kind $sign${m(e.amount, e.currency)}$note');
     }
@@ -89,9 +91,9 @@ class Messages {
       final balance = given - paid;
       b
         ..writeln('━━━━━━━━━━')
-        ..writeln(tx(lang, 'st_given', {'v': m(given, t.key)}))
+        ..writeln(_t(c, 'st_given', {'v': m(given, t.key)}))
         ..writeln(tx(lang, 'st_paid', {'v': m(paid, t.key)}))
-        ..writeln(tx(lang, balance >= 0 ? 'st_balance' : 'st_advance', {'v': m(balance, t.key)}));
+        ..writeln(_t(c, balance >= 0 ? 'st_balance' : 'st_advance', {'v': m(balance, t.key)}));
     }
     return b.toString().trimRight();
   }

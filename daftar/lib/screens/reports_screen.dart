@@ -13,13 +13,15 @@ import 'customer_screen.dart';
 import 'home_screen.dart';
 
 class ReportsScreen extends StatefulWidget {
-  const ReportsScreen({super.key});
+  final Side side;
+  const ReportsScreen({super.key, this.side = Side.customer});
 
   @override
   State<ReportsScreen> createState() => ReportsScreenState();
 }
 
 class ReportsScreenState extends State<ReportsScreen> {
+  late Side side = widget.side;
   DateTime month = DateTime(DateTime.now().year, DateTime.now().month);
   /// This month's totals by currency code.
   Map<String, MonthTotals>? totals;
@@ -39,11 +41,11 @@ class ReportsScreenState extends State<ReportsScreen> {
 
   Future<void> _load() async {
     final db = context.read<Ledger>().db;
-    final m = month;
-    final t = await db.monthTotals(m);
-    final tp = await db.customers(filter: CustomerFilter.owing, sort: CustomerSort.highest, limit: 10);
-    final lt = await db.customers(filter: CustomerFilter.overdue, sort: CustomerSort.highest, limit: 10);
-    if (!mounted || m != month) return;
+    final m = month, s = side;
+    final t = await db.monthTotals(m, side: s);
+    final tp = await db.customers(side: s, filter: CustomerFilter.owing, sort: CustomerSort.highest, limit: 10);
+    final lt = await db.customers(side: s, filter: CustomerFilter.overdue, sort: CustomerSort.highest, limit: 10);
+    if (!mounted || m != month || s != side) return;
     setState(() {
       totals = t;
       top = tp;
@@ -72,6 +74,13 @@ class ReportsScreenState extends State<ReportsScreen> {
         key: const Key('reports-list'),
         padding: const EdgeInsets.only(bottom: 32),
         children: [
+          SideSwitch(
+            side: side,
+            onChanged: (v) {
+              setState(() => side = v);
+              _load();
+            },
+          ),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 8),
             child: Row(children: [
@@ -91,23 +100,23 @@ class ReportsScreenState extends State<ReportsScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: Column(children: [
                 Row(children: [
-                  Expanded(child: _Stat(label: context.t('r_given'), value: t.given, color: AppColors.debt(context), icon: Icons.north_east_rounded)),
+                  Expanded(child: _Stat(label: context.ts('r_given', side), value: t.given, color: AppColors.debt(context), icon: Icons.north_east_rounded)),
                   const SizedBox(width: 10),
-                  Expanded(child: _Stat(label: context.t('r_collected'), value: t.collected, color: AppColors.pay(context), icon: Icons.south_west_rounded)),
+                  Expanded(child: _Stat(label: context.ts('r_collected', side), value: t.collected, color: AppColors.pay(context), icon: Icons.south_west_rounded)),
                 ]),
                 const SizedBox(height: 10),
                 Card(
                   child: ListTile(
-                    title: Text(context.t('r_net')),
+                    title: Text(context.ts('r_net', side)),
                     subtitle: Text([
                       context.t('r_entries', {'n': t.entries}),
-                      if (rate != null) context.t('r_rate', {'p': '$rate%'}),
+                      if (rate != null && !side.isSupplier) context.t('r_rate', {'p': '$rate%'}),
                     ].join('  •  ')),
                     trailing: _Net(t.net),
                   ),
                 ),
                 for (final o in all!.entries)
-                  if (o.key.isNotEmpty) _OtherCurrency(currency: o.key, totals: o.value),
+                  if (o.key.isNotEmpty) _OtherCurrency(side: side, currency: o.key, totals: o.value),
                 if (all.isEmpty)
                   Padding(
                     padding: const EdgeInsets.only(top: 10),
@@ -116,14 +125,14 @@ class ReportsScreenState extends State<ReportsScreen> {
               ]),
             ),
           if (overdueList.isNotEmpty) ...[
-            SectionTitle(context.t('r_overdue')),
+            SectionTitle(context.ts('r_overdue', side)),
             for (final c in overdueList) CustomerTile(customer: c, onTap: () => open(c)),
           ],
-          SectionTitle(context.t('r_top')),
+          SectionTitle(context.ts('r_top', side)),
           if (top.isEmpty)
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-              child: Text(context.t('r_none'), style: TextStyle(color: Theme.of(context).hintColor)),
+              child: Text(context.ts('r_none', side), style: TextStyle(color: Theme.of(context).hintColor)),
             )
           else
             for (final c in top) CustomerTile(customer: c, onTap: () => open(c)),
@@ -147,9 +156,10 @@ class _Net extends StatelessWidget {
 
 /// A month in another currency: one compact card, never mixed into the main totals.
 class _OtherCurrency extends StatelessWidget {
+  final Side side;
   final String currency;
   final MonthTotals totals;
-  const _OtherCurrency({required this.currency, required this.totals});
+  const _OtherCurrency({required this.side, required this.currency, required this.totals});
 
   @override
   Widget build(BuildContext context) {
@@ -160,8 +170,8 @@ class _OtherCurrency extends StatelessWidget {
         child: ListTile(
           key: Key('month-$currency'),
           title: Text(currencyOf(currency).name(app.lang), style: const TextStyle(fontWeight: FontWeight.w700)),
-          subtitle: Text('${context.t('r_given')}: ${app.amount(totals.given, currency)}\n'
-              '${context.t('r_collected')}: ${app.amount(totals.collected, currency)}'),
+          subtitle: Text('${context.ts('r_given', side)}: ${app.amount(totals.given, currency)}\n'
+              '${context.ts('r_collected', side)}: ${app.amount(totals.collected, currency)}'),
           isThreeLine: true,
           trailing: _Net(totals.net, currency: currency),
         ),

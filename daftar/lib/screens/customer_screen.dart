@@ -7,6 +7,7 @@ import '../core/theme.dart';
 import '../data/ledger_db.dart';
 import '../data/models.dart';
 import '../l10n/strings.dart';
+import '../services/alerts.dart';
 import '../services/store_prompts.dart';
 import '../state/app_state.dart';
 import '../state/ledger.dart';
@@ -101,9 +102,9 @@ class CustomerScreenState extends State<CustomerScreen> {
       context.tr('entry_saved', {'v': moneyOf(context, fresh.balanceIn(r.currency), r.currency)}),
       duration: const Duration(seconds: 6),
       action: SnackBarAction(
-        label: context.tr('send_customer'),
+        label: context.trs('send_customer', fresh.side),
         // The choice needs this page; from anywhere else the message goes straight to WhatsApp.
-        onPressed: () => mounted
+        onPressed: () => mounted && !(fresh.side.isSupplier && r.kind == EntryKind.credit)
             ? chooseHowToSend(
                 context,
                 text: () => sendToCustomer(app, fresh.phone, msg),
@@ -157,6 +158,57 @@ class CustomerScreenState extends State<CustomerScreen> {
     }
   }
 
+  Future<void> setDue() async {
+    final c = customer;
+    if (c == null) return;
+    final app = context.read<AppState>();
+    final ledger = context.read<Ledger>();
+    final picked = await showModalBottomSheet<DueChoice>(
+      context: context,
+      useSafeArea: true,
+      builder: (s) => SafeArea(
+        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
+            child: Text(s.tr('due_title', {'name': c.name}), style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w800)),
+          ),
+          for (final (v, icon, k) in [
+            (DueChoice.week, Icons.date_range_rounded, 'due_week'),
+            (DueChoice.month, Icons.calendar_month_rounded, 'due_month'),
+            (DueChoice.pick, Icons.event_rounded, 'due_pick'),
+            if (c.due != null) (DueChoice.none, Icons.event_busy_rounded, 'due_remove'),
+          ])
+            ListTile(key: Key('set-due-${v.name}'), leading: Icon(icon), title: Text(s.tr(k)), onTap: () => Navigator.pop(s, v)),
+          const SizedBox(height: 8),
+        ]),
+      ),
+    );
+    if (picked == null || !mounted) return;
+    final today = dayStart(DateTime.now());
+    DateTime? day;
+    switch (picked) {
+      case DueChoice.none:
+        break;
+      case DueChoice.week:
+        day = DateTime(today.year, today.month, today.day + 7);
+      case DueChoice.month:
+        day = DateTime(today.year, today.month + 1, today.day);
+      case DueChoice.pick:
+        final now = c.dueDate;
+        final d = await showDatePicker(
+          context: context,
+          initialDate: now != null && now.isAfter(today) ? now : DateTime(today.year, today.month, today.day + 14),
+          firstDate: today,
+          lastDate: DateTime(today.year + 3, 12, 31),
+        );
+        if (d == null) return;
+        day = dayStart(d);
+    }
+    await ledger.change((db) => db.setDue(c.id, day?.millisecondsSinceEpoch));
+    final note = day == null ? null : await dueNotice(app, day.millisecondsSinceEpoch);
+    toast(note ?? tx(app.lang, 'saved'));
+  }
+
   Future<void> editCustomer() async {
     final c = customer;
     if (c == null) return;
@@ -168,14 +220,14 @@ class CustomerScreenState extends State<CustomerScreen> {
     if (c == null) return;
     final ok = await confirm(
       context,
-      title: context.tr('delete_customer'),
+      title: context.trs('delete_customer', c.side),
       body: context.tr('delete_customer_q', {'name': c.name}),
       yes: context.tr('delete'),
       danger: true,
     );
     if (!ok || !mounted) return;
     final ledger = context.read<Ledger>();
-    final msg = context.tr('deleted_customer');
+    final msg = context.trs('deleted_customer', c.side);
     Navigator.of(context).pop();
     await ledger.change((db) => db.deleteCustomer(c.id));
     toast(msg);
@@ -199,7 +251,7 @@ class CustomerScreenState extends State<CustomerScreen> {
                 child: Row(children: [
                   Icon(Icons.delete_outline_rounded, color: AppColors.debt(c)),
                   const SizedBox(width: 12),
-                  Text(c.tr('delete_customer')),
+                  Text(c.trs('delete_customer', customer!.side)),
                 ]),
               ),
             ],
@@ -210,7 +262,7 @@ class CustomerScreenState extends State<CustomerScreen> {
         key: const Key('entries-list'),
         controller: _scroll,
         slivers: [
-          SliverToBoxAdapter(child: _Header(customer: c, onRemind: remind, onStatement: statement)),
+          SliverToBoxAdapter(child: _Header(customer: c, onRemind: remind, onStatement: statement, onDue: setDue)),
           SliverToBoxAdapter(
             child: Padding(
               padding: const EdgeInsets.fromLTRB(16, 4, 16, 6),
@@ -221,7 +273,7 @@ class CustomerScreenState extends State<CustomerScreen> {
                     style: FilledButton.styleFrom(backgroundColor: AppColors.debt(context), foregroundColor: Colors.white),
                     onPressed: () => addEntry(EntryKind.credit),
                     icon: const Icon(Icons.north_east_rounded),
-                    label: FittedBox(child: Text(context.t('gave'))),
+                    label: FittedBox(child: Text(context.ts('gave', c.side))),
                   ),
                 ),
                 const SizedBox(width: 10),
@@ -231,7 +283,7 @@ class CustomerScreenState extends State<CustomerScreen> {
                     style: FilledButton.styleFrom(backgroundColor: AppColors.pay(context), foregroundColor: Colors.white),
                     onPressed: () => addEntry(EntryKind.payment),
                     icon: const Icon(Icons.south_west_rounded),
-                    label: FittedBox(child: Text(context.t('got'))),
+                    label: FittedBox(child: Text(context.ts('got', c.side))),
                   ),
                 ),
               ]),
@@ -241,7 +293,7 @@ class CustomerScreenState extends State<CustomerScreen> {
             SliverToBoxAdapter(
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(32, 40, 32, 40),
-                child: Text(context.t('no_entries'), textAlign: TextAlign.center, style: TextStyle(color: Theme.of(context).hintColor, height: 1.6)),
+                child: Text(context.ts('no_entries', c.side), textAlign: TextAlign.center, style: TextStyle(color: Theme.of(context).hintColor, height: 1.6)),
               ),
             )
           else
@@ -252,7 +304,7 @@ class CustomerScreenState extends State<CustomerScreen> {
                 final newDay = i == 0 || dayStart(_lines[i - 1].entry.date) != dayStart(line.entry.date);
                 return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                   if (newDay) _DayHeader(line.entry.date),
-                  EntryTile(line: line, onTap: () => editEntry(line.entry)),
+                  EntryTile(line: line, side: c.side, onTap: () => editEntry(line.entry)),
                 ]);
               },
             ),
@@ -267,7 +319,8 @@ class _Header extends StatelessWidget {
   final Customer customer;
   final VoidCallback onRemind;
   final VoidCallback onStatement;
-  const _Header({required this.customer, required this.onRemind, required this.onStatement});
+  final VoidCallback onDue;
+  const _Header({required this.customer, required this.onRemind, required this.onStatement, required this.onDue});
 
   @override
   Widget build(BuildContext context) {
@@ -304,7 +357,7 @@ class _Header extends StatelessWidget {
                             weight: FontWeight.w800),
                         if (mixed) ...[
                           const SizedBox(width: 8),
-                          Text(context.t(v > 0 ? 'owes' : 'advance'), style: TextStyle(fontSize: 13, color: Theme.of(context).hintColor)),
+                          Text(context.ts(v > 0 ? 'owes' : 'advance', c.side), style: TextStyle(fontSize: 13, color: Theme.of(context).hintColor)),
                         ],
                       ]),
                     ),
@@ -337,8 +390,9 @@ class _Header extends StatelessWidget {
             ],
             const SizedBox(height: 12),
             Wrap(spacing: 8, runSpacing: 8, children: [
-              _Action(key: const Key('remind'), icon: Icons.chat_rounded, text: context.t('remind'), onTap: onRemind, color: const Color(0xFF1E8A57)),
+              if (!c.side.isSupplier) _Action(key: const Key('remind'), icon: Icons.chat_rounded, text: context.t('remind'), onTap: onRemind, color: const Color(0xFF1E8A57)),
               _Action(key: const Key('statement'), icon: Icons.receipt_long_rounded, text: context.t('statement'), onTap: onStatement),
+              if (c.owes) _Action(key: const Key('set-due'), icon: Icons.event_rounded, text: context.t(due == null ? 'due_set' : 'due_change'), onTap: onDue),
               if (c.phone.trim().isNotEmpty)
                 _Action(
                   key: const Key('call'),
@@ -384,13 +438,14 @@ class _DayHeader extends StatelessWidget {
 
 class EntryTile extends StatelessWidget {
   final EntryLine line;
+  final Side side;
   final VoidCallback onTap;
-  const EntryTile({super.key, required this.line, required this.onTap});
+  const EntryTile({super.key, required this.line, this.side = Side.customer, required this.onTap});
 
-  static String _title(BuildContext context, Entry e) {
+  String _title(BuildContext context, Entry e) {
     if (e.note.isNotEmpty) return e.note;
     final names = e.items.map((i) => i.name).where((n) => n.isNotEmpty).join(context.t('list_join'));
-    return names.isNotEmpty ? names : context.t(e.kind == EntryKind.credit ? 'credit_word' : 'payment_word');
+    return names.isNotEmpty ? names : context.ts(e.kind == EntryKind.credit ? 'credit_word' : 'payment_word', side);
   }
 
   @override

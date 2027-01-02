@@ -2,8 +2,19 @@
 /// a payment lowers it.
 enum EntryKind { credit, payment }
 
+/// Which half of the book an account is in. For a supplier everything is mirrored:
+/// a credit is what the shop bought without paying, a payment is what the shop paid,
+/// and a positive balance is what the shop owes them.
+enum Side {
+  customer,
+  supplier;
+
+  bool get isSupplier => this == supplier;
+}
+
 class Customer {
   final int id;
+  final Side side;
   final String name;
   final String phone;
   final String note;
@@ -26,6 +37,7 @@ class Customer {
 
   const Customer({
     required this.id,
+    this.side = Side.customer,
     required this.name,
     this.phone = '',
     this.note = '',
@@ -64,6 +76,7 @@ class Customer {
 
   factory Customer.fromRow(Map<String, Object?> r, [Map<String, int> others = const {}]) => Customer(
         id: r['id'] as int,
+        side: r['side'] == 1 ? Side.supplier : Side.customer,
         name: r['name'] as String,
         phone: (r['phone'] as String?) ?? '',
         note: (r['note'] as String?) ?? '',
@@ -76,7 +89,7 @@ class Customer {
       );
 
   Map<String, Object?> toJson() =>
-      {'id': id, 'name': name, 'phone': phone, 'note': note, 'created': created, 'last_at': lastAt, 'due': due, 'reminded': ?reminded};
+      {'id': id, if (side.isSupplier) 'side': 1, 'name': name, 'phone': phone, 'note': note, 'created': created, 'last_at': lastAt, 'due': due, 'reminded': ?reminded};
 }
 
 /// One line of an invoice. [qty] and [price] are thousandths, like every amount.

@@ -10,10 +10,13 @@ import '../state/ledger.dart';
 import '../widgets/common.dart';
 import '../widgets/currencies.dart';
 
-/// New customer (returns its id) or edit an existing one.
+/// New customer or supplier (returns its id), or edit an existing one.
 class CustomerForm extends StatefulWidget {
   final Customer? customer;
-  const CustomerForm({super.key, this.customer});
+  final Side _side;
+  const CustomerForm({super.key, this.customer, Side side = Side.customer}) : _side = side;
+
+  Side get side => customer?.side ?? _side;
 
   @override
   State<CustomerForm> createState() => CustomerFormState();
@@ -55,7 +58,7 @@ class CustomerFormState extends State<CustomerForm> {
     int? open;
     if (opening.text.trim().isNotEmpty) open = parseAmount(opening.text, decimals: app.decimalsOf(currency));
     setState(() {
-      nameError = n.isEmpty ? context.tr('name_needed') : null;
+      nameError = n.isEmpty ? context.trs('name_needed', widget.side) : null;
       openingError = opening.text.trim().isNotEmpty && open == null ? context.tr('amount_bad') : null;
     });
     if (nameError != null || openingError != null || saving) return;
@@ -71,7 +74,7 @@ class CustomerFormState extends State<CustomerForm> {
     }
     final first = open;
     final id = await ledger.change((db) async {
-      final id = await db.addCustomer(name: n, phone: phone.text, note: note.text);
+      final id = await db.addCustomer(side: widget.side, name: n, phone: phone.text, note: note.text);
       if (first != null) {
         await db.addEntry(
           customerId: id,
@@ -91,7 +94,7 @@ class CustomerFormState extends State<CustomerForm> {
   Widget build(BuildContext context) {
     final app = context.watch<AppState>();
     return Scaffold(
-      appBar: AppBar(title: Text(context.t(editing ? 'edit_customer' : 'new_customer'))),
+      appBar: AppBar(title: Text(context.ts(editing ? 'edit_customer' : 'new_customer', widget.side))),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
         children: [
@@ -103,7 +106,7 @@ class CustomerFormState extends State<CustomerForm> {
             textInputAction: TextInputAction.next,
             maxLength: 60,
             decoration: InputDecoration(
-              labelText: context.t('customer_name'),
+              labelText: context.ts('customer_name', widget.side),
               prefixIcon: const Icon(Icons.person_outline_rounded),
               errorText: nameError,
               counterText: '',
@@ -119,7 +122,7 @@ class CustomerFormState extends State<CustomerForm> {
             maxLength: 20,
             decoration: InputDecoration(
               labelText: context.t('phone'),
-              helperText: context.t('phone_help'),
+              helperText: context.ts('phone_help', widget.side),
               prefixIcon: const Icon(Icons.phone_iphone_rounded),
               counterText: '',
             ),
@@ -133,8 +136,8 @@ class CustomerFormState extends State<CustomerForm> {
               inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9٠-٩۰-۹.,٫٬]'))],
               textInputAction: TextInputAction.next,
               decoration: InputDecoration(
-                labelText: context.t('opening'),
-                helperText: context.t('opening_help'),
+                labelText: context.ts('opening', widget.side),
+                helperText: context.ts('opening_help', widget.side),
                 suffixText: app.symbolOf(currency),
                 errorText: openingError,
                 prefixIcon: const Icon(Icons.history_edu_rounded),
@@ -159,7 +162,7 @@ class CustomerFormState extends State<CustomerForm> {
             textInputAction: TextInputAction.done,
             onSubmitted: (_) => save(),
             decoration: InputDecoration(
-              labelText: context.t('customer_note'),
+              labelText: context.ts('customer_note', widget.side),
               prefixIcon: const Icon(Icons.sticky_note_2_outlined),
               counterText: '',
             ),

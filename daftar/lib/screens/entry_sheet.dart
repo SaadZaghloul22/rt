@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
@@ -6,6 +8,7 @@ import '../core/format.dart';
 import '../core/theme.dart';
 import '../data/models.dart';
 import '../l10n/strings.dart';
+import '../services/alerts.dart';
 import '../state/app_state.dart';
 import '../state/ledger.dart';
 import '../widgets/common.dart';
@@ -73,7 +76,7 @@ class EntrySheetState extends State<EntrySheet> {
   }
 
   Future<void> _loadUsual() async {
-    final list = await context.read<Ledger>().db.usualItems();
+    final list = await context.read<Ledger>().db.usualItems(side: widget.customer.side);
     if (mounted && list.isNotEmpty) setState(() => usual = list);
   }
 
@@ -165,6 +168,8 @@ class EntrySheetState extends State<EntrySheet> {
     };
   }
 
+  Side get side => widget.customer.side;
+
   Future<void> save() async {
     final d = _decimals;
     final lines = kind == EntryKind.credit ? rows.where((r) => !r.blank).toList() : const <ItemRow>[];
@@ -184,6 +189,7 @@ class EntrySheetState extends State<EntrySheet> {
     if (saving) return;
     setState(() => saving = true);
     final ledger = context.read<Ledger>();
+    final app = context.read<AppState>();
     final nav = Navigator.of(context);
     final e = widget.entry;
     Entry saved;
@@ -192,6 +198,7 @@ class EntrySheetState extends State<EntrySheet> {
       await ledger.change((db) => db.updateEntry(saved));
     } else {
       final now = DateTime.now().millisecondsSinceEpoch;
+      final day = kind == EntryKind.credit ? dueValue : null;
       final id = await ledger.change((db) => db.addEntry(
             customerId: widget.customer.id,
             kind: kind,
@@ -199,7 +206,7 @@ class EntrySheetState extends State<EntrySheet> {
             currency: currency,
             note: note.text,
             at: date.millisecondsSinceEpoch,
-            due: kind == EntryKind.credit ? dueValue : null,
+            due: day,
             now: now,
             items: items,
           ));
@@ -216,6 +223,8 @@ class EntrySheetState extends State<EntrySheet> {
       );
     }
     nav.pop(saved);
+    // The first payment day is when alerts start to make sense; the phone asks once.
+    if (kind == EntryKind.credit && e == null && dueValue != null && app.alerts == null) unawaited(allowAlerts(app));
   }
 
   Future<void> delete() async {
@@ -240,7 +249,7 @@ class EntrySheetState extends State<EntrySheet> {
     final c = widget.customer;
     final owed = c.balanceIn(currency);
     final listed = credit && rows.isNotEmpty;
-    final title = editing ? context.t('title_edit') : context.t(credit ? 'title_credit' : 'title_payment', {'name': c.name});
+    final title = editing ? context.t('title_edit') : context.ts(credit ? 'title_credit' : 'title_payment', side, {'name': c.name});
     return Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
       child: SingleChildScrollView(
@@ -251,7 +260,7 @@ class EntrySheetState extends State<EntrySheet> {
             const SizedBox(height: 12),
             SegmentedButton<EntryKind>(
               segments: [
-                ButtonSegment(value: EntryKind.credit, label: Text(context.t('credit_word')), icon: const Icon(Icons.north_east_rounded)),
+                ButtonSegment(value: EntryKind.credit, label: Text(context.ts('credit_word', side)), icon: const Icon(Icons.north_east_rounded)),
                 ButtonSegment(value: EntryKind.payment, label: Text(context.t('payment_word')), icon: const Icon(Icons.south_west_rounded)),
               ],
               selected: {kind},
@@ -342,7 +351,7 @@ class EntrySheetState extends State<EntrySheet> {
             onSubmitted: (_) => save(),
             decoration: InputDecoration(
               labelText: context.t('note'),
-              hintText: context.t(credit ? 'note_hint_credit' : 'note_hint_payment'),
+              hintText: context.ts(credit ? 'note_hint_credit' : 'note_hint_payment', side),
               counterText: '',
             ),
           ),
@@ -384,13 +393,16 @@ class EntrySheetState extends State<EntrySheet> {
                 onPressed: delete,
                 icon: Icon(Icons.delete_outline_rounded, color: AppColors.debt(context)),
               ),
-              const SizedBox(width: 8),
-              IconButton.outlined(
-                key: const Key('entry-invoice'),
-                tooltip: context.t(widget.entry!.kind == EntryKind.credit ? 'doc_invoice' : 'doc_receipt'),
-                onPressed: () => openInvoice(context, c, widget.entry!),
-                icon: const Icon(Icons.receipt_long_rounded),
-              ),
+              // The invoice of a purchase is the supplier's to write.
+              if (!side.isSupplier || widget.entry!.kind == EntryKind.payment) ...[
+                const SizedBox(width: 8),
+                IconButton.outlined(
+                  key: const Key('entry-invoice'),
+                  tooltip: context.ts(widget.entry!.kind == EntryKind.credit ? 'doc_invoice' : 'doc_receipt', side),
+                  onPressed: () => openInvoice(context, c, widget.entry!),
+                  icon: const Icon(Icons.receipt_long_rounded),
+                ),
+              ],
               const SizedBox(width: 12),
             ],
             Expanded(

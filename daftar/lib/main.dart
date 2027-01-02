@@ -13,6 +13,7 @@ import 'data/ledger_db.dart';
 import 'l10n/strings.dart';
 import 'screens/home_screen.dart';
 import 'screens/lock_screen.dart';
+import 'services/alerts.dart';
 import 'services/store_prompts.dart';
 import 'state/app_state.dart';
 import 'state/ledger.dart';
@@ -39,6 +40,7 @@ Future<void> main() async {
   final ledger = Ledger(await LedgerDb.open());
   await ledger.refresh();
   Ads.init(const AdIds('ca-app-pub-1982414703735990/5669018129', 'ca-app-pub-1982414703735990/3957636158'));
+  AlertsKeeper(app, ledger);
   runApp(DaftarRoot(app: app, ledger: ledger));
 }
 

@@ -20,6 +20,10 @@ class LedgerDb {
   /// refuse the file instead of adding dollars to riyals.
   static const backupFormat2 = 'daftar-backup-2';
 
+  /// Used once a book has suppliers, so an older version does not take them for customers.
+  static const backupFormat3 = 'daftar-backup-3';
+
+  static const _ofSide = 'customer_id IN (SELECT id FROM customers WHERE side = ?)';
   static const _signed = 'CASE kind WHEN 1 THEN amount ELSE -amount END';
   static const _owing =
       '(balance > 0 OR EXISTS (SELECT 1 FROM balances b WHERE b.customer_id = customers.id AND b.balance > 0))';
@@ -39,13 +43,15 @@ class LedgerDb {
             price INTEGER NOT NULL,
             PRIMARY KEY (entry_id, pos)) WITHOUT ROWID''';
 
+  static const _sideIndex = 'CREATE INDEX customers_side_last ON customers(side, last_at DESC)';
+
   static Future<LedgerDb> open({DatabaseFactory? factory, String? path}) async {
     final f = factory ?? databaseFactory;
     final file = path ?? p.join(await f.getDatabasesPath(), 'ledger.db');
     final db = await f.openDatabase(
       file,
       options: OpenDatabaseOptions(
-        version: 3,
+        version: 4,
         singleInstance: file != inMemoryDatabasePath,
         onConfigure: (db) => db.execute('PRAGMA foreign_keys = ON'),
         onCreate: (db, _) async {
@@ -60,7 +66,8 @@ class LedgerDb {
             created INTEGER NOT NULL,
             last_at INTEGER NOT NULL,
             due INTEGER,
-            reminded INTEGER)''');
+            reminded INTEGER,
+            side INTEGER NOT NULL DEFAULT 0)''');
           b.execute('''CREATE TABLE entries(
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             customer_id INTEGER NOT NULL REFERENCES customers(id) ON DELETE CASCADE,
@@ -77,6 +84,7 @@ class LedgerDb {
           b.execute('CREATE INDEX customers_last ON customers(last_at DESC)');
           b.execute('CREATE INDEX customers_balance ON customers(balance DESC)');
           b.execute('CREATE INDEX customers_name ON customers(name_key)');
+          b.execute(_sideIndex);
           await b.commit(noResult: true);
         },
         onUpgrade: (db, from, _) async {
@@ -90,6 +98,11 @@ class LedgerDb {
             await db.execute(_createItems);
             await db.execute('ALTER TABLE customers ADD COLUMN reminded INTEGER');
           }
+          // Version 4 adds suppliers; everyone recorded before is a customer.
+          if (from < 4) {
+            await db.execute('ALTER TABLE customers ADD COLUMN side INTEGER NOT NULL DEFAULT 0');
+            await db.execute(_sideIndex);
+          }
         },
       ),
     );
@@ -100,9 +113,10 @@ class LedgerDb {
 
   // ---------- customers ----------
 
-  Future<int> addCustomer({required String name, String phone = '', String note = '', int? now}) {
+  Future<int> addCustomer({Side side = Side.customer, required String name, String phone = '', String note = '', int? now}) {
     final t = now ?? DateTime.now().millisecondsSinceEpoch;
     return db.insert('customers', {
+      'side': side.index,
       'name': name.trim(),
       'name_key': searchKey(name),
       'phone': phone.trim(),
@@ -124,9 +138,13 @@ class LedgerDb {
   Future<void> markReminded(int id, [DateTime? at]) =>
       db.update('customers', {'reminded': (at ?? DateTime.now()).millisecondsSinceEpoch}, where: 'id = ?', whereArgs: [id]);
 
-  /// Everyone with a phone number, for the owner's address book and messages to all.
+  /// Everyone with a payment day and something still to pay, customers and suppliers, the nearest day first.
+  Future<List<Customer>> withDue({int limit = 300}) async =>
+      _withOthers(await db.query('customers', where: 'due IS NOT NULL AND $_owing', orderBy: 'due ASC, id ASC', limit: limit));
+
+  /// Customers with a phone number, for the owner's address book and messages to all.
   Future<List<Customer>> customersWithPhone() async {
-    final rows = await db.query('customers', where: "trim(phone) != ''", orderBy: 'name_key ASC, id ASC');
+    final rows = await db.query('customers', where: "side = 0 AND trim(phone) != ''", orderBy: 'name_key ASC, id ASC');
     return _withOthers(rows);
   }
 
@@ -155,9 +173,9 @@ class LedgerDb {
     return [for (final x in r) x['currency'] as String];
   }
 
-  (String, List<Object?>) _where(CustomerFilter filter, String query, int todayStart) {
-    final parts = <String>[];
-    final args = <Object?>[];
+  (String, List<Object?>) _where(Side side, CustomerFilter filter, String query, int todayStart) {
+    final parts = <String>['side = ?'];
+    final args = <Object?>[side.index];
     switch (filter) {
       case CustomerFilter.all:
         break;
@@ -181,10 +199,11 @@ class LedgerDb {
         args.add(like);
       }
     }
-    return (parts.isEmpty ? '' : parts.join(' AND '), args);
+    return (parts.join(' AND '), args);
   }
 
   Future<List<Customer>> customers({
+    Side side = Side.customer,
     CustomerFilter filter = CustomerFilter.all,
     CustomerSort sort = CustomerSort.recent,
     String query = '',
@@ -193,7 +212,7 @@ class LedgerDb {
     DateTime? now,
   }) async {
     final today = dayStart(now ?? DateTime.now()).millisecondsSinceEpoch;
-    final (where, args) = _where(filter, query, today);
+    final (where, args) = _where(side, filter, query, today);
     final order = switch (sort) {
       CustomerSort.recent => 'last_at DESC, id DESC',
       CustomerSort.highest =>
@@ -202,8 +221,8 @@ class LedgerDb {
     };
     final rows = await db.query(
       'customers',
-      where: where.isEmpty ? null : where,
-      whereArgs: args.isEmpty ? null : args,
+      where: where,
+      whereArgs: args,
       orderBy: order,
       limit: limit,
       offset: offset,
@@ -211,10 +230,10 @@ class LedgerDb {
     return _withOthers(rows);
   }
 
-  Future<int> countCustomers({CustomerFilter filter = CustomerFilter.all, String query = '', DateTime? now}) async {
+  Future<int> countCustomers({Side side = Side.customer, CustomerFilter filter = CustomerFilter.all, String query = '', DateTime? now}) async {
     final today = dayStart(now ?? DateTime.now()).millisecondsSinceEpoch;
-    final (where, args) = _where(filter, query, today);
-    final r = await db.rawQuery('SELECT COUNT(*) AS n FROM customers${where.isEmpty ? '' : ' WHERE $where'}', args);
+    final (where, args) = _where(side, filter, query, today);
+    final r = await db.rawQuery('SELECT COUNT(*) AS n FROM customers WHERE $where', args);
     return (r.first['n'] as int?) ?? 0;
   }
 
@@ -281,10 +300,11 @@ class LedgerDb {
     return [for (final r in rows) Entry.fromRow(r, items[r['id'] as int] ?? const [])];
   }
 
-  /// Things sold before, most often first, each with its latest price.
-  Future<List<Item>> usualItems({int limit = 12}) async {
+  /// Things sold (or bought from suppliers) before, most often first, each with its latest price.
+  Future<List<Item>> usualItems({Side side = Side.customer, int limit = 12}) async {
     final rows = await db.rawQuery('''SELECT name, COUNT(*) AS n, MAX(entry_id) AS last FROM items
-        WHERE name != '' GROUP BY name ORDER BY n DESC, last DESC LIMIT ?''', [limit]);
+        WHERE name != '' AND entry_id IN (SELECT id FROM entries WHERE $_ofSide)
+        GROUP BY name ORDER BY n DESC, last DESC LIMIT ?''', [side.index, limit]);
     if (rows.isEmpty) return [];
     final prices = <String, int>{};
     for (final r in await db.rawQuery(
@@ -394,17 +414,17 @@ class LedgerDb {
   // ---------- totals ----------
 
   /// Totals of a month by currency code; currencies without entries that month are absent.
-  Future<Map<String, MonthTotals>> monthTotals(DateTime month) async {
+  Future<Map<String, MonthTotals>> monthTotals(DateTime month, {Side side = Side.customer}) async {
     final from = DateTime(month.year, month.month).millisecondsSinceEpoch;
     final to = DateTime(month.year, month.month + 1).millisecondsSinceEpoch;
     final rows = await db.rawQuery(
-      'SELECT currency, SUM(CASE kind WHEN 1 THEN amount ELSE 0 END) AS g, SUM(CASE kind WHEN 2 THEN amount ELSE 0 END) AS c, COUNT(*) AS n FROM entries WHERE at >= ? AND at < ? GROUP BY currency ORDER BY currency',
-      [from, to],
+      'SELECT currency, SUM(CASE kind WHEN 1 THEN amount ELSE 0 END) AS g, SUM(CASE kind WHEN 2 THEN amount ELSE 0 END) AS c, COUNT(*) AS n FROM entries WHERE at >= ? AND at < ? AND $_ofSide GROUP BY currency ORDER BY currency',
+      [from, to, side.index],
     );
     return {for (final r in rows) r['currency'] as String: MonthTotals(r['g'] as int, r['c'] as int, r['n'] as int)};
   }
 
-  Future<LedgerSummary> summary({DateTime? now}) async {
+  Future<LedgerSummary> summary({Side side = Side.customer, DateTime? now}) async {
     final t = now ?? DateTime.now();
     final today = dayStart(t).millisecondsSinceEpoch;
     final r = await db.rawQuery('''SELECT
@@ -413,12 +433,12 @@ class LedgerDb {
         COUNT(*) AS n,
         COALESCE(SUM(CASE WHEN $_owing THEN 1 ELSE 0 END), 0) AS owing,
         COALESCE(SUM(CASE WHEN due IS NOT NULL AND due < ? AND $_owing THEN 1 ELSE 0 END), 0) AS late
-      FROM customers''', [today]);
+      FROM customers WHERE side = ?''', [today, side.index]);
     final bs = await db.rawQuery('''SELECT currency,
         SUM(CASE WHEN balance > 0 THEN balance ELSE 0 END) AS owed,
         SUM(CASE WHEN balance < 0 THEN -balance ELSE 0 END) AS adv
-      FROM balances GROUP BY currency ORDER BY currency''');
-    final m = await monthTotals(t);
+      FROM balances WHERE $_ofSide GROUP BY currency ORDER BY currency''', [side.index]);
+    final m = await monthTotals(t, side: side);
     final own = m[''] ?? const MonthTotals();
     final x = r.first;
     return LedgerSummary(
@@ -448,8 +468,12 @@ class LedgerDb {
     final es = await db.query('entries', orderBy: 'id ASC');
     final items = await db.query('items', orderBy: 'entry_id ASC, pos ASC');
     return {
-      'format': es.any((r) => (r['currency'] as String).isNotEmpty) ? backupFormat2 : backupFormat,
-      'version': 2,
+      'format': cs.any((r) => r['side'] == 1)
+          ? backupFormat3
+          : es.any((r) => (r['currency'] as String).isNotEmpty)
+              ? backupFormat2
+              : backupFormat,
+      'version': 3,
       'at': (now ?? DateTime.now()).toIso8601String(),
       'country': ?country,
       'currencies': currencies,
@@ -461,7 +485,7 @@ class LedgerDb {
 
   /// Checks a backup and returns (customers, entries), or null when it is not a usable backup.
   static (int, int)? inspect(Object? data) {
-    if (data is! Map || (data['format'] != backupFormat && data['format'] != backupFormat2)) return null;
+    if (data is! Map || !const {backupFormat, backupFormat2, backupFormat3}.contains(data['format'])) return null;
     final cs = data['customers'];
     final es = data['entries'];
     if (cs is! List || es is! List) return null;
@@ -469,6 +493,7 @@ class LedgerDb {
     for (final c in cs) {
       if (c is! Map || c['id'] is! int || c['name'] is! String || (c['name'] as String).trim().isEmpty) return null;
       if (c['created'] is! int || c['last_at'] is! int) return null;
+      if (c['side'] != null && c['side'] != 0 && c['side'] != 1) return null;
       ids.add(c['id'] as int);
     }
     for (final e in es) {
@@ -502,6 +527,7 @@ class LedgerDb {
         final name = (c['name'] as String).trim();
         b.insert('customers', {
           'id': c['id'],
+          'side': c['side'] == 1 ? 1 : 0,
           'name': name,
           'name_key': searchKey(name),
           'phone': (c['phone'] as String?) ?? '',

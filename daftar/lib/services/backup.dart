@@ -67,7 +67,7 @@ class Backup {
       return;
     }
     if (!context.mounted) return;
-    final current = ledger.summary.customers;
+    final current = ledger.summary.customers + ledger.suppliers.customers;
     final ok = await confirm(
       context,
       title: tx(app.lang, 'restore'),

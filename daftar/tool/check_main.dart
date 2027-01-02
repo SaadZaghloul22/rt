@@ -5,6 +5,7 @@ import 'package:daftar/core/format.dart';
 import 'package:daftar/data/ledger_db.dart';
 import 'package:daftar/data/models.dart';
 import 'package:daftar/main.dart';
+import 'package:daftar/services/alerts.dart';
 import 'package:daftar/services/documents.dart';
 import 'package:daftar/services/messages.dart';
 import 'package:daftar/services/phone.dart';
@@ -57,6 +58,18 @@ Future<void> main() async {
     t.reset();
     final big = await long.pdf();
     print('CHECK long pages=${long.pageCount} bytes=${big.length} ms=${t.elapsedMilliseconds}');
+    final supplier = await db.addCustomer(side: Side.supplier, name: 'مؤسسة النور');
+    await db.addEntry(customerId: supplier, kind: EntryKind.credit, amount: 750 * unit, at: now.millisecondsSinceEpoch, due: DateTime(now.year, now.month, now.day + 5).millisecondsSinceEpoch);
+    await ledger.refresh();
+    print('CHECK allowed=${await allowAlerts(app)}');
+    final keeper = AlertsKeeper(app, ledger);
+    await Future<void>.delayed(const Duration(seconds: 3));
+    final plan = planAlerts(await db.withDue(), docs.msgs, now: DateTime.now(), minutes: app.alertAt);
+    print('CHECK alerts plan=${plan.length}');
+    // one that comes now, to see it in the phone's own list
+    final soon = DateTime.now().add(const Duration(minutes: 2));
+    await alertsPhone.schedule([(at: DateTime(soon.year, soon.month, soon.day, soon.hour, soon.minute), title: plan.first.title, body: plan.first.body), ...plan], 'مواعيد السداد');
+    keeper.dispose();
     print('CHECK whatsapps ${await Phone.whatsapps()}');
     final path = await Phone.writeContacts(await db.customersWithPhone(), (c) => '+${waNumber(c.phone, '966')}');
     await Future<void>.delayed(const Duration(seconds: 2));

@@ -10,6 +10,7 @@ adb install -r -g t.apk; adb logcat -c
 adb shell monkey -p $A -c android.intent.category.LAUNCHER 1 > /dev/null 2>&1
 for i in $(seq 1 40); do sleep 4; adb logcat -d | grep -q "CHECK end" && break; done
 sleep 6
+adb shell dumpsys alarm | grep -E "RTC_WAKEUP.*$A|tag=.*walarm.*$A" | head -20 > $S/alarms.txt
 adb logcat -d | grep "CHECK " | sed 's/.*CHECK/CHECK/' | tee $S/log.txt
 adb logcat -d | grep -E "FATAL|AndroidRuntime|E flutter" | tail -40 > $S/errors.txt
 adb shell dumpsys activity activities | grep -E "topResumedActivity|mResumedActivity" | head -3 > $S/top.txt; cat $S/top.txt
@@ -20,7 +21,13 @@ adb pull /sdcard/Android/data/$A/files/invoice.pdf $S/device_invoice.pdf; adb pu
 B=$(grep -oE 'text="(OK|Import|IMPORT|Save|Device)"[^>]*bounds="\[[0-9]+,[0-9]+\]\[[0-9]+,[0-9]+\]"' $S/ui.xml | head -1 | grep -oE '\[[0-9]+,[0-9]+\]\[[0-9]+,[0-9]+\]' | tr '][,' '   ')
 if [ -n "$B" ]; then set -- $B; adb shell input tap $((($1+$3)/2)) $((($2+$4)/2)); sleep 12; adb exec-out screencap -p > $S/contacts2.png; fi
 adb shell content query --uri content://com.android.contacts/data/phones --projection display_name:data1 > $S/saved.txt 2>&1; cat $S/saved.txt
+# The alert that was set two minutes ahead (Android may hold an inexact one back: move the clock past it).
+for i in $(seq 1 30); do sleep 10; adb shell dumpsys notification --noredact > $S/note_all.txt; grep -q "pkg=$A" $S/note_all.txt && break; done
+grep -A40 "pkg=$A" $S/note_all.txt | grep -E "pkg=|android.title|android.text|channel" | head -12 > $S/note.txt; rm -f $S/note_all.txt; cat $S/note.txt
+adb shell cmd statusbar expand-notifications; sleep 2; adb exec-out screencap -p > $S/note.png; adb shell cmd statusbar collapse
 {
+grep -q "CHECK allowed=true" $S/log.txt && grep -q "CHECK alerts plan=3" $S/log.txt && [ "$(grep -c "$A" $S/alarms.txt)" -ge 3 ] && echo "alerts=ok" || echo "alerts=fail"
+grep -q "android.title" $S/note.txt && echo "shown=ok" || echo "shown=fail"
 grep -q "CHECK pdf bytes=" $S/log.txt && echo "pdf=ok" || echo "pdf=fail"
 grep -q "CHECK long pages=" $S/log.txt && echo "long=ok" || echo "long=fail"
 grep -q "CHECK contacts opened=true" $S/log.txt && echo "contacts=ok" || echo "contacts=fail"

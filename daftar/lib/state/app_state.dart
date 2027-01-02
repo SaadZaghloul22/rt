@@ -22,6 +22,8 @@ class AppState extends ChangeNotifier {
         template = prefs.getString('template') ?? '',
         _extras = prefs.getStringList('currencies') ?? const [],
         _pin = prefs.getString('pin') ?? '',
+        alerts = prefs.getBool('alerts'),
+        alertAt = prefs.getInt('alert_at') ?? 9 * 60,
         lastBackup = DateTime.tryParse(prefs.getString('backup_at') ?? '');
 
   String lang;
@@ -38,6 +40,12 @@ class AppState extends ChangeNotifier {
   /// The owner's own reminder text; empty means the default text of the current language.
   String template;
   DateTime? lastBackup;
+
+  /// Alerts about payment days: null until the owner was asked.
+  bool? alerts;
+
+  /// When they come, in minutes after midnight.
+  int alertAt;
   String _pin;
   List<String> _extras;
 
@@ -109,6 +117,18 @@ class AppState extends ChangeNotifier {
   Future<void> setTemplate(String v) async {
     template = v.trim();
     await prefs.setString('template', template);
+    notifyListeners();
+  }
+
+  Future<void> setAlerts(bool v) async {
+    alerts = v;
+    await prefs.setBool('alerts', v);
+    notifyListeners();
+  }
+
+  Future<void> setAlertAt(int minutes) async {
+    alertAt = minutes;
+    await prefs.setInt('alert_at', minutes);
     notifyListeners();
   }
 

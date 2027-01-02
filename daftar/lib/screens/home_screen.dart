@@ -30,6 +30,7 @@ class HomeScreenState extends State<HomeScreen> {
   final _search = TextEditingController();
   final _scroll = ScrollController();
   Timer? _debounce;
+  Side side = Side.customer;
   CustomerFilter filter = CustomerFilter.all;
   CustomerSort sort = CustomerSort.recent;
   List<Customer> _items = [];
@@ -70,7 +71,7 @@ class HomeScreenState extends State<HomeScreen> {
     final token = ++_token;
     final db = context.read<Ledger>().db;
     final want = _items.length < LedgerDb.pageSize ? LedgerDb.pageSize : _items.length;
-    final rows = await db.customers(filter: filter, sort: sort, query: _search.text, limit: want);
+    final rows = await db.customers(side: side, filter: filter, sort: sort, query: _search.text, limit: want);
     if (!mounted || token != _token) return;
     setState(() {
       _items = rows;
@@ -83,13 +84,25 @@ class HomeScreenState extends State<HomeScreen> {
     if (_loading || !_more || !_loaded) return;
     _loading = true;
     final token = _token;
-    final rows = await context.read<Ledger>().db.customers(filter: filter, sort: sort, query: _search.text, offset: _items.length);
+    final rows = await context.read<Ledger>().db.customers(side: side, filter: filter, sort: sort, query: _search.text, offset: _items.length);
     _loading = false;
     if (!mounted || token != _token) return;
     setState(() {
       _items = [..._items, ...rows];
       _more = rows.length >= LedgerDb.pageSize;
     });
+  }
+
+  void setSide(Side s) {
+    if (s == side) return;
+    _search.clear();
+    setState(() {
+      side = s;
+      filter = CustomerFilter.all;
+      _items = [];
+    });
+    if (_scroll.hasClients) _scroll.jumpTo(0);
+    _reload();
   }
 
   void setFilter(CustomerFilter f) {
@@ -109,7 +122,7 @@ class HomeScreenState extends State<HomeScreen> {
   }
 
   Future<void> addCustomer() async {
-    final id = await Navigator.of(context).push<int>(MaterialPageRoute(builder: (_) => const CustomerForm()));
+    final id = await Navigator.of(context).push<int>(MaterialPageRoute(builder: (_) => CustomerForm(side: side)));
     if (id != null && mounted) openCustomer(id);
   }
 
@@ -122,13 +135,13 @@ class HomeScreenState extends State<HomeScreen> {
   Widget build(BuildContext context) {
     final app = context.watch<AppState>();
     final ledger = context.watch<Ledger>();
-    final s = ledger.summary;
+    final s = ledger.of(side);
     final empty = s.customers == 0;
     return Scaffold(
       appBar: AppBar(
         title: Text(app.shop.isEmpty ? context.t('app') : app.shop, maxLines: 1, overflow: TextOverflow.ellipsis),
         actions: [
-          if (!empty)
+          if (!empty && !side.isSupplier)
             IconButton(
               key: const Key('bulk-btn'),
               tooltip: context.t('bulk'),
@@ -139,7 +152,7 @@ class HomeScreenState extends State<HomeScreen> {
             key: const Key('reports-btn'),
             tooltip: context.t('reports'),
             icon: const Icon(Icons.insights_outlined),
-            onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ReportsScreen())),
+            onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => ReportsScreen(side: side))),
           ),
           IconButton(
             key: const Key('settings-btn'),
@@ -155,19 +168,20 @@ class HomeScreenState extends State<HomeScreen> {
               key: const Key('add-customer'),
               onPressed: addCustomer,
               icon: const Icon(Icons.person_add_alt_1_rounded),
-              label: Text(context.t('new_customer')),
+              label: Text(context.ts('new_customer', side)),
             ),
       body: !_loaded
           ? const SizedBox.shrink()
           : empty
-              ? _Empty(onAdd: addCustomer)
+              ? Column(children: [SideSwitch(side: side, onChanged: setSide), Expanded(child: _Empty(side: side, onAdd: addCustomer))])
               : RefreshIndicator(
                   onRefresh: () => context.read<Ledger>().refresh(),
                   child: CustomScrollView(
                     key: const Key('home-list'),
                     controller: _scroll,
                     slivers: [
-                      SliverToBoxAdapter(child: _SummaryCard(summary: s, onTap: setFilter)),
+                      SliverToBoxAdapter(child: SideSwitch(side: side, onChanged: setSide)),
+                      SliverToBoxAdapter(child: _SummaryCard(side: side, summary: s, other: ledger.of(side.isSupplier ? Side.customer : Side.supplier), onTap: setFilter)),
                       const SliverToBoxAdapter(child: _BackupNudge()),
                       SliverToBoxAdapter(
                         // One card at a time: the rating first, the question once that is done.
@@ -180,7 +194,7 @@ class HomeScreenState extends State<HomeScreen> {
                       ),
                       SliverToBoxAdapter(child: _searchBar(context)),
                       SliverToBoxAdapter(child: _filters(context, s)),
-                      if ((filter == CustomerFilter.owing || filter == CustomerFilter.overdue) && _items.isNotEmpty)
+                      if (!side.isSupplier && (filter == CustomerFilter.owing || filter == CustomerFilter.overdue) && _items.isNotEmpty)
                         SliverToBoxAdapter(
                           child: Padding(
                             padding: const EdgeInsets.fromLTRB(16, 2, 16, 6),
@@ -196,7 +210,7 @@ class HomeScreenState extends State<HomeScreen> {
                         SliverToBoxAdapter(
                           child: Padding(
                             padding: const EdgeInsets.all(40),
-                            child: Text(context.t('no_results'), textAlign: TextAlign.center, style: TextStyle(color: Theme.of(context).hintColor)),
+                            child: Text(context.ts('no_results', side), textAlign: TextAlign.center, style: TextStyle(color: Theme.of(context).hintColor)),
                           ),
                         )
                       else
@@ -277,7 +291,7 @@ class HomeScreenState extends State<HomeScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 4),
               child: ChoiceChip(
                 key: Key('filter-${f.name}'),
-                label: Text('${context.t(k)}  $n'),
+                label: Text('${context.ts(k, side)}  $n'),
                 selected: filter == f,
                 onSelected: (_) => setFilter(f),
               ),
@@ -289,9 +303,16 @@ class HomeScreenState extends State<HomeScreen> {
 }
 
 class _SummaryCard extends StatelessWidget {
+  String _net(BuildContext context) {
+    final v = side.isSupplier ? other.owed - summary.owed : summary.owed - other.owed;
+    return '${v < 0 ? '−' : ''}${moneyOf(context, v.abs())}';
+  }
+
+  final Side side;
   final LedgerSummary summary;
+  final LedgerSummary other; // the other half of the book
   final ValueChanged<CustomerFilter> onTap;
-  const _SummaryCard({required this.summary, required this.onTap});
+  const _SummaryCard({required this.side, required this.summary, required this.other, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -307,15 +328,15 @@ class _SummaryCard extends StatelessWidget {
       child: Container(
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(22),
-          gradient: const LinearGradient(
+          gradient: LinearGradient(
             begin: AlignmentDirectional.topStart,
             end: AlignmentDirectional.bottomEnd,
-            colors: [Color(0xFF2A63A8), AppColors.inkDeep],
+            colors: side.isSupplier ? const [Color(0xFF9A5230), Color(0xFF4E2413)] : const [Color(0xFF2A63A8), AppColors.inkDeep],
           ),
         ),
         padding: const EdgeInsets.fromLTRB(20, 18, 20, 16),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(context.t('home_owed'), style: TextStyle(color: white70, fontSize: 14, fontWeight: FontWeight.w600)),
+          Text(context.ts('home_owed', side), style: TextStyle(color: white70, fontSize: 14, fontWeight: FontWeight.w600)),
           const SizedBox(height: 2),
           FittedBox(
             fit: BoxFit.scaleDown,
@@ -332,7 +353,7 @@ class _SummaryCard extends StatelessWidget {
           Wrap(spacing: 8, runSpacing: 8, children: [
             _Pill(
               icon: Icons.people_alt_rounded,
-              text: context.t('home_owing', {'n': s.owing}),
+              text: context.ts('home_owing', side, {'n': s.owing}),
               onTap: () => onTap(CustomerFilter.owing),
             ),
             if (s.overdue > 0)
@@ -347,18 +368,29 @@ class _SummaryCard extends StatelessWidget {
           Container(height: 1, color: Colors.white.withValues(alpha: .16)),
           const SizedBox(height: 10),
           Row(children: [
-            Icon(Icons.south_west_rounded, size: 18, color: AppColors.amber.withValues(alpha: .95)),
+            Icon(side.isSupplier ? Icons.north_east_rounded : Icons.south_west_rounded, size: 18, color: AppColors.amber.withValues(alpha: .95)),
             const SizedBox(width: 6),
-            Expanded(child: Text(context.t('home_month'), style: TextStyle(color: white70, fontSize: 13.5))),
+            Expanded(child: Text(context.ts('home_month', side), style: TextStyle(color: white70, fontSize: 13.5))),
             Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
               Money(s.monthCollected, size: 15, color: Colors.white),
               for (final o in s.others.entries)
                 if (o.value.monthCollected > 0) Money(o.value.monthCollected, currency: o.key, size: 15, color: Colors.white),
             ]),
           ]),
+          // Only the shop's own currency: amounts in different currencies are never added together.
+          if (s.owed > 0 && other.owed > 0) ...[
+            const SizedBox(height: 8),
+            Row(children: [
+              Icon(Icons.balance_rounded, size: 18, color: AppColors.amber.withValues(alpha: .95)),
+              const SizedBox(width: 6),
+              Expanded(child: Text(context.t('home_net'), style: TextStyle(color: white70, fontSize: 13.5))),
+              const SizedBox(width: 8),
+              Text(_net(context), key: const Key('net'), style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w800)),
+            ]),
+          ],
           if (advance.isNotEmpty) ...[
             const SizedBox(height: 4),
-            Text(context.t('home_advance', {'v': advance.join(context.t('and_join'))}), style: TextStyle(color: white70, fontSize: 12.5)),
+            Text(context.ts('home_advance', side, {'v': advance.join(context.t('and_join'))}), style: TextStyle(color: white70, fontSize: 12.5)),
           ],
         ]),
       ),
@@ -444,8 +476,9 @@ class CustomerTile extends StatelessWidget {
 }
 
 class _Empty extends StatelessWidget {
+  final Side side;
   final VoidCallback onAdd;
-  const _Empty({required this.onAdd});
+  const _Empty({required this.side, required this.onAdd});
 
   @override
   Widget build(BuildContext context) {
@@ -458,18 +491,18 @@ class _Empty extends StatelessWidget {
             width: 112,
             height: 112,
             decoration: BoxDecoration(color: scheme.primary.withValues(alpha: .1), shape: BoxShape.circle),
-            child: Icon(Icons.menu_book_rounded, size: 56, color: scheme.primary),
+            child: Icon(side.isSupplier ? Icons.local_shipping_rounded : Icons.menu_book_rounded, size: 56, color: scheme.primary),
           ),
           const SizedBox(height: 22),
-          Text(context.t('empty_title'), style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800)),
+          Text(context.ts('empty_title', side), style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800)),
           const SizedBox(height: 8),
-          Text(context.t('empty_body'), textAlign: TextAlign.center, style: TextStyle(fontSize: 15, color: Theme.of(context).hintColor, height: 1.6)),
+          Text(context.ts('empty_body', side), textAlign: TextAlign.center, style: TextStyle(fontSize: 15, color: Theme.of(context).hintColor, height: 1.6)),
           const SizedBox(height: 24),
           FilledButton.icon(
             key: const Key('add-first'),
             onPressed: onAdd,
             icon: const Icon(Icons.person_add_alt_1_rounded),
-            label: Text(context.t('new_customer')),
+            label: Text(context.ts('new_customer', side)),
           ),
           const SizedBox(height: 12),
           Text(context.t('privacy_note'), textAlign: TextAlign.center, style: TextStyle(fontSize: 12.5, color: Theme.of(context).hintColor)),
@@ -485,10 +518,11 @@ class _BackupNudge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final app = context.watch<AppState>();
-    final s = context.watch<Ledger>().summary;
+    final ledger = context.watch<Ledger>();
+    final accounts = ledger.summary.customers + ledger.suppliers.customers;
     final age = app.backupAge();
-    // Ask once there is something worth keeping: a few customers, and no backup in a week.
-    if (s.customers < 3 || (age != null && age < 7)) return const SizedBox.shrink();
+    // Ask once there is something worth keeping: a few accounts, and no backup in a week.
+    if (accounts < 3 || (age != null && age < 7)) return const SizedBox.shrink();
     final text = age == null ? context.t('backup_nudge_never') : context.t('backup_nudge', {'n': age});
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),

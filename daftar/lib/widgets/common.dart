@@ -73,7 +73,40 @@ class Money extends StatelessWidget {
 String moneyOf(BuildContext context, int v, [String currency = '']) => context.read<AppState>().amount(v, currency);
 
 /// The word next to a balance: owes, in credit or settled.
-String standing(BuildContext context, Customer c) => context.t(c.owes ? 'owes' : (c.inCredit ? 'advance' : 'settled'));
+String standing(BuildContext context, Customer c) => context.ts(c.owes ? 'owes' : (c.inCredit ? 'advance' : 'settled'), c.side);
+
+/// Texts that read differently for suppliers.
+extension SidedText on BuildContext {
+  String ts(String key, Side side, [Map<String, Object?> args = const {}]) => t(sided(key, side.isSupplier), args);
+
+  /// For callbacks.
+  String trs(String key, Side side, [Map<String, Object?> args = const {}]) => tr(sided(key, side.isSupplier), args);
+}
+
+/// The two halves of the book.
+class SideSwitch extends StatelessWidget {
+  final Side side;
+  final ValueChanged<Side> onChanged;
+  const SideSwitch({super.key, required this.side, required this.onChanged});
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.fromLTRB(16, 6, 16, 6),
+        child: SizedBox(
+          width: double.infinity,
+          child: SegmentedButton<Side>(
+            key: const Key('side'),
+            showSelectedIcon: false,
+            segments: [
+              for (final (s, k) in const [(Side.customer, 'side_customers'), (Side.supplier, 'side_suppliers')])
+                ButtonSegment(value: s, label: FittedBox(fit: BoxFit.scaleDown, child: Text(context.t(k), key: Key(k)))),
+            ],
+            selected: {side},
+            onSelectionChanged: (v) => onChanged(v.first),
+          ),
+        ),
+      );
+}
 
 class Avatar extends StatelessWidget {
   final String name;

@@ -11,8 +11,14 @@ class Ledger extends ChangeNotifier {
   int revision = 0;
   LedgerSummary summary = const LedgerSummary();
 
+  /// The same totals for suppliers: what the shop owes.
+  LedgerSummary suppliers = const LedgerSummary();
+
+  LedgerSummary of(Side side) => side.isSupplier ? suppliers : summary;
+
   Future<void> refresh() async {
     summary = await db.summary();
+    suppliers = await db.summary(side: Side.supplier);
     revision++;
     notifyListeners();
   }

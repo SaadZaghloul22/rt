@@ -18,6 +18,9 @@ class Documents {
   String get _lang => msgs.lang;
   String _t(String k, [Map<String, Object?> a = const {}]) => tx(_lang, k, a);
 
+  /// The wording for this account, which differs for suppliers.
+  String _s(Customer c, String k) => _t(sided(k, c.side.isSupplier));
+
   /// The most entries a statement prints; older ones are carried in the opening balance.
   static const maxStatement = 400;
 
@@ -45,10 +48,10 @@ class Documents {
     final credit = e.kind == EntryKind.credit;
     final color = credit ? AppColors.ink : AppColors.paid;
     final d = msgs.decimalsOf(e.currency);
-    final title = _t(credit ? 'doc_invoice' : 'doc_receipt');
+    final title = _s(c, credit ? 'doc_invoice' : 'doc_receipt');
     final p = _paper('$title ${e.id}')..banner(msgs.shopName, small: shopInfo.trim(), color: color);
     p.pair([
-      ..._customerBlock(c, _t(credit ? 'doc_to' : 'doc_from')),
+      ..._customerBlock(c, _s(c, credit ? 'doc_to' : 'doc_from')),
     ], [
       (title, 22, FontWeight.w800, color),
       (_t('doc_no', {'n': e.id}), 12.5, FontWeight.w600, null),
@@ -91,9 +94,9 @@ class Documents {
     }
     final before = after - e.signed;
     p.totals([
-      (_t(credit ? 'doc_total' : 'doc_received'), msgs.m(e.amount, e.currency), true),
-      if (before != 0) (_t(before > 0 ? 'doc_before' : 'doc_before_credit'), msgs.m(before, e.currency), false),
-      if (after == 0) (_t('doc_after'), _t('settled'), false) else (_t(after > 0 ? 'doc_after' : 'doc_after_credit'), msgs.m(after, e.currency), false),
+      (_s(c, credit ? 'doc_total' : 'doc_received'), msgs.m(e.amount, e.currency), true),
+      if (before != 0) (_s(c, before > 0 ? 'doc_before' : 'doc_before_credit'), msgs.m(before, e.currency), false),
+      if (after == 0) (_s(c, 'doc_after'), _t('settled'), false) else (_s(c, after > 0 ? 'doc_after' : 'doc_after_credit'), msgs.m(after, e.currency), false),
     ], color: color);
     final due = c.dueDate;
     if (credit && due != null && after > 0) p.text(_t('msg_due', {'d': dateText(due, _lang)}), size: 13, weight: FontWeight.w700);
@@ -105,7 +108,7 @@ class Documents {
   PaperDoc statement(Customer c, List<Entry> entries, {required Map<String, (int, int)> totals, required int total, DateTime? now}) {
     const color = AppColors.ink;
     final p = _paper(_t('st_title', {'name': c.name}))..banner(msgs.shopName, small: shopInfo.trim(), color: color);
-    p.pair(_customerBlock(c, _t('doc_customer')), [
+    p.pair(_customerBlock(c, _s(c, 'doc_customer')), [
       (_t('statement'), 22, FontWeight.w800, color),
       (dateText(now ?? DateTime.now(), _lang), 12.5, FontWeight.w400, null),
       if (total > entries.length) (_t('st_last', {'n': entries.length}), 10, FontWeight.w400, p.muted),
@@ -128,7 +131,7 @@ class Documents {
         header: [
           PaperCell(_t('date'), flex: 2.1),
           PaperCell(_t('doc_details'), flex: 4.4),
-          PaperCell(_t('credit_word'), flex: 1.8, align: TextAlign.end),
+          PaperCell(_s(c, 'credit_word'), flex: 1.8, align: TextAlign.end),
           PaperCell(_t('payment_word'), flex: 1.8, align: TextAlign.end),
           PaperCell(_t('doc_balance'), flex: 2, align: TextAlign.end),
         ],
@@ -147,7 +150,7 @@ class Documents {
               final credit = e.kind == EntryKind.credit;
               return [
                 PaperCell(dateText(e.date, _lang), flex: 2.1),
-                PaperCell(_details(e), flex: 4.4),
+                PaperCell(_details(c, e), flex: 4.4),
                 PaperCell(credit ? amountText(e.amount, decimals: d) : '', flex: 1.8, align: TextAlign.end, color: AppColors.owed),
                 PaperCell(credit ? '' : amountText(e.amount, decimals: d), flex: 1.8, align: TextAlign.end, color: AppColors.paid),
                 PaperCell(signed(running), flex: 2, align: TextAlign.end, weight: FontWeight.w700),
@@ -157,12 +160,12 @@ class Documents {
       );
       p.need(96);
       p.totals([
-        (_t('doc_given'), msgs.m(given, currency), false),
+        (_s(c, 'doc_given'), msgs.m(given, currency), false),
         (_t('doc_paid_total'), msgs.m(paid, currency), false),
         if (balance == 0)
           (_t('doc_balance'), _t('settled'), true)
         else
-          (_t(balance > 0 ? 'doc_due_now' : 'doc_after_credit'), msgs.m(balance, currency), true),
+          (_s(c, balance > 0 ? 'doc_due_now' : 'doc_after_credit'), msgs.m(balance, currency), true),
       ], color: balance > 0 ? AppColors.owed : AppColors.paid);
     }
     final due = c.dueDate;
@@ -173,10 +176,10 @@ class Documents {
   }
 
   /// The note, or the names of the items, or plainly what the entry is.
-  String _details(Entry e) {
+  String _details(Customer c, Entry e) {
     final names = e.items.map((i) => i.name.trim()).where((n) => n.isNotEmpty).join(_t('list_join'));
     final note = e.note.trim();
-    if (names.isEmpty && note.isEmpty) return _t(e.kind == EntryKind.credit ? 'credit_word' : 'payment_word');
+    if (names.isEmpty && note.isEmpty) return _s(c, e.kind == EntryKind.credit ? 'credit_word' : 'payment_word');
     if (names.isEmpty) return note;
     return note.isEmpty ? names : '$names — $note';
   }
