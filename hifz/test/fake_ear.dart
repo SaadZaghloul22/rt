@@ -29,6 +29,7 @@ class FakeEar implements Ear {
         add(0, _breath);
         continue;
       }
+      if (vocab.length == 1024) vocab.add(''); // this number means silence
       vocab.add('▁$w');
       add(.1 + (vocab.length - 1) * .0005, _word);
       add(0, _gap);

@@ -191,7 +191,7 @@ void main() {
     await tester.tap(find.byKey(const Key('look')));
     await tester.pump(const Duration(milliseconds: 300));
     expect(tester.getTopLeft(find.byKey(const ValueKey('w0'))).dy, y, reason: 'the passage does not jump');
-    expect(find.byKey(const Key('hint')), findsNothing);
+    expect(tester.widget<IconButton>(find.byKey(const Key('hint'))).onPressed, isNull, reason: 'nothing to hint at');
     final list = find.byType(CustomScrollView).last;
     await tester.fling(list, const Offset(0, 4000), 6000);
     await tester.pump(const Duration(seconds: 2));
@@ -456,7 +456,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(words(), lessThan(700));
     expect(app.nextRange!.to, 286);
-    expect(app.nextRange!.from, greaterThan(5), reason: 'goes on from where he stopped');
+    expect(app.nextRange!.from, 5, reason: 'goes on from the first verse he did not say by heart');
     expect(tester.takeException(), isNull);
   });
 
