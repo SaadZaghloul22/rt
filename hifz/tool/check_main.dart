@@ -99,6 +99,7 @@ Future<void> main() async {
   await step('right', () => recite(voice));
   // without «مالك يوم الدين»
   await step('cut', () => recite(Float32List.fromList([...voice.sublist(0, (15.6 * 16000).round()), ...voice.sublist((20.2 * 16000).round())])));
+  await PhoneEar().open(renew: true);
   await step('again', () => recite(Float32List.fromList(voice.sublist(0, 20 * 16000)))); // now with the faster of the two engine settings
   await step('find', () async {
     final c = Stopwatch()..start(), f = await Finder.build(quran), ready = c.elapsedMilliseconds, got = Completer<String>();

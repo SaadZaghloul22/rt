@@ -48,16 +48,21 @@ class FakeEar implements Ear {
   void cut(Object error) => _mic?.addError(error);
 
   @override
-  Future<void> open() async {
+  Future<void> open({bool renew = false}) async {
     if (broken) throw Exception('no engine');
     opened++;
   }
 
   @override
-  Future<List<int>> hear(Float32List pcm) async => [
-        for (var i = 640; i < pcm.length; i += 1280)
-          if (pcm[i] < .05) 1024 else ((pcm[i] - .1) / .0005).round(),
-      ];
+  Future<List<int>> hear(Float32List pcm) async {
+    await busy?.future;
+    return [
+      for (var i = 640; i < pcm.length; i += 1280)
+        if (pcm[i] < .05) 1024 else ((pcm[i] - .1) / .0005).round(),
+    ];
+  }
+
+  Completer<void>? busy; // a slow phone: nothing is heard until this is completed
 
   @override
   Future<void> close() async {}

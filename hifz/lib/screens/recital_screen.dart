@@ -28,7 +28,8 @@ class _RecitalScreenState extends State<RecitalScreen> with WidgetsBindingObserv
   final _scroll = ScrollController();
   late Recital r;
   String? _note; // how the sura before this one went
-  Range? _next; // he asked for another sura while reciting: it opens when this one is marked
+  bool _fresh = false; // the note has just come
+  Timer? _noted;
 
   @override
   void initState() {
@@ -50,42 +51,62 @@ class _RecitalScreenState extends State<RecitalScreen> with WidgetsBindingObserv
 
   void _turn(Range to) {
     _drop();
+    _open(to);
+  }
+
+  void _open(Range to) {
+    _noted?.cancel();
     _note = null;
     if (_scroll.hasClients) _scroll.jumpTo(0);
     setState(() => _begin(to));
   }
 
-  /// To another sura without going back to the list. What he has recited is marked and saved first.
+  /// To another sura without going back to the list, at once. What he has recited is marked and saved behind it.
   void _move(Range to) {
-    if (r.phase == Phase.checking) return;
-    if (r.phase != Phase.listening || r.reached.value < 0) return _turn(to);
-    _next = to;
+    if (r.phase != Phase.checking && (r.phase != Phase.listening || r.reached.value < 0)) return _turn(to);
+    _unhear();
     r.finish();
+    _mark(r, text);
+    _open(to);
+  }
+
+  /// Waits for the marks of a sura he has left. They are saved even when he closes this screen meanwhile.
+  void _mark(Recital old, RangeText was) {
+    final app = this.app;
+    void look() {
+      if (old.phase != Phase.done && old.phase != Phase.failed) return;
+      old.removeListener(look);
+      scheduleMicrotask(old.dispose); // not while it is still telling its listeners
+      if (old.phase != Phase.done || !_save(app, old, was) || !mounted) return;
+      final m = old.judged!.state, g = m.where((x) => x.good).length, off = m.where((x) => x.off).length;
+      setState(() {
+        _note = tx(app.lang, off > 0 ? 'moved_off' : 'moved', {'r': app.rangeText(was.range), 'g': g, 'n': g + off});
+        _fresh = true;
+      });
+      _noted?.cancel();
+      _noted = Timer(const Duration(seconds: 8), () {
+        if (mounted) setState(() => _fresh = false);
+      });
+    }
+
+    old.addListener(look);
+  }
+
+  /// False when nothing was recited.
+  static bool _save(AppState app, Recital r, RangeText text) {
+    final state = r.judged!.state;
+    if (!state.any((m) => m != Mark.none)) return false;
+    app.record(text, state, {...r.helped, ...r.mended}, seen: r.seen);
+    app.timed(r.delay);
+    if (app.reminderOn) armReminder(app).catchError((_) {});
+    return true;
   }
 
   Phase? _was;
   void _changed() {
     if (!mounted) return;
-    if (r.phase == Phase.done && _was != Phase.done && r.judged!.state.any((m) => m != Mark.none)) {
-      app.record(text, r.judged!.state, {...r.helped, ...r.mended}, seen: r.seen);
-      app.timed(r.delay);
-      if (app.reminderOn) armReminder(app).catchError((_) {});
-      if (r.judged!.state.every((m) => m.good) && r.mended.isEmpty) StorePrompts.success();
-    }
+    if (r.phase == Phase.done && _was != Phase.done && _save(app, r, text) && r.judged!.state.every((m) => m.good) && r.mended.isEmpty) StorePrompts.success();
     _was = r.phase;
-    final to = _next;
-    if (to != null && (r.phase == Phase.done || r.phase == Phase.failed)) {
-      _next = null;
-      if (r.phase == Phase.done) {
-        final m = r.judged!.state, g = m.where((x) => x.good).length, off = m.where((x) => x.off).length;
-        final note = g + off == 0 ? null : tx(app.lang, off > 0 ? 'moved_off' : 'moved', {'r': app.rangeText(text.range), 'g': g, 'n': g + off});
-        return scheduleMicrotask(() { // not while the finished one is still telling its listeners
-          if (!mounted) return;
-          _turn(to);
-          _note = note;
-        });
-      }
-    }
     setState(() {});
   }
 
@@ -106,9 +127,13 @@ class _RecitalScreenState extends State<RecitalScreen> with WidgetsBindingObserv
     if (state == AppLifecycleState.paused && r.phase == Phase.listening && r.seconds.value > 2) r.finish(); // Android silences the microphone in the background
   }
 
-  void _drop() {
+  void _unhear() {
     r.removeListener(_changed);
     r.reached.removeListener(_followReader);
+  }
+
+  void _drop() {
+    _unhear();
     r.dispose();
   }
 
@@ -117,6 +142,7 @@ class _RecitalScreenState extends State<RecitalScreen> with WidgetsBindingObserv
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    _noted?.cancel();
     _drop();
     _scroll.dispose();
     super.dispose();
@@ -147,7 +173,7 @@ class _RecitalScreenState extends State<RecitalScreen> with WidgetsBindingObserv
         if (!did) _leave();
       },
       child: switch (r.phase) {
-        Phase.done when _next == null => _Result(recital: r, text: text, onAgain: _again, next: app.following(text.range), onNext: _turn),
+        Phase.done => _Result(recital: r, text: text, onAgain: _again, next: app.following(text.range), onNext: _turn),
         Phase.failed => _Failed(why: r.error!, onAgain: _again),
         _ => _listening(context),
       },
@@ -156,11 +182,8 @@ class _RecitalScreenState extends State<RecitalScreen> with WidgetsBindingObserv
 
   /// The name of the sura between two arrows that lead to its neighbours.
   Widget _pager() {
-    final busy = r.phase == Phase.checking;
-    Widget arrow(int by, IconData icon, String key) {
-      final to = app.hop(text.range, by);
-      return IconButton(key: Key(key), tooltip: context.t(key, {'s': app.suraName(to.s)}), icon: Icon(icon), onPressed: busy ? null : () => _move(to));
-    }
+    Widget arrow(int by, IconData icon, String key) =>
+        IconButton(key: Key(key), tooltip: context.t(key, {'s': app.suraName(AppState.step(text.range.s, by))}), icon: Icon(icon), onPressed: () => _move(app.hop(text.range, by)));
 
     return Container(
       height: 48,
@@ -187,7 +210,9 @@ class _RecitalScreenState extends State<RecitalScreen> with WidgetsBindingObserv
                 child: ValueListenableBuilder(
                   valueListenable: r.reached,
                   builder: (context, at, _) => Text(
-                    (_note != null && at < 0 ? '$_note\n' : '') +
+                    _note != null && _fresh && at >= 0
+                        ? _note! // he has begun already
+                        : (_note != null && at < 0 ? '$_note\n' : '') +
                     context.t(r.phase == Phase.opening
                         ? 'opening'
                         : !on

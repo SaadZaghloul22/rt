@@ -60,10 +60,11 @@ class Recital extends ChangeNotifier {
   bool get _basmalaIsVerse => text.range.s == 1 && text.range.from == 1;
 
   Future<void> start() async {
-    await _in.start();
-    if (_gone || phase != Phase.opening) return;
-    phase = Phase.listening;
-    notifyListeners();
+    final ready = _in.start();
+    phase = Phase.listening; // he can begin: what he says is heard as soon as the engine is there
+    await Future<void>.value();
+    if (!_gone) notifyListeners();
+    await ready;
   }
 
   void _lost(String why) {
@@ -114,6 +115,7 @@ class Recital extends ChangeNotifier {
     if (fresh.isEmpty) return false;
     final at = [for (final w in said.skip(skipped)) Span(w.from, w.to)];
     for (final d in doubts(j, at, _in.total)) {
+      if (_gone || phase != Phase.listening) return true; // he has stopped: everything is checked once more at the end
       if (!fresh.any((i) => i >= d.first && i <= d.last)) continue;
       settle(j, text.passage, d, await _in.again(d.from, d.to));
       for (var i = d.first; i <= d.last; i++) {

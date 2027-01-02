@@ -50,12 +50,12 @@ class Sura {
   List<QWord> words(int ayah) => _words[ayah] ??= _split(ayah);
 
   List<QWord> _split(int ayah) {
-    var parts = verses[ayah - 1].split(RegExp(r'\s+')).where((x) => x.isNotEmpty).toList();
+    var parts = verses[ayah - 1].split(' ');
     if (ayah == 1 && basmala != null) parts = parts.sublist(4);
     final out = <QWord>[];
     var before = '';
     for (final t in parts) {
-      if (_letter.hasMatch(t)) {
+      if (_hasLetter(t)) {
         out.add(QWord(before + t, t));
         before = '';
       } else if (out.isEmpty) {
@@ -68,7 +68,13 @@ class Sura {
   }
 }
 
-final _letter = RegExp('[\u0621-\u064A\u0671]');
+bool _hasLetter(String t) {
+  for (var i = 0; i < t.length; i++) {
+    final c = t.codeUnitAt(i);
+    if (c >= 0x621 && c <= 0x64A || c == 0x671) return true;
+  }
+  return false;
+}
 
 class QWord {
   const QWord(this.shown, this.plain);
@@ -110,16 +116,24 @@ class RangeText {
         if (most == null || spots.length < most) spots.add(Spot(a, i, w));
       }
     }
-    passage = Passage([for (final s in spots) s.word.plain]);
   }
   final Range range;
   final Sura sura;
   final spots = <Spot>[];
-  late final Passage passage;
+  late final Passage passage = Passage([for (final s in spots) s.word.plain]); // made when it is first listened for, not when the page turns
   int get length => spots.length;
 
   /// Is this the last word of its verse?
   bool closes(int i) => spots[i].index == sura.words(spots[i].ayah).length - 1;
+
+  /// Has this stretch at most so many words? Stops counting as soon as it knows.
+  static bool fits(Quran q, Range r, int most) {
+    var n = 0;
+    for (var a = r.from; a <= r.to && n <= most; a++) {
+      n += q.sura(r.s).words(a).length;
+    }
+    return n <= most;
+  }
 
   static int countWords(Quran q, Range r) => [for (var a = r.from; a <= r.to; a++) q.sura(r.s).words(a).length].fold(0, (a, b) => a + b);
 }

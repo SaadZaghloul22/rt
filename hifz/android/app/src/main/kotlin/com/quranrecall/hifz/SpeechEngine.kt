@@ -74,8 +74,9 @@ class SpeechEngine(private val context: Context) {
         return file.path
     }
 
-    fun open(result: MethodChannel.Result) = run(result) {
-        val want = bestThreads()
+    /** [renew]: he is still choosing what to recite, so there is time to change the setting. Never between two suras. */
+    fun open(renew: Boolean, result: MethodChannel.Result) = run(result) {
+        val want = if (session == null || renew) bestThreads() else threads
         if (session == null || want != threads) {
             session?.close()
             session = null

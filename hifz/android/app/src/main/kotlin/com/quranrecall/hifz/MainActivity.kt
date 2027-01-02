@@ -24,7 +24,7 @@ class MainActivity : FlutterActivity() {
         EventChannel(messenger, "hifz/mic").setStreamHandler(mic)
         MethodChannel(messenger, "hifz/ear").setMethodCallHandler { call, result ->
             when (call.method) {
-                "open" -> engine.open(result)
+                "open" -> engine.open(call.arguments == true, result)
                 "hear" -> engine.hear(call.arguments as FloatArray, result)
                 "close" -> engine.close(result)
                 "allowed" -> result.success(checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED)

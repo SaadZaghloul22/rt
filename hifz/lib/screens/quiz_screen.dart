@@ -20,7 +20,7 @@ enum Grade { right, hinted, slipped, short, unknown }
 /// What the test is about and how long it is.
 Future<void> showQuiz(BuildContext context) async {
   final app = context.read<AppState>();
-  app.ear.open().catchError((_) {});
+  app.ear.open(renew: true).catchError((_) {});
   unawaited(app.finder); // the questions are ready by the time he presses start
   final picked = await showModalBottomSheet<(List<Range>, int)>(
     context: context,
@@ -51,19 +51,7 @@ class _SetupState extends State<_Setup> {
   Widget build(BuildContext context) {
     final t = Theme.of(context);
     Widget pick(String label, String key, int value, int from, int to, ValueChanged<int> set) => Expanded(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(context.t(label), style: t.textTheme.bodySmall),
-            const SizedBox(height: 4),
-            DropdownButtonFormField<int>(
-              key: ValueKey('$key-$value-$from'),
-              initialValue: value,
-              isExpanded: true,
-              menuMaxHeight: 380,
-              style: t.textTheme.titleMedium,
-              items: [for (var i = from; i <= to; i++) DropdownMenuItem(value: i, child: Text('$i. ${app.suraName(i)}', overflow: TextOverflow.ellipsis))],
-              onChanged: (v) => set(v!),
-            ),
-          ]),
+          child: PickField(key: Key(key), title: context.t(label), value: value, from: from, to: to, label: (i) => '$i. ${app.suraName(i)}', onPicked: set),
         );
     return SingleChildScrollView(
       padding: EdgeInsets.fromLTRB(20, 0, 20, 20 + MediaQuery.viewPaddingOf(context).bottom),

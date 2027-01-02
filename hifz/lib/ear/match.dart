@@ -12,20 +12,34 @@ extension MarkKind on Mark {
   bool get off => this == Mark.near || this == Mark.bad || this == Mark.miss;
 }
 
-final _marks = RegExp('[\u0610-\u061A\u064B-\u065F\u06D6-\u06E4\u06E7-\u06ED\u0640\uFEFF\u0670]');
-final _alefs = RegExp('[أإآٱ]');
-final _hamzas = RegExp('[ؤئء]');
-final _notLetter = RegExp('[^\u0621-\u064A]');
-final _double = RegExp(r'(.)\1+');
 final _letter = RegExp('[\u0621-\u064A]');
 
-String _single(String s) => s.replaceAllMapped(_double, (m) => m[1]!);
+/// A letter written twice in a row counts once.
+String _single(String s) {
+  final out = <int>[];
+  for (var i = 0; i < s.length; i++) {
+    final c = s.codeUnitAt(i);
+    if (out.isEmpty || out.last != c) out.add(c);
+  }
+  return out.length == s.length ? s : String.fromCharCodes(out);
+}
 
 /// Spelling key: letters only, with the differences that are spelling and not sound folded together.
+/// Written out letter by letter: a passage asks for it some ten thousand times before it can be recited.
 String heardKey(String s) {
-  var k = s.replaceAll(_marks, '').replaceAll(_alefs, 'ا').replaceAll(_hamzas, '').replaceAll('ى', 'ي').replaceAll('ة', 'ه').replaceAll(_notLetter, '');
-  k = _single(k);
-  return k.endsWith('وا') ? k.substring(0, k.length - 1) : k;
+  final out = <int>[];
+  for (var i = 0; i < s.length; i++) {
+    final c = switch (s.codeUnitAt(i)) {
+      0x622 || 0x623 || 0x625 || 0x671 => 0x627, // أ إ آ ٱ
+      0x624 || 0x626 || 0x621 || 0x640 => 0, // ؤ ئ ء and the stretching line
+      0x649 => 0x64A, // ى
+      0x629 => 0x647, // ة
+      final x => x >= 0x621 && x <= 0x64A ? x : 0, // vowel signs, pause signs and everything that is not a letter
+    };
+    if (c != 0 && (out.isEmpty || out.last != c)) out.add(c);
+  }
+  if (out.length > 1 && out.last == 0x627 && out[out.length - 2] == 0x648) out.removeLast(); // وا at the end
+  return String.fromCharCodes(out);
 }
 
 /// يا + أيها = يأيها

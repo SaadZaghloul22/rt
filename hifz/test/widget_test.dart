@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -111,7 +113,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.drag(find.byType(ListView).last, const Offset(0, -2500));
       await tester.pumpAndSettle();
-      expect(find.text(tx(lang, 'version', {'v': '1.2.0'})), findsOneWidget);
+      expect(find.text(tx(lang, 'version', {'v': '1.2.1'})), findsOneWidget);
       expect(tester.takeException(), isNull);
       app.setLang(lang == 'ar' ? 'en' : 'ar');
       await tester.pumpAndSettle();
@@ -258,8 +260,120 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('sheet-next_sura')));
     await tester.pumpAndSettle();
-    expect(tester.widget<DropdownButton<int>>(find.byKey(const Key('sheet-name'))).value, 68);
+    String name() => tester.widget<Text>(find.byKey(const Key('sheet-name'))).data!;
+    expect(name(), quran.sura(68).ar);
+
+    await tester.tap(find.byKey(const Key('sheet-name')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('pick-70')));
+    await tester.pumpAndSettle();
+    expect(name(), quran.sura(70).ar);
+    await tester.tap(find.byKey(const Key('sheet-from')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('pick-44')), findsNothing, reason: 'only the rows on the screen are made');
+    await tester.tap(find.byKey(const Key('pick-5')));
+    await tester.pumpAndSettle();
+    expect(find.descendant(of: find.byKey(const Key('sheet-from')), matching: find.text('5')), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('turning to another sura never waits for the marks, and they are saved all the same', (tester) async {
+    final (app, ear) = await open(tester, 'ar', prefs: {'last': '112:1:4'});
+    startRecital(tester.element(find.byKey(const Key('lead'))), const Range(112, 1, 4));
+    Future<void> wait() async {
+      for (var i = 0; i < 12; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+    }
+
+    String name() => tester.widget<Text>(find.byKey(const Key('passage-name'))).data!;
+    await wait();
+    await speak(tester, ear, sayings(RangeText(quran, const Range(112, 1, 4))));
+    final slow = ear.busy = Completer<void>();
+    await tester.tap(find.byKey(const Key('next_sura')));
+    await tester.pump();
+    expect(name(), app.rangeText(const Range(113, 1, 5)), reason: 'in the very next frame');
+    expect(ear.screenOn, isTrue);
+    await wait();
+    expect(app.memory.sessions, isEmpty, reason: 'the phone is still marking');
+    await tester.tap(find.byKey(const Key('next_sura')));
+    await tester.pump();
+    expect(name(), app.rangeText(const Range(114, 1, 6)));
+    await wait();
+    await tester.tap(find.byType(BackButton));
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.tap(find.text(tx('ar', 'leave')));
+    await tester.pumpAndSettle();
+    expect(find.byType(RecitalScreen), findsNothing);
+    ear.busy = null;
+    slow.complete();
+    await wait();
+    expect(app.memory.heldIn(const Range(112, 1, 4)), 4, reason: 'saved although he has left');
+    expect(app.memory.sessions.length, 1);
+    expect(ear.screenOn, isFalse);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('after pressing finish he may still go on, and the microphone stays with the new sura', (tester) async {
+    final (app, ear) = await open(tester, 'ar', prefs: {'last': '112:1:4'});
+    startRecital(tester.element(find.byKey(const Key('lead'))), const Range(112, 1, 4));
+    Future<void> wait() async {
+      for (var i = 0; i < 12; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+    }
+
+    await wait();
+    await speak(tester, ear, sayings(RangeText(quran, const Range(112, 1, 4)), skip: {5}));
+    final slow = ear.busy = Completer<void>();
+    await tester.tap(find.byKey(const Key('finish')));
+    await tester.pump();
+    await tester.tap(find.byKey(const Key('next_sura')));
+    await tester.pump();
+    ear.busy = null;
+    slow.complete();
+    await wait();
+    expect(app.memory.sessions.length, 1);
+    expect(app.memory.slips.length, 1);
+    expect(ear.screenOn, isTrue);
+    await speak(tester, ear, sayings(RangeText(quran, const Range(113, 1, 5))));
+    await tester.tap(find.byKey(const Key('finish')));
+    await tester.pumpAndSettle();
+    expect(find.text(tx('ar', 'r_all')), findsOneWidget);
+    expect(app.memory.sessions.length, 2);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a long passage: a screenful at once, every word a moment later', (tester) async {
+    await open(tester, 'ar', prefs: {'hide': false});
+    startRecital(tester.element(find.byKey(const Key('lead'))), const Range(67, 1, 30));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 10));
+    final all = RangeText(quran, const Range(67, 1, 30)).length;
+    int words() => find.byWidgetPredicate((w) => w.key is ValueKey<String> && RegExp(r'^w\d+$').hasMatch((w.key! as ValueKey<String>).value), skipOffstage: false).evaluate().length;
+    expect(words(), inInclusiveRange(60, 200));
+    for (var i = 0; i < 30; i++) {
+      await tester.pump(const Duration(milliseconds: 16));
+    }
+    expect(words(), all);
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('a correction reaches the right recitation when another was saved after it', (tester) async {
+    final (app, _) = await open(tester, 'ar');
+    final a = RangeText(quran, const Range(112, 1, 4)), b = RangeText(quran, const Range(113, 1, 5));
+    List<Mark> marks(RangeText t, int? bad) => [for (var i = 0; i < t.length; i++) i == bad ? Mark.bad : Mark.ok];
+    app.record(a, marks(a, 3), {});
+    app.record(b, marks(b, 2), {});
+    expect(app.memory.slips.length, 2);
+    app.record(a, marks(a, null), {}, correction: true);
+    expect(app.memory.slips.keys.single, startsWith('113:'));
+    expect(app.memory.sessions.length, 2);
+    expect(app.memory.heldIn(const Range(112, 1, 4)), 4);
+    app.record(b, marks(b, null), {}, correction: true);
+    expect(app.memory.slips, isEmpty);
+    expect(app.memory.sessions.length, 2);
   });
 
   Future<void> wait(WidgetTester tester, [int tenths = 12]) async {

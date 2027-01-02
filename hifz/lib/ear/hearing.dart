@@ -28,7 +28,7 @@ class Hearing {
   Float32List _sound = Float32List(rate * 60);
   int _used = 0, _at = 0;
   double _peak = 0, _cost = 0;
-  bool _on = false, _busy = false, _gone = false;
+  bool _on = false, _open = false, _busy = false, _gone = false;
   Completer<void>? _idle;
   StreamSubscription<Float32List>? _mic;
   Timer? _clock;
@@ -41,15 +41,8 @@ class Hearing {
   /// How long he has been quiet.
   double get silence => _listener.silence();
 
+  /// The microphone listens at once; the engine may still be busy or loading, and then catches up. Done when the engine is there.
   Future<void> start() async {
-    try {
-      await _ear.open();
-    } catch (e) {
-      debugPrint('engine: $e');
-      if (!_gone) onFail('engine');
-      return;
-    }
-    if (_gone) return;
     _on = true;
     unawaited(_ear.awake(true).catchError((_) {}));
     _mic = _ear.sound().listen(_take, onError: (Object e) {
@@ -64,6 +57,15 @@ class Hearing {
       }
       onTick?.call(seconds.value);
     });
+    try {
+      await _ear.open();
+    } catch (e) {
+      debugPrint('engine: $e');
+      if (!_gone) onFail('engine');
+      return;
+    }
+    _open = true;
+    unawaited(_pump());
   }
 
   void _take(Float32List pcm) {
@@ -89,7 +91,7 @@ class Hearing {
   int get _wait => (rate * math.max(0.35, _cost * 1.15)).round();
 
   Future<void> _pump() async {
-    if (_busy || !_on || _used - _at < _wait) return;
+    if (_busy || !_open || !_on || _used - _at < _wait) return;
     _busy = true;
     var ok = true;
     try {
@@ -125,6 +127,7 @@ class Hearing {
 
   /// Closes the microphone.
   void stop() {
+    if (!_on) return;
     _on = false;
     _mic?.cancel();
     _mic = null;

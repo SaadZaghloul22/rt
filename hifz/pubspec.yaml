@@ -1,7 +1,7 @@
 name: hifz
 description: "Recite the Quran from memory; the app follows word by word on the phone itself and shows what was missed."
 publish_to: 'none'
-version: 1.2.0+3
+version: 1.2.1+4
 
 environment:
   sdk: ^3.13.7

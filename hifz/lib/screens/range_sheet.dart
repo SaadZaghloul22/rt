@@ -4,12 +4,13 @@ import 'package:provider/provider.dart';
 import '../l10n/strings.dart';
 import '../quran/quran.dart';
 import '../state/app_state.dart';
+import '../widgets/common.dart';
 import 'start.dart';
 
 /// Choosing the verses of one sura, then reciting them or ([learn]) learning them.
 Future<void> showRange(BuildContext context, Range range, {Range? within, bool learn = false}) async {
   final app = context.read<AppState>();
-  app.ear.open().catchError((_) {}); // ready by the time he presses start
+  app.ear.open(renew: true).catchError((_) {}); // ready by the time he presses start
   final picked = await showModalBottomSheet<(Range, bool)>(
     context: context,
     isScrollControlled: true,
@@ -22,7 +23,7 @@ Future<void> showRange(BuildContext context, Range range, {Range? within, bool l
   await (picked.$2 ? startDrill(context, picked.$1) : startRecital(context, picked.$1));
 }
 
-Range _fit(AppState app, Range r) => RangeText.countWords(app.quran, r) <= AppState.mostWords ? r : app.stretch(r.s, r.from);
+Range _fit(AppState app, Range r) => RangeText.fits(app.quran, r, AppState.mostWords) ? r : app.stretch(r.s, r.from);
 
 class _Sheet extends StatefulWidget {
   const _Sheet({required this.range, this.within, this.learn = false});
@@ -41,7 +42,7 @@ class _SheetState extends State<_Sheet> {
 
   void _learn(AppState app) => setState(() {
         learn = true;
-        if (RangeText.countWords(app.quran, r) > _most) r = app.stretch(r.s, r.from, words: 40);
+        if (!RangeText.fits(app.quran, r, _most)) r = app.stretch(r.s, r.from, words: 40);
       });
 
   @override
@@ -52,23 +53,16 @@ class _SheetState extends State<_Sheet> {
     final whole = Range(r.s, first, last), after = r.to < last ? app.stretch(r.s, r.to + 1, words: learn ? 40 : 90) : null;
     final next = after == null || after.to <= last ? after : Range(after.s, after.from, last);
     Widget pick(String label, String key, int value, int from, int to, ValueChanged<int> set) => Expanded(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(label, style: t.textTheme.bodySmall),
-            const SizedBox(height: 4),
-            DropdownButtonFormField<int>(
-              key: ValueKey('$key-$value-$from-$to'),
-              initialValue: value,
-              isExpanded: true,
-              menuMaxHeight: 380,
-              style: t.textTheme.titleMedium,
-              items: [for (var i = from; i <= to; i++) DropdownMenuItem(value: i, child: Text('$i'))],
-              onChanged: (v) => set(v!),
-            ),
-          ]),
+          child: PickField(key: Key('sheet-$key'), title: label, value: value, from: from, to: to, label: (i) => '$i', onPicked: set),
         );
     Widget turn(int by, IconData icon, String key) {
-      final to = learn ? app.stretch((r.s - 1 + by) % 114 + 1, 1, words: 40) : app.hop(r, by);
-      return IconButton(key: Key('sheet-$key'), tooltip: context.t(key, {'s': app.suraName(to.s)}), icon: Icon(icon), onPressed: () => setState(() => r = to));
+      final s = AppState.step(r.s, by);
+      return IconButton(
+        key: Key('sheet-$key'),
+        tooltip: context.t(key, {'s': app.suraName(s)}),
+        icon: Icon(icon),
+        onPressed: () => setState(() => r = learn ? app.stretch(s, 1, words: 40) : app.hop(r, by)),
+      );
     }
 
     return SingleChildScrollView(
@@ -78,17 +72,21 @@ class _SheetState extends State<_Sheet> {
           Row(children: [
             turn(-1, Icons.chevron_left_rounded, 'prev_sura'),
             Expanded(
-              child: DropdownButtonHideUnderline(
-                child: DropdownButton<int>(
-                  key: const Key('sheet-name'),
-                  value: r.s,
-                  isExpanded: true,
-                  menuMaxHeight: 420,
-                  selectedItemBuilder: (_) => [
-                    for (final s in app.quran.suras) Center(child: FittedBox(fit: BoxFit.scaleDown, child: Text(app.suraName(s.n), style: t.textTheme.headlineSmall))),
-                  ],
-                  items: [for (final s in app.quran.suras) DropdownMenuItem(value: s.n, child: Text('${s.n}. ${app.suraName(s.n)}', style: t.textTheme.titleMedium))],
-                  onChanged: (v) => setState(() => r = app.stretch(v!, 1, words: learn ? 40 : 90)),
+              child: Semantics(
+                button: true,
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(14),
+                  onTap: () async {
+                    final v = await pickFrom(context, value: r.s, from: 1, to: 114, label: (i) => '$i. ${app.suraName(i)}');
+                    if (v != null && mounted) setState(() => r = app.stretch(v, 1, words: learn ? 40 : 90));
+                  },
+                  child: SizedBox(
+                    height: 52,
+                    child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                      Flexible(child: FittedBox(fit: BoxFit.scaleDown, child: Text(app.suraName(r.s), key: const Key('sheet-name'), style: t.textTheme.headlineSmall))),
+                      const Icon(Icons.arrow_drop_down_rounded),
+                    ]),
+                  ),
                 ),
               ),
             ),
@@ -104,7 +102,7 @@ class _SheetState extends State<_Sheet> {
         ]),
         const SizedBox(height: 10),
         Wrap(spacing: 8, runSpacing: 8, children: [
-          if (r != whole && RangeText.countWords(app.quran, whole) <= _most)
+          if (r != whole && RangeText.fits(app.quran, whole, _most))
             ActionChip(label: Text(widget.within == null ? context.t('whole') : app.rangeText(whole)), onPressed: () => setState(() => r = whole)),
           if (next != null) ActionChip(label: Text('${context.t('next_part')} (${next.from}–${next.to})'), onPressed: () => setState(() => r = next)),
         ]),

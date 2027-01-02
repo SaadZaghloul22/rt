@@ -16,6 +16,30 @@ void main() {
     want.forEach((w, forms) => expect((spellings(w)..sort()), forms, reason: w));
   });
 
+  test('the quick spelling key is the measured one, for every word of the Quran', () {
+    final marks = RegExp('[\u0610-\u061A\u064B-\u065F\u06D6-\u06E4\u06E7-\u06ED\u0640\uFEFF\u0670]'), twice = RegExp(r'(.)\1+');
+    String slow(String s) {
+      var k = s.replaceAll(marks, '').replaceAll(RegExp('[أإآٱ]'), 'ا').replaceAll(RegExp('[ؤئء]'), '').replaceAll('ى', 'ي').replaceAll('ة', 'ه').replaceAll(RegExp('[^\u0621-\u064A]'), '');
+      k = k.replaceAllMapped(twice, (m) => m[1]!);
+      return k.endsWith('وا') ? k.substring(0, k.length - 1) : k;
+    }
+
+    final letter = RegExp('[\u0621-\u064A\u0671]'), seen = <String>{};
+    var words = 0;
+    for (final s in q.suras) {
+      for (var a = 1; a <= s.count; a++) {
+        final parts = s.verses[a - 1].split(RegExp(r'\s+')).where(letter.hasMatch).toList();
+        expect([for (final w in s.words(a)) w.plain], a == 1 && s.basmala != null ? parts.sublist(4) : parts, reason: '${s.n}:$a');
+        words += s.words(a).length;
+        seen.addAll(parts);
+      }
+    }
+    expect(words, greaterThan(77000));
+    for (final w in [...seen, 'قالوا', 'وا', 'اا', 'abc', '', 'ى ة', '۞', 'لله', 'اللّٰه', 'آمنوا']) {
+      expect(heardKey(w), slow(w), reason: w);
+    }
+  });
+
   test('real recitations get the same marks as the measured version', () {
     const code = {'-': Mark.none, 'o': Mark.ok, 's': Mark.soft, 'n': Mark.near, 'b': Mark.bad, 'm': Mark.miss};
     final all = jsonDecode(File('test/fixtures.json').readAsStringSync()) as List;

@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -134,5 +136,87 @@ class Fill extends StatelessWidget {
       borderRadius: BorderRadius.circular(height),
       child: LinearProgressIndicator(value: part.clamp(0, 1), minHeight: height, backgroundColor: strong ? s.outlineVariant : s.surfaceContainer, color: s.primary),
     );
+  }
+}
+
+/// Opens a list of the numbers [from]..[to], with [value] in sight, and gives the one he touches.
+Future<int?> pickFrom(BuildContext context, {required int value, required int from, required int to, required String Function(int i) label}) => showDialog<int>(
+      context: context,
+      builder: (_) => Dialog(clipBehavior: Clip.antiAlias, insetPadding: const EdgeInsets.all(28), child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 420, maxHeight: 460), child: _Choices(value: value, from: from, to: to, label: label))),
+    );
+
+class _Choices extends StatefulWidget {
+  const _Choices({required this.value, required this.from, required this.to, required this.label});
+  final int value, from, to;
+  final String Function(int i) label;
+  @override
+  State<_Choices> createState() => _ChoicesState();
+}
+
+class _ChoicesState extends State<_Choices> {
+  ScrollController? _at;
+
+  @override
+  void dispose() {
+    _at?.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context), row = math.max(52.0, MediaQuery.textScalerOf(context).scale(40)), n = widget.to - widget.from + 1;
+    _at ??= ScrollController(initialScrollOffset: math.max(0, (widget.value - widget.from - 3) * row));
+    return ListView.builder(
+      controller: _at,
+      shrinkWrap: n < 9,
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      itemExtent: row,
+      itemCount: n,
+      itemBuilder: (c, i) {
+        final v = widget.from + i, on = v == widget.value;
+        return InkWell(
+          key: Key('pick-$v'),
+          onTap: () => Navigator.of(c).pop(v),
+          child: Container(
+            color: on ? t.colorScheme.primaryContainer : null,
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            alignment: AlignmentDirectional.centerStart,
+            child: Text(widget.label(v), maxLines: 1, overflow: TextOverflow.ellipsis, style: t.textTheme.titleMedium?.copyWith(color: on ? t.colorScheme.onPrimaryContainer : null)),
+          ),
+        );
+      },
+    );
+  }
+}
+
+/// A field that shows one of many choices. The ordinary one builds all of them each time it is drawn, this one only those on the screen.
+class PickField extends StatelessWidget {
+  const PickField({super.key, required this.title, required this.value, required this.from, required this.to, required this.label, required this.onPicked});
+  final String title;
+  final int value, from, to;
+  final String Function(int i) label;
+  final ValueChanged<int> onPicked;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context);
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Text(title, style: t.textTheme.bodySmall),
+      const SizedBox(height: 4),
+      Semantics(
+        button: true,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(14),
+          onTap: () async {
+            final v = await pickFrom(context, value: value, from: from, to: to, label: label);
+            if (v != null && context.mounted) onPicked(v);
+          },
+          child: InputDecorator(
+            decoration: const InputDecoration(suffixIcon: Icon(Icons.arrow_drop_down_rounded)),
+            child: Text(label(value), maxLines: 1, overflow: TextOverflow.ellipsis, style: t.textTheme.titleMedium),
+          ),
+        ),
+      ),
+    ]);
   }
 }

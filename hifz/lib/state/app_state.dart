@@ -8,6 +8,8 @@ import '../l10n/strings.dart';
 import '../quran/quran.dart';
 import 'memory.dart';
 
+typedef _Recited = ({RangeText text, List<Mark> marks, Set<int> helped, Set<int> seen});
+
 /// Settings and progress. Everything stays on the phone.
 class AppState extends ChangeNotifier {
   AppState({required this.prefs, required this.quran, required this.memory, required this.ear, required this.vocab, String? defaultLang, DateTime Function()? now})
@@ -162,10 +164,13 @@ class AppState extends ChangeNotifier {
     return following(r);
   }
 
+  /// The number of the sura [by] steps away.
+  static int step(int s, int by) => (s - 1 + by) % 114 + 1;
+
   /// The sura [by] steps away: whole when this passage is a whole sura and that one is not too long, else its first verses.
   Range hop(Range r, int by) {
-    final s = (r.s - 1 + by) % 114 + 1, whole = Range(s, 1, quran.sura(s).count), all = r.from == 1 && r.to == quran.sura(r.s).count;
-    return all && RangeText.countWords(quran, whole) <= mostWords ? whole : stretch(s, 1);
+    final s = step(r.s, by), whole = Range(s, 1, quran.sura(s).count), all = r.from == 1 && r.to == quran.sura(r.s).count;
+    return all && RangeText.fits(quran, whole, mostWords) ? whole : stretch(s, 1);
   }
 
   /// What comes after this passage: the rest of its sura, then the next sura.
@@ -180,7 +185,7 @@ class AppState extends ChangeNotifier {
   Range stretch(int s, int from, {int words = 90}) {
     var to = from;
     final n = quran.sura(s).count;
-    while (to < n && RangeText.countWords(quran, Range(s, from, to + 1)) <= words) {
+    while (to < n && RangeText.fits(quran, Range(s, from, to + 1), words)) {
       to++;
     }
     if (n - to <= 2 && RangeText.countWords(quran, Range(s, from, n)) <= words * 1.45) to = n; // do not leave a tail of a verse or two
@@ -200,12 +205,21 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
-  void Function()? _undo;
+  /// The last recitations, each with the way back to before it.
+  final _taken = <(_Recited, void Function())>[];
 
-  /// Records a recitation; calling it again with corrected marks replaces the last record.
+  /// Records a recitation; calling it again with corrected marks replaces its record, also when another sura was recorded since.
   void record(RangeText t, List<Mark> marks, Set<int> helped, {Set<int> seen = const {}, bool correction = false}) {
-    if (correction) _undo?.call();
-    _undo = memory.take(t, marks, helped: helped, seen: seen, today: today);
+    final at = correction ? _taken.indexWhere((x) => identical(x.$1.text, t)) : -1;
+    final again = at < 0 ? const <_Recited>[] : [for (final x in _taken.skip(at + 1)) x.$1];
+    if (at >= 0) {
+      _taken[at].$2();
+      _taken.removeRange(at, _taken.length);
+    }
+    for (final x in [(text: t, marks: marks, helped: helped, seen: seen), ...again]) {
+      _taken.add((x, memory.take(x.text, x.marks, helped: x.helped, seen: x.seen, today: today)));
+    }
+    if (_taken.length > 8) _taken.removeAt(0);
     memory.save();
     notifyListeners();
   }

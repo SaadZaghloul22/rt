@@ -13,14 +13,17 @@ class Mic : EventChannel.StreamHandler {
     private val main = Handler(Looper.getMainLooper())
 
     @Volatile private var running: Thread? = null
+    private var last: Thread? = null
 
     @SuppressLint("MissingPermission") // the screen asks for it first
     override fun onListen(arguments: Any?, sink: EventChannel.EventSink) {
         onCancel(null)
+        val before = last
         val thread = object : Thread("mic") {
             override fun run() {
                 var rec: AudioRecord? = null
                 try {
+                    before?.join(600) // some phones give the microphone to one at a time
                     rec = start(MediaRecorder.AudioSource.VOICE_RECOGNITION) ?: start(MediaRecorder.AudioSource.MIC)
                     if (rec == null) return fail(sink, "busy")
                     val pcm = ShortArray(RATE / 10)
@@ -48,6 +51,7 @@ class Mic : EventChannel.StreamHandler {
             }
         }
         running = thread
+        last = thread
         thread.start()
     }
 
