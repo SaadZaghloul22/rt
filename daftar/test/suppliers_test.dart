@@ -275,7 +275,7 @@ void main() {
       expect(ledger.suppliers.owed, 0);
       expect((await ledger.db.customers(side: Side.supplier)).single.due, isNull);
       expect(tester.takeException(), isNull);
-      await tester.pageBack();
+      await tester.tap(find.byType(BackButton));
       await settle(tester);
       // both halves at once: the net
       await ledger.change((db) async {
