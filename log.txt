@@ -1,0 +1,39 @@
+CHECK net none
+CHECK open true in 2343ms
+CHECK voice 46s
+CHECK turn sheet2.1 shown=15 ready=- longest=1 slow=0
+CHECK turn sheet2.2 shown=15 ready=- longest=1 slow=0
+CHECK turn sheet2.3 shown=14 ready=- longest=1 slow=0
+CHECK turn sheet77.1 shown=11 ready=- longest=1 slow=0
+CHECK turn sheet77.2 shown=13 ready=- longest=1 slow=0
+CHECK turn sheet77.3 shown=14 ready=- longest=1 slow=0
+CHECK turn long.1 shown=23 ready=1 longest=9 slow=0
+CHECK turn long.2 shown=14 ready=0 longest=8 slow=0
+CHECK turn long.3 shown=14 ready=0 longest=8 slow=0
+CHECK turn short.1 shown=21 ready=0 longest=2 slow=0
+CHECK turn short.2 shown=14 ready=0 longest=3 slow=0
+CHECK turn short.3 shown=13 ready=0 longest=2 slow=0
+CHECK turn huge.1 shown=19 ready=2 longest=9 slow=0
+CHECK turn huge.2 shown=13 ready=1 longest=7 slow=0
+CHECK turn huge.3 shown=18 ready=1 longest=12 slow=0
+CHECK turn part.1 shown=21 ready=0 longest=4 slow=0
+CHECK turn part.2 shown=16 ready=0 longest=6 slow=0
+CHECK turn part.3 shown=13 ready=0 longest=5 slow=0
+CHECK turn said12s.1 shown=97 ready=0 longest=41 slow=1
+CHECK turn said12s saved=1 good=8/8
+CHECK turn said.1 shown=24 ready=0 longest=10 slow=0
+CHECK turn said saved=1 good=29/29
+CHECK turn slipped.1 shown=16 ready=0 longest=11 slow=0
+CHECK turn slipped saved=1 good=26/29
+CHECK turns end
+CHECK right alerts=0 at= right=29 missed= live=29 wait=633ms delay=1.27 delays=0.3/0.4/0.4/0.4/0.5/0.5/0.5/0.5/0.6/0.7/0.8/0.9/0.9/1.1/1.2/1.2/1.3/1.4/1.4/1.4/1.4/1.7/1.7/1.7/1.9/1.9/2.3/2.4/2.5/4.7/5.7/9.4 threads=4 speed=0.094 heard=بسم الله الرحمن الرحيم الْحمد لله رب العالمين موسم الن الرحمن الرحيم مالك يوم الدين إياك نعبدُ وإيك نَسْعينُ اهدنا الصراط المستقيم صراط الذين أنعمت عليهم غير المغضوب عليهم ولا ولا الضال
+CHECK cut alerts=1 at=26 right=26 missed=10:miss,11:miss,12:miss live=26 wait=1495ms delay=1.20 delays=0.4/0.4/0.4/0.4/0.5/0.5/0.6/0.7/0.7/0.9/0.9/1.0/1.2/1.2/1.2/1.4/1.5/1.5/1.7/2.0/2.0/2.3/2.6/3.0/4.2/4.4/5.6 threads=4 speed=0.072 heard=بسم الله الرحمن الرحيم الحمد لله رب العالمين الرحمن الرحيم إياك نعبدُ وإيك نَسْعينُ اهدنا الصراط المستقيم صراط الذين أنعمت عليهم غير المغضوب عليهم ولا ولا الضال
+CHECK again alerts=0 at= right=13 missed= live=13 wait=675ms delay=1.17 delays=0.3/0.4/0.5/0.5/0.6/0.9/1.0/1.2/1.2/1.2/1.5/1.5/1.6/1.9/2.4 threads=2 speed=0.077 heard=بسم الله الرحمن الرحيم الحمد لله رب العالمين الرحمن الرحيم مالك يوم الدين
+CHECK long minutes=24 words=961 reached=961 good=961 none=0 off= told= extra=4 speed=0.062
+CHECK find at=1:1 after=8.7s words=9 index=144ms
+CHECK drill done=2 went=true moves=0.read.0:null,0.read.0:true,0.read.1:true,0.read.1:true,0.read.2:true
+CHECK alert given
+CHECK mic pieces=8 allowed=true
+CHECK pause right 2.8 3.8 6.7 10.6
+CHECK reminder set=true
+CHECK end

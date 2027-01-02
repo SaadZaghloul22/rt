@@ -1,0 +1,6 @@
+01-02 12:15:46.936  1104  1104 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+01-02 12:15:48.969  6313  6313 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-02 12:15:48.981  6313  6313 I AndroidRuntime: Using default boot image
+01-02 12:15:48.981  6313  6313 I AndroidRuntime: Leaving lock profiling enabled
+01-02 12:15:49.128  6313  6313 D AndroidRuntime: Calling main entry com.android.commands.monkey.Monkey
+01-02 12:15:49.203  6313  6313 I AndroidRuntime: VM exiting with result code 0.

@@ -1,0 +1,13 @@
+offline=ok
+open=ok
+right=ok
+cut=ok
+again=ok
+find=ok
+drill=ok
+alert=ok
+mic=ok
+turn=ok
+long=ok
+pause=ok
+reminder=ok

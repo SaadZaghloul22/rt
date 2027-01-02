@@ -1,0 +1,8 @@
+package: com.quranrecall.hifz
+uses-permission: name='android.permission.RECORD_AUDIO'
+uses-permission: name='android.permission.VIBRATE'
+uses-permission: name='android.permission.POST_NOTIFICATIONS'
+uses-permission: name='android.permission.RECEIVE_BOOT_COMPLETED'
+permission: com.quranrecall.hifz.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION
+uses-permission: name='com.quranrecall.hifz.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION'
+-rw-r--r-- 1 runner runner 187915254 Jan  2 12:15 t.apk

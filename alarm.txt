@@ -1,0 +1,5 @@
+    RTC_WAKEUP #26: Alarm{17be997 type 0 origWhen 1798966800000 whenElapsed 75111177 com.quranrecall.hifz}
+      tag=*walarm*:com.quranrecall.hifz/com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver
+      operation=PendingIntent{4b8a784: PendingIntentRecord{9c1bb6d com.quranrecall.hifz broadcastIntent}}
+    RTC_WAKEUP #39: Alarm{ec91c13 type 0 origWhen 1799053200000 whenElapsed 161511178 com.quranrecall.hifz}
+      tag=*walarm*:com.quranrecall.hifz/com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver
