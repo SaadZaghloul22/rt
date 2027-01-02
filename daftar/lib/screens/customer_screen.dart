@@ -166,8 +166,9 @@ class CustomerScreenState extends State<CustomerScreen> {
     final picked = await showModalBottomSheet<DueChoice>(
       context: context,
       useSafeArea: true,
+      isScrollControlled: true,
       builder: (s) => SafeArea(
-        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        child: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
             child: Text(s.tr('due_title', {'name': c.name}), style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w800)),
@@ -180,7 +181,7 @@ class CustomerScreenState extends State<CustomerScreen> {
           ])
             ListTile(key: Key('set-due-${v.name}'), leading: Icon(icon), title: Text(s.tr(k)), onTap: () => Navigator.pop(s, v)),
           const SizedBox(height: 8),
-        ]),
+        ])),
       ),
     );
     if (picked == null || !mounted) return;

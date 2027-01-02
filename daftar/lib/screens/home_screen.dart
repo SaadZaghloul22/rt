@@ -122,7 +122,7 @@ class HomeScreenState extends State<HomeScreen> {
   }
 
   Future<void> addCustomer() async {
-    final id = await Navigator.of(context).push<int>(MaterialPageRoute(builder: (_) => CustomerForm(side: side)));
+    final id = await Navigator.of(context).push<int>(MaterialPageRoute(builder: (_) => CustomerForm(newSide: side)));
     if (id != null && mounted) openCustomer(id);
   }
 

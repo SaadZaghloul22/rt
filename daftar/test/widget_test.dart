@@ -253,12 +253,12 @@ void main() {
     await tester.tap(find.byKey(const Key('ask-send')));
     await settle(tester, 3);
     expect(find.text('اختر شيئًا أو اكتب ما تحتاجه'), findsOneWidget);
-    await tester.tap(find.byKey(const Key('ask_suppliers')));
+    await tester.tap(find.byKey(const Key('ask_stock')));
     await tester.enterText(find.byKey(const Key('ask-details')), 'خط أكبر');
     await settle(tester, 3);
     final state = tester.state<AskSheetState>(find.byType(AskSheet));
     final body = askText(app, state.topics, state.details.text);
-    expect(body, contains('• ديون عليّ للموردين'));
+    expect(body, contains('• كميات البضاعة وأسعارها'));
     expect(body, contains('خط أكبر'));
     final mail = askMail('س', body);
     expect((mail.scheme, mail.path), ('mailto', developerEmail));

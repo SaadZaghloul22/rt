@@ -9,6 +9,7 @@ import 'package:daftar/services/messages.dart';
 import 'package:daftar/state/app_state.dart';
 import 'package:daftar/state/ledger.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:path/path.dart' as p;
@@ -43,6 +44,13 @@ Future<void> settle(WidgetTester t, [int steps = 12]) async {
 
 void main() {
   setUpAll(() async {
+    // real letters: the tests' own font is twice as wide
+    TestWidgetsFlutterBinding.ensureInitialized();
+    final cairo = FontLoader('Cairo');
+    for (final w in ['400Regular', '600SemiBold', '700Bold', '800ExtraBold']) {
+      cairo.addFont(rootBundle.load('assets/fonts/Cairo_$w.ttf'));
+    }
+    await cairo.load();
     for (final l in ['ar', 'en', 'ur']) {
       await initializeDateFormatting(l);
     }

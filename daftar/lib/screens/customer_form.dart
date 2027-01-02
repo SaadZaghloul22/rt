@@ -13,10 +13,10 @@ import '../widgets/currencies.dart';
 /// New customer or supplier (returns its id), or edit an existing one.
 class CustomerForm extends StatefulWidget {
   final Customer? customer;
-  final Side _side;
-  const CustomerForm({super.key, this.customer, Side side = Side.customer}) : _side = side;
+  final Side newSide;
+  const CustomerForm({super.key, this.customer, this.newSide = Side.customer});
 
-  Side get side => customer?.side ?? _side;
+  Side get side => customer?.side ?? newSide;
 
   @override
   State<CustomerForm> createState() => CustomerFormState();

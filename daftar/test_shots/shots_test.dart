@@ -395,7 +395,7 @@ void main() {
       await shot(tester, '${p}1_home');
       await tester.tap(find.byKey(const Key('ask-open')));
       await settle(tester);
-      await tester.tap(find.byKey(const Key('ask_suppliers')));
+      await tester.tap(find.byKey(const Key('ask_stock')));
       await shot(tester, '${p}2_ask');
       final nav = tester.state<NavigatorState>(find.byType(Navigator).first);
       nav.pop();
