@@ -1,0 +1,7 @@
+CHECK pdf bytes=47372 ms=2433
+CHECK long pages=15 bytes=2123741 ms=3563
+CHECK allowed=true
+CHECK alerts plan=3
+CHECK whatsapps []
+CHECK contacts opened=true
+CHECK end

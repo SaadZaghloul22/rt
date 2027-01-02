@@ -1,0 +1,6 @@
+alerts=ok
+shown=ok
+pdf=ok
+long=ok
+contacts=ok
+saved=ok

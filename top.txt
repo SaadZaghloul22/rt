@@ -1,0 +1,1 @@
+    topResumedActivity=ActivityRecord{ff8150 u0 com.google.android.contacts/com.google.android.apps.contacts.vcard.SelectAccountActivity t8}

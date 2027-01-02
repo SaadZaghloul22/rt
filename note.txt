@@ -1,0 +1,4 @@
+    NotificationRecord(0x077e4e99: pkg=com.daftar.duyun user=UserHandle{0} id=4100 tag=null importance=4 key=0|com.daftar.duyun|4100|null|10192: Notification(channel=payment_days shortcut=null contentView=null vibrate=null sound=null defaults=0x0 flags=0x10 color=0xff1e4e8c vis=PRIVATE))
+      icon=Icon(typ=RESOURCE pkg=com.daftar.duyun id=0x7f07007f)
+                android.title=String (موعد سداد)
+                android.text=String (غدًا موعد سداد ما عليك لـ مؤسسة النور: 750 ر.س)

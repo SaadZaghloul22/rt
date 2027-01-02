@@ -1,0 +1,2 @@
+Row: 0 display_name=مطعم الريان, data1=+966503344556
+Row: 1 display_name=أبو فهد, data1=+966551234567
