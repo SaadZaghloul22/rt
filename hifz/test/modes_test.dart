@@ -51,6 +51,18 @@ void main() {
     }
   });
 
+  test('a right answer is right in every question of the test', () {
+    final quiz = Quiz(f, [for (final s in q.suras) Range(s.n, 1, s.count)], random: math.Random(5));
+    var asked = 0;
+    for (var a = quiz.next(); a != null; a = quiz.next()) {
+      final t = a.text.passage, said = [for (final x in t.forms.skip(a.given)) x.last];
+      final s = judge(t, said, given: a.given).state.skip(a.given);
+      expect(s.every((m) => m.good), isTrue, reason: '${a.text.range.code} ${a.given} $s');
+      asked++;
+    }
+    expect(asked, greaterThan(2000));
+  });
+
   test('words that are in many places are not claimed', () {
     for (final t in ['فباي الاء ربكما تكذبان', 'ان الله علي كل شيء قدير', 'يا ايها الذين امنوا', 'ويل يومئذ للمكذبين']) {
       final found = f.find(heardWords(t));

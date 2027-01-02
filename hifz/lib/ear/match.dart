@@ -308,7 +308,8 @@ class Follower {
               f = b.from[e];
             }
           }
-          if (e > 1 && two != null && two[e - 1] >= 0.8) {
+          // the last word shown to him and his first one are not one word when his own was heard as it is
+          if (e > 1 && two != null && two[e - 1] >= 0.8 && !(e - 1 == given && one[e - 1] == 1)) {
             final v3 = a.val[e - 1] + 2 * _worth(two[e - 1]);
             if (v3 > best) {
               best = v3;

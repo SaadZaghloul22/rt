@@ -22,14 +22,15 @@ import 'turns.dart';
 
 
 class RecordedEar extends PhoneEar {
-  RecordedEar(this.voice);
+  RecordedEar(this.voice, {this.fast = 1});
   final Float32List voice;
+  final int fast; // so many times faster than it was said
   @override
-  Stream<Float32List> sound() => Stream.periodic(const Duration(milliseconds: 100), (i) => i).takeWhile((i) => (i + 1) * 1600 <= voice.length).map((i) => Float32List.fromList(voice.sublist(i * 1600, (i + 1) * 1600)));
+  Stream<Float32List> sound() => Stream.periodic(Duration(milliseconds: 100 ~/ fast), (i) => i).takeWhile((i) => (i + 1) * 1600 <= voice.length).map((i) => Float32List.fromList(voice.sublist(i * 1600, (i + 1) * 1600)));
 }
 
-Future<Float32List> _voice() async {
-  final f = File('${(await getExternalStorageDirectory())!.path}/fatiha.wav');
+Future<Float32List> _voice([String name = 'fatiha']) async {
+  final f = File('${(await getExternalStorageDirectory())!.path}/$name.wav');
   for (var i = 0; i < 60 && !await f.exists(); i++) {
     await Future<void>.delayed(const Duration(seconds: 1)); // tool/emulator_run.sh puts it there
   }
@@ -101,6 +102,21 @@ Future<void> main() async {
   await step('cut', () => recite(Float32List.fromList([...voice.sublist(0, (15.6 * 16000).round()), ...voice.sublist((20.2 * 16000).round())])));
   await PhoneEar().open(renew: true);
   await step('again', () => recite(Float32List.fromList(voice.sublist(0, 20 * 16000)))); // now with the faster of the two engine settings
+  // a whole long sura, recited by a real reciter: longer than the window it is followed through, and than the sound that is kept
+  await step('long', () async {
+    final v = await _voice('long'), text = RangeText(quran, const Range(19, 1, 98)), told = <int>[], ear = RecordedEar(v, fast: 4), c = Stopwatch()..start();
+    late final Recital r;
+    r = Recital(ear: ear, vocab: vocab, text: text, onSlip: () => told.add(r.reached.value));
+    await r.start();
+    await Future<void>.delayed(Duration(seconds: v.length ~/ 64000 + 15));
+    final at = r.reached.value;
+    r.finish();
+    while (r.phase == Phase.checking && c.elapsed.inMinutes < 12) {
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+    }
+    final s = r.judged!.state;
+    return 'minutes=${v.length ~/ 960000} words=${s.length} reached=${at + 1} good=${s.where((m) => m.good).length} none=${s.where((m) => m == Mark.none).length} off=${[for (var i = 0; i < s.length; i++) if (s[i].off) '$i:${s[i].name}:${text.spots[i].word.plain}'].join(',')} told=${told.join('/')} extra=${r.judged!.extra} speed=${(ear.speed / 1000).toStringAsFixed(3)}';
+  });
   await step('find', () async {
     final c = Stopwatch()..start(), f = await Finder.build(quran), ready = c.elapsedMilliseconds, got = Completer<String>();
     late final Hearing h;
